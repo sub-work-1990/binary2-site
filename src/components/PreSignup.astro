@@ -1,0 +1,51 @@
+---
+// 準備中サービスの事前登録フォーム（Formspree 経由。アドレスはページに出ない）。
+// 送信できたら GA4 に lab_signup（label = slug）を送る。需要の判定に使う数字。
+import { SITE, u } from '../site'
+interface Props { slug: string; name: string; closed?: boolean }
+const { slug, name, closed = false } = Astro.props
+const id = SITE.formspreeId
+---
+{closed ? (
+  <p class="muted">事前登録の受付は終了しました。</p>
+) : id ? (
+  <form class="contact-form presignup" action={`https://formspree.io/f/${id}`} method="POST" data-slug={slug}>
+    <label>メールアドレス<input name="email" type="email" required autocomplete="email" /></label>
+    <label>業種（任意）<input name="industry" maxlength="60" placeholder="例：飲食店、介護、Web制作" /></label>
+    <label class="check">
+      <input type="checkbox" name="consent" value="yes" required />
+      <span>公開したときのお知らせメール（1通）を受け取ることに同意します。それ以外の目的には使いません。</span>
+    </label>
+    <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <input type="hidden" name="topic" value={`事前登録：${name}`} />
+    <input type="hidden" name="source" value={`lab_${slug}`} />
+    <p class="muted small">送信内容はフォーム送信サービス Formspree（米国）を経由して届きます。<a href={u('/privacy')}>プライバシーポリシー</a>をご確認のうえ送信してください。公開をやめた場合は、登録いただいたアドレスを削除します。</p>
+    <button type="submit" class="btn btn-primary btn-lg">事前登録する（無料）</button>
+    <p class="form-status" role="status" aria-live="polite"></p>
+  </form>
+) : (
+  <p class="muted">事前登録の窓口は準備中です。</p>
+)}
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form.presignup').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const status = form.querySelector('.form-status')!
+      const btn = form.querySelector('button')!
+      btn.disabled = true
+      status.textContent = '送信しています…'
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        if (!res.ok) throw new Error(String(res.status))
+        form.reset()
+        status.textContent = '登録しました。公開したらお知らせします。'
+        ;(window as any).gtag?.('event', 'lab_signup', { label: form.dataset.slug, page: location.pathname })
+      } catch {
+        status.textContent = '送信できませんでした。時間をおいて、もう一度お試しください。'
+      } finally {
+        btn.disabled = false
+      }
+    })
+  })
+</script>
