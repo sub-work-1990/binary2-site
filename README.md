@@ -28,7 +28,7 @@ npm run build    # dist/ に出力
 ## 公開
 ### 本番：Cloudflare Workers（https://meru-soft.com/）
 `main` に push すると `.github/workflows/deploy-cloudflare.yml` がビルドし、`wrangler.jsonc` の設定で Cloudflare に公開します（静的ファイルの配信だけで、Worker のコードはなし）。
-- 必要な Secrets：`CLOUDFLARE_API_TOKEN`（権限は「Workers Scripts：編集」と、meru-soft.com の「Workers Routes：編集」「DNS：編集」）、`CLOUDFLARE_ACCOUNT_ID`
+- 必要な Secrets：`CLOUDFLARE_API_TOKEN`（テンプレート「Cloudflare Workers を編集する」に、ゾーン meru-soft.com の「DNS：編集」を足したもの。独自ドメインの DNS レコードを自動で作るため）、`CLOUDFLARE_ACCOUNT_ID`
 - Secrets が未登録のあいだは、ビルドだけして公開しません
 - 独自ドメイン（meru-soft.com）は `wrangler.jsonc` の `routes` で自動的につながります
 
