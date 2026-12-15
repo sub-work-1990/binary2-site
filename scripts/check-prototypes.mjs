@@ -106,8 +106,8 @@ if (di > 0) {
   }
   for (const { item } of lab) {
     const v = noindex(`lab/${item.slug}`)
-    const want = item.kind !== 'service'
-    if (v !== null && v !== want) fail(`lab/${item.slug}/`, want ? 'noindex になっていません' : 'service の LP に noindex が付いています')
+    const want = item.kind !== 'service' || !!item.closed
+    if (v !== null && v !== want) fail(`lab/${item.slug}/`, want ? 'noindex になっていません' : '公開中の service の LP に noindex が付いています')
   }
   for (const { item } of tools) {
     const v = noindex(`tools/${item.slug}`)

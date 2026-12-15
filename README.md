@@ -34,7 +34,8 @@ npm run build    # dist/ に出力
 - セキュリティのヘッダーは `public/_headers` で付けます。Worker のコードは置いていません（置くと全リクエストが Worker の回数に数えられ、無料枠を超えるとサイトが止まるため）
 
 ## 検索とSNS向けの設定
-- `sitemap.xml`（`src/pages/sitemap.xml.ts`）と `robots.txt` は、`src/lab.ts`・`src/tools.ts` から自動で作られます
+- `sitemap.xml`（`src/pages/sitemap.xml.ts`）は、`src/data/lab/`・`src/data/tools/`・`src/guides.ts` から自動で作られます。検索に出さないページ（アイデア段階の LP、受付を終えた LP、宣伝をやめたツール）は載せません。`robots.txt` は `public/` にあります
+- OGP 画像が無いページは、サイト共通の画像（`public/og/site.png`）になります
 - SNSでシェアされたときの画像（OGP画像）は `public/og/` にあります。LP やツールを足したら、次を実行して画像もコミットします
   ```bash
   node --experimental-strip-types scripts/og/build.mjs
