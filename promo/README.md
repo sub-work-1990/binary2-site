@@ -32,7 +32,7 @@
 
 ### 1. X
 
-1. メルーソフトのXアカウントを作り、プロフィールに「メルーソフトの公式アカウント」とポートフォリオのURLを書きます。
+1. メルーソフトのXアカウント（[@meru_soft_jp](https://x.com/meru_soft_jp)、登録メールは `sns@meru-soft.com`）を作り、プロフィールに「メルーソフトの公式アカウント」とポートフォリオのURLを書きます。
 2. [X Developer](https://developer.x.com) でアプリを作り、権限を Read and write にします。
 3. クレジットを購入します（従量課金。毎日1本なら月2ドル前後）。
 4. API Key / API Key Secret / Access Token / Access Token Secret を発行します（Access Tokenは権限変更のあとに発行し直す）。

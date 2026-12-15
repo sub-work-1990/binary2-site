@@ -5,12 +5,13 @@ export const SITE = {
   nameEn: 'MeruSoft',
   // 公開URL。ビルド時の SITE_URL があればそちらが優先
   url: process.env.SITE_URL || 'https://meru-soft.com',
-  email: '', // 公開用の連絡先。空のあいだは「準備中」と表示（独自ドメイン＋Email Routing での転送推奨）
+  email: 'contact@meru-soft.com', // 公開用の連絡先（Cloudflare Email Routing で転送。個人のアドレスは出さない）
   // Formspree のフォームID（https://formspree.io/f/xxxxxxx の xxxxxxx）。入れるとサイト内フォームが有効になる
   formspreeId: 'xrpkgkan',
   // 外部のお問い合わせフォームURL（Googleフォームなど）。formspreeId が空のときのボタン先
   contactFormUrl: '',
   github: 'https://github.com/sub-work-1990',
+  x: 'https://x.com/meru_soft_jp', // 公式の X アカウント（SNS 自動投稿の投稿先）
   // GA4 の測定ID（G-XXXXXXXXXX）。空なら計測タグを出さない。ワークフローの PUBLIC_GA_ID が優先
   gaId: process.env.PUBLIC_GA_ID || 'G-KYCBMDQWPR',
   description:

@@ -7,7 +7,7 @@ const rows: [string, string][] = [
   ['運営サービス', SERVICES.map((s) => s.name).join('、')],
   ['代表者', '請求があった場合には遅滞なく開示いたします'],
   ['所在地', '請求があった場合には遅滞なく開示いたします'],
-  ['連絡先', SITE.formspreeId ? 'お問い合わせフォームよりご連絡ください' : (SITE.email || '準備中')],
+  ['連絡先', SITE.formspreeId ? (SITE.email ? `お問い合わせフォーム、または ${SITE.email}` : 'お問い合わせフォームよりご連絡ください') : (SITE.email || '準備中')],
 ]
 ---
 <Base title="運営者情報">
