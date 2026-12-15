@@ -9,7 +9,7 @@ const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
 if (!item) throw new Error(`src/tools.ts に ${Astro.props.slug} がありません`)
 const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.related.href) : item.related.href) : null
 ---
-<Base title={item.name} description={`${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`}>
+<Base ogImage={`/og/tools-${item.slug}.png`} title={item.name} description={`${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`}>
   <section class="section page tool-page">
     <div class="container narrow">
       <p class="eyebrow mono">Free tool</p>
