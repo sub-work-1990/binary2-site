@@ -15,7 +15,7 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       <p class="eyebrow mono">Free tool</p>
       <h1 class="page-title">{item.name}</h1>
       <p class="lead">{item.tagline}</p>
-      <p class="muted small">無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算です。最終的な判断は、根拠の公的情報やお住まいの自治体の案内で確かめてください。</p>
+      <p class="muted small">{item.note ?? '無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算です。最終的な判断は、根拠の公的情報やお住まいの自治体の案内で確かめてください。'}</p>
       <div class="tool-body" data-slug={item.slug}><slot /></div>
       {item.related && relatedHref && (
         <p class="tool-related"><a href={relatedHref} class="btn btn-ghost btn-sm" data-track="cta_click" data-label={`tool_${item.slug}_related`}>{item.related.label}</a></p>

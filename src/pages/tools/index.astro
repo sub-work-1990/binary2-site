@@ -5,12 +5,12 @@ import { TOOLS } from '../../tools'
 import { u } from '../../site'
 const open = TOOLS.filter((t) => !t.closed)
 ---
-<Base title="無料ツール" description="小さな事業者の届出・期限・数え方を、ブラウザだけで手早く確かめる無料ツールです。">
+<Base title="無料ツール" description="小さな事業者の届出・期限・見積もりを、ブラウザだけで手早く確かめる無料ツールです。">
   <section class="section page">
     <div class="container narrow">
       <p class="eyebrow mono">Tools</p>
       <h1 class="page-title">無料ツール</h1>
-      <p class="muted">届出の期限や日数の数え方など、法律や制度で決まっていることを手早く確かめるためのツールです。登録は要らず、入力した内容はどこにも送りません。</p>
+      <p class="muted">届出の期限や日数の数え方、開発の見積もりの見比べなど、小さな事業者の手間を減らすためのツールです。登録は要らず、入力した内容はどこにも送りません。</p>
       <ul class="line-list lab-list">
         {open.map((t) => (
           <li>

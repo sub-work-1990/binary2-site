@@ -1,0 +1,82 @@
+---
+// 開発の見積もり見比べシート。3社までの見積もりを、3年間の総額と抜けている項目で並べる（ブラウザの中だけで計算）
+import ToolFrame from '../../components/ToolFrame.astro'
+const QUOTES = ['A', 'B', 'C']
+const MONEY = [
+  { key: 'initial', label: '初めの開発費（円）' },
+  { key: 'maint', label: '毎月の保守費（円）' },
+  { key: 'infra', label: 'サーバー・外部サービスの月額（円）' },
+]
+// 見積もりに入っていたりいなかったりする項目（記事「見積もりの見比べ方」と同じ並び）
+const ITEMS = [
+  '要件の整理と画面の設計',
+  '管理画面',
+  'スマホでの表示',
+  '決済の組み込み',
+  '特定商取引法の表記などの公開準備',
+  'テスト',
+  '公開作業（ドメイン・サーバーの設定）',
+  '公開後の不具合の修正期間',
+  'ソースコードの引き渡し',
+  '著作権の扱いが書かれている',
+]
+---
+<ToolFrame slug="mitsumori-hikaku">
+  <p class="muted small">見積書の金額を入れ、見積もりに入っている項目にチェックを付けてください。サーバー代などが見積もりに入っていない場合は、聞いた見込みの金額を入れます。2社だけなら、Cは空のままで構いません。</p>
+  <div class="tool-scroll">
+    <table class="tool-quotes">
+      <tr><th></th>{QUOTES.map((q) => <th><input type="text" id={`name-${q}`} placeholder={`見積もり${q}`} aria-label={`見積もり${q}の名前`} /></th>)}</tr>
+      {MONEY.map((m) => (
+        <tr><td>{m.label}</td>{QUOTES.map((q) => <td><input type="number" min="0" step="1000" inputmode="numeric" id={`${m.key}-${q}`} aria-label={`見積もり${q}の${m.label}`} /></td>)}</tr>
+      ))}
+      <tr class="group"><th colspan="4">見積もりに入っている項目</th></tr>
+      {ITEMS.map((it, i) => (
+        <tr><td>{it}</td>{QUOTES.map((q) => <td><input type="checkbox" id={`item-${i}-${q}`} aria-label={`見積もり${q}：${it}`} /></td>)}</tr>
+      ))}
+    </table>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="calc">見比べる</button>
+  <div id="result" class="tool-result" aria-live="polite"></div>
+  <script type="application/json" id="tool-data" set:html={JSON.stringify({ QUOTES, ITEMS })} />
+</ToolFrame>
+
+<script>
+  const MONTHS = 36
+  const { QUOTES, ITEMS } = JSON.parse(document.getElementById('tool-data')!.textContent!) as { QUOTES: string[]; ITEMS: string[] }
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const num = (id: string) => {
+    const v = $<HTMLInputElement>(id).value.trim()
+    return v === '' ? null : Math.max(0, Number(v))
+  }
+
+  $('calc').addEventListener('click', () => {
+    const rows = QUOTES.map((q) => {
+      const initial = num(`initial-${q}`)
+      const monthly = (num(`maint-${q}`) ?? 0) + (num(`infra-${q}`) ?? 0)
+      const name = $<HTMLInputElement>(`name-${q}`).value.trim() || `見積もり${q}`
+      const missing = ITEMS.filter((_, i) => !$<HTMLInputElement>(`item-${i}-${q}`).checked)
+      return { name, initial, monthly, missing, total: initial === null ? null : initial + monthly * MONTHS }
+    }).filter((r) => r.initial !== null) as { name: string; initial: number; monthly: number; missing: string[]; total: number }[]
+
+    if (rows.length < 2) {
+      $('result').innerHTML = '<p class="muted">2社以上の「初めの開発費」を入れてください。</p>'
+      return
+    }
+    const lowest = Math.min(...rows.map((r) => r.total))
+    let html = '<h2>3年間の総額</h2><table><tr><th>見積もり</th><th>3年間の総額</th><th>内訳</th></tr>'
+    for (const r of [...rows].sort((a, b) => a.total - b.total)) {
+      const mark = r.total === lowest ? ' <strong>（いちばん低い）</strong>' : ''
+      html += `<tr><td>${esc(r.name)}${mark}</td><td>${yen(r.total)}</td><td>開発 ${yen(r.initial)} ＋ 月 ${yen(r.monthly)} × ${MONTHS}か月</td></tr>`
+    }
+    html += '</table><h2>入っていない項目</h2><table><tr><th>見積もり</th><th>件数</th><th>項目</th></tr>'
+    for (const r of rows) {
+      html += `<tr><td>${esc(r.name)}</td><td>${r.missing.length}件</td><td>${r.missing.length ? r.missing.map(esc).join('、') : 'なし'}</td></tr>`
+    }
+    html += '</table><p class="muted small">入っていない項目は、あとから追加の費用になることがあります。総額だけでなく、作る範囲がそろっているかも確かめてください。</p>'
+    html += '<p class="muted small">binary2では、他社のお見積もりをお見せいただければ、そのうちいちばん低い金額で同じ内容をお受けします（範囲が同じかを確認のうえ。内容によってはお受けできない場合があります）。</p>'
+    $('result').innerHTML = html
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
