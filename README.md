@@ -33,7 +33,7 @@ npm run build    # dist/ に出力
 - 独自ドメイン（meru-soft.com）は `wrangler.jsonc` の `routes` で自動的につながります
 
 ### 旧：GitHub Pages
-`.github/workflows/deploy.yml` が https://sub-work-1990.github.io/binary2-site/ に公開しています。meru-soft.com の公開を確かめたら、旧URLから新URLへ案内するページに差し替えて止めます。
+`.github/workflows/deploy.yml` は、旧URL（https://sub-work-1990.github.io/binary2-site/）の各ページを、同じパスの meru-soft.com へ移るページ（`scripts/redirect-pages.mjs`）にして公開しています。古いリンクや検索結果から来た人を新しいサイトへ送るためです。
 
 ### 連絡先メール
 Cloudflare Email Routing で `contact@meru-soft.com` を個人のメールへ転送し、`src/site.ts` の `email` に入れる（個人アドレスは公開しない）
