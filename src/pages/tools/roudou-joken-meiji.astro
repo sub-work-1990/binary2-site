@@ -1,0 +1,194 @@
+---
+// 労働条件通知書の明示事項チェック。雇い方（無期・有期、パートか、更新か）と定めのある事項を選ぶと、
+// 労働基準法施行規則5条・パートタイム・有期雇用労働法6条で明示する項目と、無期転換の申込権が生まれる契約かを出す（ブラウザの中だけ）
+import ToolFrame from '../../components/ToolFrame.astro'
+// 定めをした場合に明示が必要な事項（労基則5条1項4号の2〜11号）
+const OPTIONAL = [
+  { key: 'taishokuteate', label: '退職手当' },
+  { key: 'shoyo', label: '賞与・臨時に支払う賃金・最低賃金額' },
+  { key: 'futan', label: '食費・作業用品などの本人負担' },
+  { key: 'anzen', label: '安全・衛生' },
+  { key: 'kunren', label: '職業訓練' },
+  { key: 'hosho', label: '災害補償・業務外の病気やけがの扶助' },
+  { key: 'hyosho', label: '表彰・制裁' },
+  { key: 'kyushoku', label: '休職' },
+]
+---
+<ToolFrame slug="roudou-joken-meiji">
+  <fieldset class="rj-group">
+    <legend class="tool-label">契約の期間</legend>
+    <label><input type="radio" name="kikan" value="muki" checked /> 期間の定めなし（無期）</label>
+    <label><input type="radio" name="kikan" value="yuki" /> 期間の定めあり（有期：契約社員・期間を決めたパートなど）</label>
+  </fieldset>
+  <fieldset class="rj-group">
+    <legend class="tool-label">働く時間</legend>
+    <label><input type="radio" name="jikan" value="full" checked /> 正社員と同じ（フルタイム）</label>
+    <label><input type="radio" name="jikan" value="part" /> 正社員より短い（パート・アルバイト）</label>
+  </fieldset>
+  <div id="yuki-only" hidden>
+    <fieldset class="rj-group">
+      <legend class="tool-label">今回は</legend>
+      <label><input type="radio" name="bamen" value="new" checked /> 初めて契約を結ぶ</label>
+      <label><input type="radio" name="bamen" value="renew" /> 契約を更新する</label>
+    </fieldset>
+    <fieldset class="rj-group">
+      <legend class="tool-label">更新の上限（通算の期間・更新の回数）</legend>
+      <label><input type="radio" name="jogen" value="none" checked /> 上限は定めない</label>
+      <label><input type="radio" name="jogen" value="same" /> 上限を定める（前の契約と同じか、ゆるめる）</label>
+      <label><input type="radio" name="jogen" value="new" /> 上限を新しく設ける・短くする</label>
+    </fieldset>
+    <div class="rj-group">
+      <span class="tool-label">無期転換の数え方（2013年4月1日以降に始まった契約だけ）</span>
+      <label id="prev-row">これまでの契約の期間の合計 <input type="number" id="prev-y" min="0" max="50" step="1" inputmode="numeric" value="0" aria-label="これまでの合計（年）" /> 年 <input type="number" id="prev-m" min="0" max="11" step="1" inputmode="numeric" value="0" aria-label="これまでの合計（か月）" /> か月</label>
+      <label>これから結ぶ契約の期間 <input type="number" id="this-m" min="1" max="60" step="1" inputmode="numeric" value="12" aria-label="これから結ぶ契約の期間（か月）" /> か月</label>
+    </div>
+  </div>
+  <fieldset class="rj-group">
+    <legend class="tool-label">会社で定めがあるもの（あてはまるものすべて）</legend>
+    {OPTIONAL.map((o) => <label><input type="checkbox" name="opt" value={o.key} data-label={o.label} /> {o.label}</label>)}
+  </fieldset>
+  <fieldset class="rj-group">
+    <legend class="tool-label">そのほか</legend>
+    <label><input type="checkbox" id="gaikoku" /> 外国人のスタッフに渡す</label>
+  </fieldset>
+  <button type="button" class="btn btn-primary btn-sm" id="calc">書く項目を出す</button>
+  <div id="result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style is:global>
+  .tool-body[data-slug="roudou-joken-meiji"] .rj-group { border: none; margin: 0 0 18px; padding: 0; }
+  .tool-body[data-slug="roudou-joken-meiji"] .rj-group label { display: block; margin: 4px 0; }
+  .tool-body[data-slug="roudou-joken-meiji"] [hidden] { display: none !important; }
+  .tool-body[data-slug="roudou-joken-meiji"] input[type="number"] { width: 4.5em; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+  .tool-body[data-slug="roudou-joken-meiji"] .tool-result td:first-child { width: 36%; }
+  .tool-body[data-slug="roudou-joken-meiji"] .tool-result th:nth-child(2), .tool-body[data-slug="roudou-joken-meiji"] .tool-result td:nth-child(2) { white-space: normal; width: 6.5em; }
+</style>
+
+<script>
+  // 無期転換の申込権：通算契約期間が5年（60か月）を超える契約の期間中に生まれる（労働契約法18条）
+  const MUKI_MONTHS = 60
+  // 有期契約の1回の期間の上限：原則3年、専門的な知識をもつ人・60歳以上は5年（労働基準法14条）
+  const MAX_TERM = 36
+  const MAX_TERM_SPECIAL = 60
+
+  type Row = [string, string, string] // 項目・いつ・書き方の例やメモ
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const pick = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value
+  const num = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim()
+  const table = (rows: Row[]) =>
+    '<table><tr><th>項目</th><th>いつ</th><th>書き方の例・メモ</th></tr>' +
+    rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('') + '</table>'
+
+  const toggle = () => {
+    ;(document.getElementById('yuki-only') as HTMLElement).hidden = pick('kikan') !== 'yuki'
+    ;(document.getElementById('prev-row') as HTMLElement).hidden = pick('bamen') !== 'renew'
+  }
+  document.querySelectorAll('input[name="kikan"], input[name="bamen"]').forEach((el) => el.addEventListener('change', toggle))
+  toggle()
+
+  document.getElementById('calc')!.addEventListener('click', () => {
+    const yuki = pick('kikan') === 'yuki'
+    const part = pick('jikan') === 'part'
+    const renew = yuki && pick('bamen') === 'renew'
+    const jogen = yuki ? pick('jogen') : 'none'
+    const when = yuki ? (renew ? '更新のとき' : '結ぶとき・更新のたび') : '結ぶとき'
+    const errors: string[] = []
+
+    // 無期転換の数え方
+    let total = 0
+    let thisTerm = 0
+    if (yuki) {
+      const py = renew ? num('prev-y') : '0'
+      const pm = renew ? num('prev-m') : '0'
+      const tm = num('this-m')
+      const ok = (s: string, max: number) => /^\d+$/.test(s) && +s <= max
+      if (!ok(py, 50) || !ok(pm, 11)) errors.push('これまでの期間は、0〜50年と0〜11か月の整数で入れてください')
+      if (!ok(tm, MAX_TERM_SPECIAL) || +tm < 1) errors.push(`これから結ぶ契約の期間は、1〜${MAX_TERM_SPECIAL}か月の整数で入れてください（有期契約は1回${MAX_TERM_SPECIAL}か月まで）`)
+      thisTerm = +tm
+      total = +py * 12 + +pm + thisTerm
+    }
+    if (errors.length) {
+      document.getElementById('result')!.innerHTML = `<ul class="tool-errors">${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`
+      return
+    }
+
+    // 1. 書面で明示する事項（労基則5条1項1〜4号。昇給を除く）
+    const must: Row[] = [
+      ['労働契約の期間', when, yuki ? '例：2027年4月1日〜2028年3月31日' : '「期間の定めなし」と書く'],
+    ]
+    if (yuki) {
+      must.push(['更新するかどうかと、更新の判断の基準', when, '例：契約期間満了時の業務量・勤務成績・会社の経営状況により判断する'])
+      must.push([
+        '更新の上限の有無と内容（2024年4月から）',
+        when,
+        jogen === 'none' ? '例：更新上限なし' : '例：通算契約期間は5年まで、または更新は4回まで',
+      ])
+    }
+    must.push(
+      ['就業の場所と、従事する業務（変更の範囲も。2024年4月から）', when, '雇い入れ直後の場所・業務に加え、異動や配置転換で変わりうる範囲。例：（変更の範囲）会社の定める店舗'],
+      ['始業・終業の時刻、所定時間外労働の有無、休憩、休日、休暇、交替制', when, 'シフト制なら、シフトの決め方と、始業・終業の時刻の例を書く'],
+      ['賃金の決め方・計算と支払いの方法、締切日と支払日', when, '時給・手当・割増賃金の率、締切日と支払日'],
+      ['退職に関すること（解雇の事由を含む）', when, '自分から辞めるときの手続き、定年、解雇の事由'],
+    )
+
+    // 2. パート・有期の追加事項（パートタイム・有期雇用労働法6条。文書で）
+    const tokutei: Row[] = []
+    if (yuki || part) {
+      tokutei.push(
+        ['昇給の有無', when, '「なし」でも書く。「あり」なら時期や決め方も'],
+        ['退職手当の有無', when, '「なし」でも書く'],
+        ['賞与の有無', when, '「なし」でも書く。業績しだいなら「あり（業績により支給しない場合あり）」など'],
+        ['相談窓口', when, '担当者の名前か部署、連絡先'],
+      )
+    }
+
+    // 3. 定めがあれば明示する事項（書面の義務はないが、書面に入れておくと行き違いが減る）
+    const opt: Row[] = []
+    if (!(yuki || part)) opt.push(['昇給', when, '書面の義務はないが、通知書に書いておくのが一般的'])
+    document.querySelectorAll<HTMLInputElement>('input[name="opt"]:checked').forEach((el) => {
+      opt.push([el.dataset.label!, when, el.value === 'taishokuteate' ? '対象者、決め方・計算と支払いの方法、支払いの時期' : '就業規則の該当する条を示してもよい'])
+    })
+
+    // 4. 無期転換
+    const muki: Row[] = []
+    let mukiText = ''
+    if (yuki) {
+      if (total > MUKI_MONTHS) {
+        muki.push(
+          ['無期転換を申し込めること（2024年4月から）', '更新のたび（申込権が生まれるとき）', 'この契約の期間中に申し込めば、満了の翌日から無期契約になる旨'],
+          ['無期転換したあとの労働条件（2024年4月から）', '更新のたび（申込権が生まれるとき）', '変わらない項目は「現在と同じ」でもよい。正社員などとの違いを説明するよう努める'],
+        )
+        mukiText = `通算 ${total} か月（${Math.floor(total / 12)}年${total % 12}か月）になり、5年を超えます。この契約の期間中に、無期転換の申込権が生まれます。`
+      } else {
+        const left = MUKI_MONTHS - total
+        mukiText = left === 0
+          ? `通算 ${total} か月（ちょうど5年）で、まだ5年を超えません。次に更新すると、その契約の期間中に無期転換の申込権が生まれます。`
+          : `通算 ${total} か月（${Math.floor(total / 12)}年${total % 12}か月）で、まだ5年を超えません。通算が60か月を超える契約を結ぶと（いまから ${left} か月より長く続けると）、その契約の期間中に申込権が生まれます。`
+      }
+    }
+
+    // 5. 説明が必要なこと
+    const setsumei: string[] = []
+    if (jogen === 'new' && renew) setsumei.push('更新の上限を新しく設ける・短くするときは、あらかじめ（今回の更新より前に）その理由を本人に説明します（雇止めに関する基準）。')
+    if (jogen === 'new' && !renew) setsumei.push('初めて結ぶ契約で上限を定めるときは、上限の有無と内容を通知書に書きます。結んだあとに上限を設ける・短くするときは、あらかじめ理由の説明が要ります。')
+    if (yuki || part) setsumei.push('パート・有期の人を雇い入れたときは、正社員との待遇の違いをなくすために会社がしていること（賃金の決め方・教育訓練・福利厚生・正社員への転換など）を説明します。本人から求められたら、正社員との待遇の違いと理由も説明します（パートタイム・有期雇用労働法14条）。')
+    if (yuki && thisTerm > MAX_TERM) setsumei.push(`有期契約の1回の期間は原則3年まで（${MAX_TERM}か月）です。5年までにできるのは、専門的な知識をもつ人や60歳以上の人などに限られます（労働基準法14条）。`)
+
+    let html = '<h2>必ず書面で明示する項目</h2>' + table(must)
+    html += '<p class="muted small">本人が希望したときに限り、FAX・メールなど（書面に印刷できるもの）でも構いません。</p>'
+    if (tokutei.length) html += '<h2>パート・有期の人に文書で追加する項目</h2>' + table(tokutei)
+    if (opt.length) html += '<h2>定めがあるので明示する項目</h2>' + table(opt)
+    if (yuki) {
+      html += `<h2>無期転換</h2><p>${esc(mukiText)}</p>`
+      if (muki.length) html += table(muki)
+    }
+    if (setsumei.length) html += '<h2>あわせて説明すること</h2><ul>' + setsumei.map((s) => `<li>${esc(s)}</li>`).join('') + '</ul>'
+    if ((document.getElementById('gaikoku') as HTMLInputElement).checked) {
+      html += '<h2>外国人のスタッフに渡すとき</h2><p>上の項目を、母国語ややさしい日本語など、本人が分かる方法で伝えるよう努めます（外国人労働者の雇用管理の指針）。厚生労働省の多言語のモデル労働条件通知書を使えます。</p>'
+    }
+    const count = must.length + tokutei.length + opt.length + muki.length
+    html = `<p><strong>通知書に書く項目は ${count} 個</strong>です（参考の一覧）。</p>` + html
+    document.getElementById('result')!.innerHTML = html
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
