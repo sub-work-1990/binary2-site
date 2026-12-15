@@ -32,3 +32,16 @@ npm run build    # dist/ に出力
 - GitHub Pages のまま：Settings → Pages → Custom domain にドメインを入れ、workflow の `SITE_URL` をそのドメイン、`BASE_PATH` を `/` に変更
 - Cloudflare Pages に移す：Workers & Pages → Create → Pages → Connect to Git でこのリポジトリを選び、Framework preset は Astro（`npm run build` / `dist`）。環境変数は不要
 - 連絡先メールは Cloudflare Email Routing で `contact@<ドメイン>` → 個人のGmail に転送し、`src/site.ts` の `email` に入れる（個人アドレスを公開しない）
+
+## 試作（毎日1つ）の作り方
+
+Claude の予約タスク「試作係」が毎日1つ、次のどちらかを足して PR を出します。1つの PR は1つの試作だけにし、協力者がすぐ確かめてマージできる大きさにします。
+判定（伸びたら本作り、伸びなければ一覧から外す）は ops の `strategy/README.md`「成功の基準」です。
+
+| 種類 | 足すところ | 数える GA4 イベント |
+|---|---|---|
+| 準備中ページ（需要検証ダミー） | `src/lab.ts` に1件（ページは `/lab/<slug>/` に自動でできる） | `lab_signup`（事前登録） |
+| 無料ミニツール | `src/tools.ts` に1件と `src/pages/tools/<slug>.astro`（`ToolFrame` で包む。例：`minpaku-180.astro`） | `tool_use`（計算した。`window.b2ToolUse()` を呼ぶ）、`cta_click`（案内先へのリンク） |
+
+ミニツールの約束：ブラウザの中だけで計算し、入力を外に送らない（サーバー・AI・個人情報なし）。「参考の計算」と根拠の公的情報を書く。
+中身の薄いページを数だけ増やさない（検索エンジンの「大量生成コンテンツ」の扱いになるため）。1つ1つ、実際に使える計算・チェックを持たせる。
