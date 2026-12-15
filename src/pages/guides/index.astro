@@ -1,0 +1,23 @@
+---
+// 読みものの一覧。中身は src/guides.ts
+import Base from '../../layouts/Base.astro'
+import { GUIDES } from '../../guides'
+import { u } from '../../site'
+---
+<Base title="読みもの" description="サービスを作りたい方向けに、開発の頼み方・見積もりの見方・レベニューシェアの決めごとをまとめた読みものです。">
+  <section class="section page">
+    <div class="container narrow">
+      <p class="eyebrow mono">Guides</p>
+      <h1 class="page-title">読みもの</h1>
+      <p class="muted">サービスのアイデアをお持ちの方向けに、開発の頼み方や見積もりの見方をまとめています。</p>
+      <ul class="line-list lab-list">
+        {GUIDES.map((g) => (
+          <li>
+            <a href={u(`/guides/${g.slug}/`)} data-track="cta_click" data-label={`guides_index_${g.slug}`}><strong>{g.title}</strong></a>
+            <p class="muted small">{g.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
