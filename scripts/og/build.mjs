@@ -45,7 +45,7 @@ const html = ({ badge, title, sub }) => `<!doctype html><html lang="ja"><head><m
 
 const items = [
   { file: 'site', title: 'メルーソフト', sub: 'AIとWebで、小さな課題を解くサービスを。' },
-  ...LAB.map((i) => ({ file: `lab-${i.slug}`, badge: '準備中・事前登録受付中', title: i.name, sub: i.tagline })),
+  ...LAB.map((i) => ({ file: `lab-${i.slug}`, badge: i.closed ? '受付終了' : '準備中・事前登録受付中', title: i.name, sub: i.tagline })),
   ...TOOLS.map((t) => ({ file: `tools-${t.slug}`, badge: '無料ツール', title: t.name, sub: t.tagline })),
 ]
 

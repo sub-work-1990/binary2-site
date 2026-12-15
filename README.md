@@ -30,8 +30,8 @@ npm run build    # dist/ に出力
 `main` に push すると `.github/workflows/deploy-cloudflare.yml` がビルドし、`wrangler.jsonc` の設定で Cloudflare に公開します（静的ファイルの配信だけで、Worker のコードはなし）。
 - 必要な Secrets：`CLOUDFLARE_API_TOKEN`（テンプレート「Cloudflare Workers を編集する」に、ゾーン meru-soft.com の「DNS：編集」を足したもの。独自ドメインの DNS レコードを自動で作るため）、`CLOUDFLARE_ACCOUNT_ID`
 - Secrets が未登録のあいだは、ビルドだけして公開しません
-- 独自ドメイン（meru-soft.com）は `wrangler.jsonc` の `routes` で自動的につながります（`www.meru-soft.com` も。www は `worker/index.js` が meru-soft.com へ転送）
-- `worker/index.js` は入口の小さな Worker です。www の転送と、セキュリティのヘッダーを付けるだけで、ほかは `dist/` をそのまま返します
+- 独自ドメイン（meru-soft.com）は `wrangler.jsonc` の `routes` で自動的につながります（`www.meru-soft.com` も同じ内容を返し、canonical で meru-soft.com にまとめる）
+- セキュリティのヘッダーは `public/_headers` で付けます。Worker のコードは置いていません（置くと全リクエストが Worker の回数に数えられ、無料枠を超えるとサイトが止まるため）
 
 ## 検索とSNS向けの設定
 - `sitemap.xml`（`src/pages/sitemap.xml.ts`）と `robots.txt` は、`src/lab.ts`・`src/tools.ts` から自動で作られます
@@ -40,9 +40,6 @@ npm run build    # dist/ に出力
   node --experimental-strip-types scripts/og/build.mjs
   ```
   撮影には Playwright の chrome-headless-shell を使います（無ければ `npx playwright install chromium-headless-shell`）
-
-### 旧：GitHub Pages
-`.github/workflows/deploy.yml` は、旧URL（https://sub-work-1990.github.io/binary2-site/）の各ページを、同じパスの meru-soft.com へ移るページ（`scripts/redirect-pages.mjs`）にして公開しています。古いリンクや検索結果から来た人を新しいサイトへ送るためです。
 
 ### 連絡先メール
 Cloudflare Email Routing で `contact@meru-soft.com` を個人のメールへ転送し、`src/site.ts` の `email` に入れる（個人アドレスは公開しない）

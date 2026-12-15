@@ -2,9 +2,10 @@
 import '../styles/global.css'
 import { SITE, u } from '../site'
 import Analytics from '../components/Analytics.astro'
-interface Props { title?: string; description?: string; ogImage?: string }
+interface Props { title?: string; description?: string; ogImage?: string; noindex?: boolean }
 // ogImage は public/ からのパス（scripts/og/build.mjs が public/og/ に作る）
-const { title, description = SITE.description, ogImage = '/og/site.png' } = Astro.props
+// noindex は 404 ページ用（どの URL にも返るので、正式な URL を名乗らせない）
+const { title, description = SITE.description, ogImage = '/og/site.png', noindex = false } = Astro.props
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — AIとWebで、小さな課題を解くサービスを`
 const year = new Date().getFullYear()
 ---
@@ -18,13 +19,13 @@ const year = new Date().getFullYear()
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL(Astro.url.pathname, SITE.url)} />
+    {!noindex && <meta property="og:url" content={new URL(Astro.url.pathname, SITE.url)} />}
     <meta property="og:image" content={new URL(ogImage, SITE.url)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content={SITE.name} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />}
     <meta name="theme-color" content="#f5fafd" />
     <Analytics />
     <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml" />
