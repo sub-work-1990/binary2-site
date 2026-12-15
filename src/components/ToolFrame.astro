@@ -1,0 +1,37 @@
+---
+// ミニツールの外枠：見出し・「参考の計算」の注意・根拠・案内先。中身（入力と計算）は <slot />。
+// 中身のスクリプトは、計算したときに window.b2ToolUse() を呼ぶ（GA4 に tool_use をページごとに1回だけ送る）
+import Base from '../layouts/Base.astro'
+import { TOOLS, type ToolItem } from '../tools'
+import { u } from '../site'
+interface Props { slug: string }
+const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
+if (!item) throw new Error(`src/tools.ts に ${Astro.props.slug} がありません`)
+const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.related.href) : item.related.href) : null
+---
+<Base title={item.name} description={`${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`}>
+  <section class="section page tool-page">
+    <div class="container narrow">
+      <p class="eyebrow mono">Free tool</p>
+      <h1 class="page-title">{item.name}</h1>
+      <p class="lead">{item.tagline}</p>
+      <p class="muted small">無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算です。最終的な判断は、根拠の公的情報やお住まいの自治体の案内で確かめてください。</p>
+      <div class="tool-body" data-slug={item.slug}><slot /></div>
+      {item.related && relatedHref && (
+        <p class="tool-related"><a href={relatedHref} class="btn btn-ghost btn-sm" data-track="cta_click" data-label={`tool_${item.slug}_related`}>{item.related.label}</a></p>
+      )}
+      <p class="muted small tool-basis">根拠：
+        {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
+      </p>
+      <p class="muted small"><a href={u('/tools/')}>無料ツールの一覧</a> ／ <a href={u('/lab/')}>準備中のサービス</a></p>
+    </div>
+  </section>
+  <script is:inline define:vars={{ slug: item.slug }}>
+    let sent = false
+    window.b2ToolUse = function () {
+      if (sent) return
+      sent = true
+      window.gtag?.('event', 'tool_use', { label: slug, page: location.pathname })
+    }
+  </script>
+</Base>
