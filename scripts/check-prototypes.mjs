@@ -35,19 +35,19 @@ async function load(kind) {
 
 const text = (v) => typeof v === 'string' && v.trim().length > 0
 
-function common(file, item, kind) {
+function common(file, item, kind, needBasis = true) {
   if (!item || typeof item !== 'object') return fail(file, 'export default がありません')
   if (!SLUG.test(item.slug ?? '')) fail(file, `slug「${item.slug}」は英小文字・数字・ハイフンだけにする`)
   if (path.basename(file, '.ts') !== item.slug) fail(file, `ファイル名と slug（${item.slug}）をそろえる`)
   for (const k of ['name', 'tagline', 'audience']) if (!text(item[k])) fail(file, `${k} が空です`)
   if (!DATE.test(item.startedAt ?? '')) fail(file, 'startedAt は YYYY-MM-DD')
   const basis = Array.isArray(item.basis) ? item.basis : []
-  if (!basis.length) fail(file, `根拠（basis）がありません（${kind}）`)
+  if (needBasis && !basis.length) fail(file, `根拠（basis）がありません（${kind}）`)
   for (const b of basis) {
     if (!text(b?.label)) fail(file, '根拠の label が空です')
     if (!/^https:\/\//.test(b?.url ?? '')) fail(file, `根拠の URL は https にする（${b?.url}）`)
   }
-  if (basis.length && !basis.some((b) => isOfficial(b.url))) fail(file, '根拠の1つ以上は公的機関のページにする（go.jp・lg.jp・都道府県・市区町村）')
+  if (needBasis && basis.length && !basis.some((b) => isOfficial(b.url))) fail(file, '根拠の1つ以上は公的機関のページにする（go.jp・lg.jp・都道府県・市区町村）')
 }
 
 const tools = await load('tools')
@@ -57,7 +57,7 @@ const labSlugs = new Set(lab.map((l) => l.item?.slug))
 for (const { file, item } of tools) {
   common(file, item, 'tools')
   const notes = Array.isArray(item.notes) ? item.notes : []
-  if (notes.length < 2 || notes.join('').length < 120) fail(file, 'notes（数え方のポイント）は2つ以上・合わせて120字以上にする')
+  if (notes.length < 2 || notes.join('').length < 120) fail(file, 'notes（知っておきたいこと）は2つ以上・合わせて120字以上にする')
   if (item.related) {
     const href = item.related.href ?? ''
     if (!text(item.related.label)) fail(file, 'related.label が空です')
@@ -80,7 +80,9 @@ for (const { file, item } of tools) {
   ]) if (re.test(src)) fail(where, `${what} は使わない（入力はこの画面の中だけで計算する）`)
 }
 for (const { file, item } of lab) {
-  common(file, item, 'lab')
+  // 作ってある service の LP は根拠が無いこともある（夜のお店向けなど）。アイデアの段階のページは公的な根拠を必須にする
+  common(file, item, 'lab', item?.kind !== 'service')
+  if (item?.kind !== undefined && !['service', 'idea'].includes(item.kind)) fail(file, `kind は service か idea（${item.kind}）`)
   if (!Array.isArray(item.problem) || item.problem.length < 3) fail(file, 'problem は3つ以上')
   if (!Array.isArray(item.features) || item.features.length < 3) fail(file, 'features は3つ以上')
   if (!/予定/.test(item.plan ?? '')) fail(file, 'plan（料金）には「予定」と書く')
@@ -93,7 +95,7 @@ for (const [kind, list] of [['tools', tools], ['lab', lab]]) {
   }
 }
 
-// ビルド結果：準備中ページは全部 noindex、ツールは closed だけ noindex
+// ビルド結果：アイデアの段階の準備中ページは noindex（作ってある service の LP は検索に出す）、ツールは closed だけ noindex
 const di = process.argv.indexOf('--dist')
 if (di > 0) {
   const dist = path.resolve(process.argv[di + 1] ?? 'dist')
@@ -102,8 +104,11 @@ if (di > 0) {
     if (!fs.existsSync(f)) { fail(rel, 'ビルド結果にありません'); return null }
     return /<meta name="robots" content="noindex"/.test(fs.readFileSync(f, 'utf8'))
   }
-  if (noindex('lab') === false) fail('lab/', 'noindex になっていません')
-  for (const { item } of lab) if (noindex(`lab/${item.slug}`) === false) fail(`lab/${item.slug}/`, 'noindex になっていません')
+  for (const { item } of lab) {
+    const v = noindex(`lab/${item.slug}`)
+    const want = item.kind !== 'service'
+    if (v !== null && v !== want) fail(`lab/${item.slug}/`, want ? 'noindex になっていません' : 'service の LP に noindex が付いています')
+  }
   for (const { item } of tools) {
     const v = noindex(`tools/${item.slug}`)
     if (v !== null && v !== !!item.closed) fail(`tools/${item.slug}/`, item.closed ? 'closed なのに noindex がありません' : 'noindex になっています')

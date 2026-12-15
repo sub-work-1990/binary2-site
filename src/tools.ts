@@ -10,16 +10,19 @@ export interface ToolItem {
   name: string
   tagline: string
   audience: string
-  related?: { label: string; href: string } // 案内先。サイト内は '/lab/<slug>/' のように書く（u() で前置きを付ける）
-  notes: string[] // 数え方・考え方のポイント（2つ以上・合わせて120字以上）。計算機だけの薄いページにしないため
+  related?: { label: string; href: string } // 案内先。label の {brand} は屋号に置き換わる（屋号を直書きしない）。サイト内は '/lab/<slug>/' のように書く（u() で前置きを付ける）
+  notes: string[] // 知っておきたいこと（2つ以上・合わせて120字以上）。計算機だけの薄いページにしないため
   basis: { label: string; url: string }[] // 根拠。1つ以上は公的機関（go.jp・lg.jp・都道府県・市区町村）のページ
   startedAt: string // 公開（計測の開始）日 YYYY-MM-DD
   closed?: boolean // 宣伝をやめたら true（一覧から外し、検索にも出さない＝noindex。ページは残す）
+  note?: string // 冒頭の注意書きを差し替えるとき（法令の計算でないツールなど）
+  order?: number // 一覧での並び（無ければ新しい順で後ろ）
 }
 
 // 1件ごとに src/data/tools/<slug>.ts に置く（export default { ... } satisfies ToolItem）。
-// 1つの配列に足していくと、同じ夜に作った試作の PR 同士がぶつかるため。並びは startedAt の新しい順
+// 1つの配列に足していくと、同じ夜に作った試作の PR 同士がぶつかるため。
+// 並び：order（小さい順、無いものは後ろ）→ startedAt の新しい順 → slug
 const modules = import.meta.glob<{ default: ToolItem }>('./data/tools/*.ts', { eager: true })
 export const TOOLS: ToolItem[] = Object.values(modules)
   .map((m) => m.default)
-  .sort((a, b) => b.startedAt.localeCompare(a.startedAt) || a.slug.localeCompare(b.slug))
+  .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || b.startedAt.localeCompare(a.startedAt) || a.slug.localeCompare(b.slug))

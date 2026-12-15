@@ -24,4 +24,5 @@ export default {
     },
   ],
   startedAt: '2026-12-14',
+  order: 10,
 } satisfies LabItem

@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config'
 
-// GitHub Pages（https://sub-work-1990.github.io/binary2-site/）では BASE_PATH=/binary2-site
-// 独自ドメインや Cloudflare Pages ではどちらも未設定でOK
+// 本番は Cloudflare Workers（https://meru-soft.com/）。SITE_URL・BASE_PATH は未設定でOK
+// サブパスで配信するときだけ BASE_PATH を付ける（例：/preview）
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://sub-work-1990.github.io',
+  site: process.env.SITE_URL || 'https://meru-soft.com',
   base: process.env.BASE_PATH || '/',
 })

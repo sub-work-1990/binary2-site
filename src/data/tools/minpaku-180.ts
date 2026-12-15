@@ -18,4 +18,5 @@ export default {
     { label: '観光庁「定期報告方法」', url: 'https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html' },
   ],
   startedAt: '2026-12-16',
+  order: 1,
 } satisfies ToolItem

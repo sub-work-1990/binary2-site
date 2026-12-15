@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to GitHub Pages（旧URL → meru-soft.com への案内）
 
 on:
   push:
@@ -29,15 +29,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # 本番は meru-soft.com（deploy-cloudflare.yml）。旧URLの各ページは、同じパスの meru-soft.com へ移るページにする
       - run: npm run build
         env:
-          # 独自ドメインを付けたら SITE_URL をそのドメインに、BASE_PATH を / に変更
-          SITE_URL: https://sub-work-1990.github.io/binary2-site
-          BASE_PATH: /binary2-site
-          # GA4 の測定ID。リポジトリの Settings → Secrets and variables → Actions → Variables に PUBLIC_GA_ID を登録
-          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
-      # 試作の品質（根拠・説明の量・入力を外に送らない・準備中ページの noindex）
-      - run: node scripts/check-prototypes.mjs --dist dist
+          SITE_URL: https://meru-soft.com
+      - run: node scripts/redirect-pages.mjs dist https://meru-soft.com /binary2-site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

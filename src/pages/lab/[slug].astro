@@ -10,13 +10,14 @@ export function getStaticPaths() {
 }
 const { item } = Astro.props as { item: LabItem }
 ---
-<Base noindex title={`${item.name}（準備中）`} description={`${item.tagline}。${item.audience}向けに準備中のサービスです。事前登録を受け付けています。`}>
+<Base noindex={item.kind !== 'service'} title={`${item.name}（準備中）`} description={`${item.tagline}。${item.audience}向けに準備中のサービスです。事前登録を受け付けています。`}>
   <section class="hero lab-hero">
     <div class="container narrow">
       <p class="eyebrow mono">Coming soon</p>
       <p class="lab-status"><span class="badge">準備中</span><span class="muted small">まだご利用いただけません。公開の予定が決まったら、事前登録の方にお知らせします。</span></p>
       <h1>{item.name}</h1>
       <p class="lead">{item.tagline}</p>
+      {item.image && <figure class="lab-figure"><img class="lab-shot" src={u(item.image)} alt={`${item.name} の画面イメージ（開発中）`} width="960" height="600" /><figcaption class="muted small">開発中の画面です。公開までに変わることがあり、まだご利用いただけません。</figcaption></figure>}
       <div class="hero-actions">
         <a href="#signup" class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_hero`}>事前登録する</a>
       </div>
@@ -57,9 +58,9 @@ const { item } = Astro.props as { item: LabItem }
 
   <section class="section lab-basis">
     <div class="container narrow">
-      <p class="muted small">参考にした公的な情報：
+      {item.basis.length > 0 && <p class="muted small">参考にした公的な情報：
         {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
-      </p>
+      </p>}
       <p class="muted small"><a href={u('/lab/')}>準備中のサービス一覧</a> ／ <a href={u('/#services')}>公開中・公開予定のサービス</a></p>
     </div>
   </section>

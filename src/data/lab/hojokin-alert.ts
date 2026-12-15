@@ -21,4 +21,5 @@ export default {
     { label: 'デジタル庁「jGrants API」', url: 'https://developers.digital.go.jp/documents/jgrants/api/' },
   ],
   startedAt: '2026-12-14',
+  order: 8,
 } satisfies LabItem

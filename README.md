@@ -1,6 +1,7 @@
 # binary2-site
 
-屋号 binary2 のポートフォリオ兼運営者サイト（Astro の静的サイト）。
+屋号 **メルーソフト（MeruSoft）** のポートフォリオ兼運営者サイト（Astro の静的サイト）。公開先は https://meru-soft.com/ 。
+リポジトリ名の `binary2-site` は旧屋号のなごりで、中身はメルーソフトのサイトです。
 
 ## 開発
 ```bash
@@ -25,13 +26,17 @@ npm run build    # dist/ に出力
    計測したい要素を増やすときは `data-track="イベント名" data-label="ラベル"` を付けるだけ
 
 ## 公開
-### いま：GitHub Pages（自動）
-`main` に push すると `.github/workflows/deploy.yml` がビルドして https://sub-work-1990.github.io/binary2-site/ に公開します。
+### 本番：Cloudflare Workers（https://meru-soft.com/）
+`main` に push すると `.github/workflows/deploy-cloudflare.yml` がビルドし、`wrangler.jsonc` の設定で Cloudflare に公開します（静的ファイルの配信だけで、Worker のコードはなし）。
+- 必要な Secrets：`CLOUDFLARE_API_TOKEN`（テンプレート「Cloudflare Workers を編集する」に、ゾーン meru-soft.com の「DNS：編集」を足したもの。独自ドメインの DNS レコードを自動で作るため）、`CLOUDFLARE_ACCOUNT_ID`
+- Secrets が未登録のあいだは、ビルドだけして公開しません
+- 独自ドメイン（meru-soft.com）は `wrangler.jsonc` の `routes` で自動的につながります
 
-### 独自ドメインを付けるとき
-- GitHub Pages のまま：Settings → Pages → Custom domain にドメインを入れ、workflow の `SITE_URL` をそのドメイン、`BASE_PATH` を `/` に変更
-- Cloudflare Pages に移す：Workers & Pages → Create → Pages → Connect to Git でこのリポジトリを選び、Framework preset は Astro（`npm run build` / `dist`）。環境変数は不要
-- 連絡先メールは Cloudflare Email Routing で `contact@<ドメイン>` → 個人のGmail に転送し、`src/site.ts` の `email` に入れる（個人アドレスを公開しない）
+### 旧：GitHub Pages
+`.github/workflows/deploy.yml` は、旧URL（https://sub-work-1990.github.io/binary2-site/）の各ページを、同じパスの meru-soft.com へ移るページ（`scripts/redirect-pages.mjs`）にして公開しています。古いリンクや検索結果から来た人を新しいサイトへ送るためです。
+
+### 連絡先メール
+Cloudflare Email Routing で `contact@meru-soft.com` を個人のメールへ転送し、`src/site.ts` の `email` に入れる（個人アドレスは公開しない）
 
 ## 試作（毎日2〜3つ）の作り方
 
@@ -40,18 +45,18 @@ Claude の予約タスク「作る係」「試作係」が、毎晩あわせて2
 
 | 種類 | 足すファイル（どれも新しいファイルだけ） | 数える GA4 イベント |
 |---|---|---|
-| 準備中ページ（需要検証ダミー） | `src/data/lab/<slug>.ts`（ページは `/lab/<slug>/` に自動でできる） | `lab_signup`（事前登録） |
+| 準備中ページ（需要検証ダミー） | `src/data/lab/<slug>.ts`（`kind: 'idea'`。ページは `/lab/<slug>/` に自動でできる） | `lab_signup`（事前登録） |
 | 無料ミニツール | `src/data/tools/<slug>.ts` と `src/pages/tools/<slug>.astro`（`ToolFrame` で包む。例：`minpaku-180`） | `tool_use`（計算した。`window.b2ToolUse()` を呼ぶ）、`cta_click`（案内先へのリンク） |
 
 1件1ファイルにしているのは、同じ夜の試作の PR 同士が同じ配列を書き換えてぶつからないようにするためです。
 
 ミニツールの約束：ブラウザの中だけで計算し、入力を外に送らない（サーバー・AI・個人情報なし）。「参考の計算」と根拠の公的情報を書く。
-中身の薄いページを数だけ増やさない（検索エンジンの「大量生成コンテンツ」の扱いになるため）。1つ1つ、実際に使える計算・チェックと「数え方のポイント」（`notes`）を持たせる。
+中身の薄いページを数だけ増やさない（検索エンジンの「大量生成コンテンツ」の扱いになるため）。1つ1つ、実際に使える計算・チェックと「知っておきたいこと」（`notes`）を持たせる。案内のラベルの屋号は `{brand}` と書く（直書きしない）。
 
 **品質チェック**：`npm run check`（ビルド後は `node scripts/check-prototypes.mjs --dist dist`）。根拠に公的機関のページがあるか、`notes` が2つ以上・120字以上か、
 `b2ToolUse` を呼ぶか、`fetch`・フォーム・保存・外部スクリプトを使っていないか、準備中ページに必要な項目と「予定」があるかを見ます。PR と公開のたびに Actions でも動きます。
 
-**検索に出すもの**：準備中ページ（`/lab/`）はすべて `noindex`。ミニツールは品質チェックを通ったものだけ検索に出し、`closed: true` にしたら `noindex` にします。
+**検索に出すもの**：アイデアの段階の準備中ページ（`kind` が `service` でない `/lab/<slug>/`）は `noindex`。作ってある `service` の LP と一覧は検索に出す。ミニツールは品質チェックを通ったものだけ検索に出し、`closed: true` にしたら `noindex` にします。
 
 **自動マージ**（`.github/workflows/prototype.yml`、初期はオフ）：Variable `AUTO_MERGE_PROTOTYPES` を `true` にすると、試作係の PR（タイトル「feat: 試作 」・ブランチ `claude/`・上の3種類のファイルの追加だけ）が
-ビルドと品質チェックを通ったら squash でマージし、公開まで行います。既存のファイルに触れる PR、「見送り」ラベルの付いた PR は人がマージします。
+ビルドと品質チェックを通ったら squash でマージし、公開（`deploy-cloudflare.yml`）まで行います。既存のファイルに触れる PR、「見送り」ラベルの付いた PR は人がマージします。

@@ -21,4 +21,5 @@ export default {
     { label: '公正取引委員会「フリーランス法特設サイト」', url: 'https://www.jftc.go.jp/freelancelaw_2024/' },
   ],
   startedAt: '2026-12-14',
+  order: 9,
 } satisfies LabItem
