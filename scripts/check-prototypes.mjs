@@ -1,0 +1,122 @@
+// 試作（無料ツール・準備中ページ）の品質チェック。
+//   node scripts/check-prototypes.mjs            … src/data と src/pages を見る
+//   node scripts/check-prototypes.mjs --dist dist … ビルド結果の noindex も見る（npm run build のあと）
+// 試作の自動マージ（.github/workflows/auto-merge-prototype.yml）は、これが通ったものだけを通す。
+// 目的：計算機だけの薄いページ・根拠のないページ・入力を外に送るページを出さないこと。
+// Node 22.18 以降（.ts の型を取り除いて読み込める版）で動く。依存パッケージは使わない。
+import fs from 'node:fs'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const ROOT = path.resolve(import.meta.dirname, '..')
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+const errors = []
+const fail = (where, msg) => errors.push(`${where}: ${msg}`)
+
+// 公的機関のページか（国 go.jp・自治体 lg.jp、lg.jp を使っていない都道府県・市区町村）
+export function isOfficial(url) {
+  let u
+  try { u = new URL(url) } catch { return false }
+  if (u.protocol !== 'https:') return false
+  const h = u.hostname
+  return h.endsWith('.go.jp') || h.endsWith('.lg.jp') || /^(www\.)?(pref|city|town|vill)\.[a-z0-9.-]+\.jp$/.test(h)
+}
+
+async function load(kind) {
+  const dir = path.join(ROOT, 'src/data', kind)
+  const items = []
+  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.ts')).sort()) {
+    const mod = await import(pathToFileURL(path.join(dir, f)).href)
+    items.push({ file: `src/data/${kind}/${f}`, item: mod.default })
+  }
+  return items
+}
+
+const text = (v) => typeof v === 'string' && v.trim().length > 0
+
+function common(file, item, kind, needBasis = true) {
+  if (!item || typeof item !== 'object') return fail(file, 'export default がありません')
+  if (!SLUG.test(item.slug ?? '')) fail(file, `slug「${item.slug}」は英小文字・数字・ハイフンだけにする`)
+  if (path.basename(file, '.ts') !== item.slug) fail(file, `ファイル名と slug（${item.slug}）をそろえる`)
+  for (const k of ['name', 'tagline', 'audience']) if (!text(item[k])) fail(file, `${k} が空です`)
+  if (!DATE.test(item.startedAt ?? '')) fail(file, 'startedAt は YYYY-MM-DD')
+  const basis = Array.isArray(item.basis) ? item.basis : []
+  if (needBasis && !basis.length) fail(file, `根拠（basis）がありません（${kind}）`)
+  for (const b of basis) {
+    if (!text(b?.label)) fail(file, '根拠の label が空です')
+    if (!/^https:\/\//.test(b?.url ?? '')) fail(file, `根拠の URL は https にする（${b?.url}）`)
+  }
+  if (needBasis && basis.length && !basis.some((b) => isOfficial(b.url))) fail(file, '根拠の1つ以上は公的機関のページにする（go.jp・lg.jp・都道府県・市区町村）')
+}
+
+const tools = await load('tools')
+const lab = await load('lab')
+const labSlugs = new Set(lab.map((l) => l.item?.slug))
+
+for (const { file, item } of tools) {
+  common(file, item, 'tools')
+  const notes = Array.isArray(item.notes) ? item.notes : []
+  if (notes.length < 2 || notes.join('').length < 120) fail(file, 'notes（知っておきたいこと）は2つ以上・合わせて120字以上にする')
+  if (item.related) {
+    const href = item.related.href ?? ''
+    if (!text(item.related.label)) fail(file, 'related.label が空です')
+    const m = /^\/lab\/([^/]+)\/$/.exec(href)
+    if (m && !labSlugs.has(m[1])) fail(file, `related の準備中ページ /lab/${m[1]}/ がありません`)
+    if (!href.startsWith('/') && !/^https:\/\//.test(href)) fail(file, `related.href は /… か https://…（${href}）`)
+  }
+  const page = path.join(ROOT, 'src/pages/tools', `${item.slug}.astro`)
+  const where = `src/pages/tools/${item.slug}.astro`
+  if (!fs.existsSync(page)) { fail(where, 'ページがありません'); continue }
+  const src = fs.readFileSync(page, 'utf8')
+  if (!src.includes(`<ToolFrame slug="${item.slug}"`)) fail(where, `<ToolFrame slug="${item.slug}"> で包む`)
+  if (!/b2ToolUse\s*(\?\.)?\s*\(/.test(src)) fail(where, '計算したときに window.b2ToolUse() を呼ぶ（GA4 の tool_use）')
+  // 入力をブラウザの外に送らない・外のスクリプトを読まない
+  for (const [re, what] of [
+    [/\bfetch\s*\(/, 'fetch'], [/XMLHttpRequest/, 'XMLHttpRequest'], [/sendBeacon/, 'sendBeacon'],
+    [/new\s+WebSocket/, 'WebSocket'], [/<script[^>]+src=/, '外部スクリプト'], [/<form[\s>]/, 'form'],
+    [/localStorage|sessionStorage|document\.cookie/, '保存（storage・cookie）'], [/\beval\s*\(|new\s+Function\s*\(/, 'eval'],
+    [/<iframe/, 'iframe'],
+  ]) if (re.test(src)) fail(where, `${what} は使わない（入力はこの画面の中だけで計算する）`)
+}
+for (const { file, item } of lab) {
+  // 作ってある service の LP は根拠が無いこともある（夜のお店向けなど）。アイデアの段階のページは公的な根拠を必須にする
+  common(file, item, 'lab', item?.kind !== 'service')
+  if (item?.kind !== undefined && !['service', 'idea'].includes(item.kind)) fail(file, `kind は service か idea（${item.kind}）`)
+  if (!Array.isArray(item.problem) || item.problem.length < 3) fail(file, 'problem は3つ以上')
+  if (!Array.isArray(item.features) || item.features.length < 3) fail(file, 'features は3つ以上')
+  if (!/予定/.test(item.plan ?? '')) fail(file, 'plan（料金）には「予定」と書く')
+}
+for (const [kind, list] of [['tools', tools], ['lab', lab]]) {
+  const seen = new Set()
+  for (const { item } of list) {
+    if (seen.has(item?.slug)) fail(`src/data/${kind}`, `slug「${item.slug}」が重なっています`)
+    seen.add(item?.slug)
+  }
+}
+
+// ビルド結果：アイデアの段階の準備中ページは noindex（作ってある service の LP は検索に出す）、ツールは closed だけ noindex
+const di = process.argv.indexOf('--dist')
+if (di > 0) {
+  const dist = path.resolve(process.argv[di + 1] ?? 'dist')
+  const noindex = (rel) => {
+    const f = path.join(dist, rel, 'index.html')
+    if (!fs.existsSync(f)) { fail(rel, 'ビルド結果にありません'); return null }
+    return /<meta name="robots" content="noindex"/.test(fs.readFileSync(f, 'utf8'))
+  }
+  for (const { item } of lab) {
+    const v = noindex(`lab/${item.slug}`)
+    const want = item.kind !== 'service'
+    if (v !== null && v !== want) fail(`lab/${item.slug}/`, want ? 'noindex になっていません' : 'service の LP に noindex が付いています')
+  }
+  for (const { item } of tools) {
+    const v = noindex(`tools/${item.slug}`)
+    if (v !== null && v !== !!item.closed) fail(`tools/${item.slug}/`, item.closed ? 'closed なのに noindex がありません' : 'noindex になっています')
+  }
+}
+
+if (errors.length) {
+  console.error(`試作の品質チェック：${errors.length}件\n- ${errors.join('\n- ')}`)
+  process.exit(1)
+}
+console.log(`試作の品質チェック：OK（ツール ${tools.length}・準備中 ${lab.length}）`)

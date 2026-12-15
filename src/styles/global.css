@@ -114,7 +114,8 @@ h1, h2, h3, h4 { line-height: 1.35; margin: 0; letter-spacing: .01em; }
 /* footer */
 .site-footer { border-top: 1px solid var(--line); padding: 48px 0 24px; background: #f7fbfe; }
 .footer-inner { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-.footer-links { display: flex; gap: 20px; font-size: .9rem; color: var(--muted); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .9rem; color: var(--muted); }
+.footer-links a { white-space: nowrap; }
 .footer-links a:hover { color: var(--text); }
 .copy { margin-top: 32px; }
 
@@ -241,6 +242,21 @@ button.btn-ghost { border: 1px solid #bcd6e6; }
 .tool-errors { color: #b42318; font-size: .9rem; }
 .tool-related { margin: 8px 0 20px; }
 .tool-basis a { color: var(--accent); }
+.tool-notes-title { font-size: 1.05rem; margin: 28px 0 8px; }
+.tool-notes { margin-bottom: 20px; }
+.partner-reading { font-size: 1rem; margin: 40px 0 8px; }
+.line-list li .small { margin-left: 6px; }
+.guide-meta { margin: -16px 0 32px; }
+.guide-cta { margin-top: 40px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-alt); }
+.prose ul, .prose ol { margin: 0 0 12px; padding-left: 1.4em; color: #33495c; }
+.prose li { margin: 4px 0; }
+.tool-quotes { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tool-quotes th, .tool-quotes td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.tool-quotes td:not(:first-child), .tool-quotes th:not(:first-child) { text-align: center; }
+.tool-quotes input[type="number"], .tool-quotes input[type="text"] { width: 100%; max-width: 9em; font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; }
+.tool-quotes .group th { padding-top: 18px; font-weight: 600; border-bottom: none; }
+.tool-scroll { overflow-x: auto; margin-bottom: 16px; }
+.tool-body[data-slug="mitsumori-hikaku"] .tool-result td:first-child { min-width: 7em; }
 
 /* 公開準備中サービスの LP：画面イメージと一覧の見出し */
 .lab-figure { margin: 1.5rem 0; }

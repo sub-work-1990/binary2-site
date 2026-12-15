@@ -2,9 +2,9 @@
 import '../styles/global.css'
 import { SITE, u } from '../site'
 import Analytics from '../components/Analytics.astro'
-interface Props { title?: string; description?: string; ogImage?: string; noindex?: boolean }
+// noindex：検索に出さないページ（準備中のアイデアのページ、宣伝をやめたツール、404）。canonical・og:url も出さない
 // ogImage は public/ からのパス（scripts/og/build.mjs が public/og/ に作る）
-// noindex は 404 ページ用（どの URL にも返るので、正式な URL を名乗らせない）
+interface Props { title?: string; description?: string; ogImage?: string; noindex?: boolean }
 const { title, description = SITE.description, ogImage = '/og/site.png', noindex = false } = Astro.props
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — AIとWebで、小さな課題を解くサービスを`
 const year = new Date().getFullYear()
@@ -16,6 +16,7 @@ const year = new Date().getFullYear()
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -25,7 +26,7 @@ const year = new Date().getFullYear()
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content={SITE.name} />
     <meta name="twitter:card" content="summary_large_image" />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />}
+    {!noindex && <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />}
     <meta name="theme-color" content="#f5fafd" />
     <Analytics />
     <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml" />
@@ -52,6 +53,7 @@ const year = new Date().getFullYear()
         <nav class="footer-links">
           <a href={u("/lab/")}>準備中のサービス</a>
           <a href={u("/tools/")}>無料ツール</a>
+          <a href={u("/guides/")}>読みもの</a>
           <a href={u("/company")}>運営者情報</a>
           <a href={u("/privacy")}>プライバシーポリシー</a>
           <a href={SITE.github} rel="noopener">GitHub</a>

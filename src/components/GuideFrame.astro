@@ -1,0 +1,26 @@
+---
+// 読みものの外枠：見出し・本文（<slot />）・相談への案内。中身は src/pages/guides/<slug>.astro
+import Base from '../layouts/Base.astro'
+import { GUIDES, type GuideItem } from '../guides'
+import { SITE, u } from '../site'
+interface Props { slug: string }
+const item = GUIDES.find((g) => g.slug === Astro.props.slug) as GuideItem
+if (!item) throw new Error(`src/guides.ts に ${Astro.props.slug} がありません`)
+const others = GUIDES.filter((g) => g.slug !== item.slug)
+---
+<Base title={item.title} description={item.description}>
+  <section class="section page">
+    <article class="container narrow prose">
+      <p class="eyebrow mono">Guide</p>
+      <h1 class="page-title">{item.title}</h1>
+      <p class="muted small guide-meta">{SITE.name} ・ {item.publishedAt.replaceAll('-', '/')}</p>
+      <slot />
+      <div class="guide-cta">
+        <p><strong>アイデアを、動くサービスにしませんか。</strong></p>
+        <p class="muted">{SITE.name}は、自分でもSaaSを立ち上げ、運営している開発者です。他社のお見積もりのうちいちばん低い金額で、または初期費用0円（公開後の売上の10%）で、企画から公開・改善まで一緒に進めます。</p>
+        <a href={u('/partner')} class="btn btn-primary btn-sm" data-track="cta_click" data-label={`guide_${item.slug}_partner`}>相談の流れと料金を見る</a>
+      </div>
+      <p class="muted small">ほかの読みもの：{others.map((g, i) => <>{i > 0 && '、'}<a href={u(`/guides/${g.slug}/`)}>{g.title}</a></>)} ／ <a href={u('/guides/')}>一覧</a></p>
+    </article>
+  </section>
+</Base>

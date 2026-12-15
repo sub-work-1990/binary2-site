@@ -1,15 +1,17 @@
 // SNS でシェアされたときの画像（OGP 画像・1200×630）を作る。
 // 使い方：node --experimental-strip-types scripts/og/build.mjs
-// src/lab.ts・src/tools.ts の各ページと、サイト全体の画像を public/og/ に PNG で出す。
+// src/data/lab/・src/data/tools/ の各ページと、サイト全体の画像を public/og/ に PNG で出す。
 // Chrome のヘッドレスで HTML を撮影する。LP やツールを足したら実行して、画像もコミットする。
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync, existsSync, readdirSync } from 'node:fs'
 import { tmpdir, homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { LAB } from '../../src/lab.ts'
-import { TOOLS } from '../../src/tools.ts'
 
 const ROOT = resolve(import.meta.dirname, '../..')
+// 1件1ファイル（export default）の LP・ツールを読む。src/lab.ts は Vite の import.meta.glob を使うので Node からは読めない
+const load = async (dir) => Promise.all(readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.ts')).sort().map(async (f) => (await import(join(ROOT, dir, f))).default))
+const LAB = await load('src/data/lab')
+const TOOLS = await load('src/data/tools')
 const OUT = join(ROOT, 'public/og')
 // 撮影専用の chrome-headless-shell を使う（通常の Chrome は窓枠の分だけ画面が小さくなり、下が切れる）。
 // 無ければ `npx playwright install chromium-headless-shell` で入る。CHROME で場所を指定してもよい

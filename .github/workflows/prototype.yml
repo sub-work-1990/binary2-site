@@ -1,0 +1,79 @@
+name: 試作の検査と自動マージ
+
+# どの PR でも：ビルドと試作の品質チェック（scripts/check-prototypes.mjs）
+# 試作係の PR だけ：リポジトリの Variable AUTO_MERGE_PROTOTYPES が true のときに限り、次をすべて満たせば
+#   squash でマージして公開する（meru-soft.com＝deploy-cloudflare.yml）（初期はオフ。オンにするのは人。ops の strategy/README.md「試作の自動マージ」）
+#   - タイトルが「feat: 試作 」で始まる・ブランチが claude/ で始まる・このリポジトリのブランチ・下書きでない
+#   - 変更がファイルの「追加」だけで、どれも src/data/tools/<slug>.ts・src/data/lab/<slug>.ts・src/pages/tools/<slug>.astro
+#     （既存のページ・共通部分・設定・ワークフローに触れる PR は人がマージする）
+#   - ビルドと品質チェックが通っている
+# 止めたいときは Variable を false にするか消す。PR に「見送り」ラベルを付けてもマージしない
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+concurrency:
+  group: prototype-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_URL: https://meru-soft.com
+      - run: node scripts/check-prototypes.mjs --dist dist
+
+  auto-merge:
+    needs: check
+    if: >-
+      vars.AUTO_MERGE_PROTOTYPES == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'claude/') &&
+      startsWith(github.event.pull_request.title, 'feat: 試作 ') &&
+      !github.event.pull_request.draft &&
+      !contains(github.event.pull_request.labels.*.name, '見送り')
+    runs-on: ubuntu-latest
+    # PR のコードは動かさない（チェックアウトしない）。GitHub の API だけを使う
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: 変更が試作の追加だけか
+        id: files
+        run: |
+          gh api "repos/$REPO/pulls/$PR/files?per_page=100" \
+            --jq '.[] | "\(.status) \(.filename)"' > files.txt
+          cat files.txt
+          test -s files.txt
+          bad=$(grep -vE '^added src/(data/tools/[a-z0-9-]+\.ts|data/lab/[a-z0-9-]+\.ts|pages/tools/[a-z0-9-]+\.astro)$' files.txt || true)
+          if [ -n "$bad" ]; then
+            echo "自動マージの対象外（人がマージする）:"; echo "$bad"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: マージ
+        if: steps.files.outputs.ok == 'true'
+        run: |
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA"
+      - name: 公開（GITHUB_TOKEN のマージでは push の公開が動かないので、ここで起動する）
+        if: steps.files.outputs.ok == 'true'
+        run: |
+          gh workflow run deploy-cloudflare.yml --repo "$REPO" --ref main
