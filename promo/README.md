@@ -1,6 +1,6 @@
 # SNS自動投稿（X・Threads）
 
-binary2の公式アカウントで、各サービスの対象者に役立つ短い投稿を毎朝1本出す仕組みです。
+メルーソフトの公式アカウントで、各サービスの対象者に役立つ短い投稿を毎朝1本出す仕組みです。
 
 ## 毎週やること（5分）
 
@@ -32,14 +32,14 @@ binary2の公式アカウントで、各サービスの対象者に役立つ短�
 
 ### 1. X
 
-1. binary2のXアカウントを作り、プロフィールに「binary2の公式アカウント」とポートフォリオのURLを書きます。
+1. メルーソフトのXアカウントを作り、プロフィールに「メルーソフトの公式アカウント」とポートフォリオのURLを書きます。
 2. [X Developer](https://developer.x.com) でアプリを作り、権限を Read and write にします。
 3. クレジットを購入します（従量課金。毎日1本なら月2ドル前後）。
 4. API Key / API Key Secret / Access Token / Access Token Secret を発行します（Access Tokenは権限変更のあとに発行し直す）。
 
 ### 2. Threads
 
-1. Instagramでbinary2のアカウントを作り、Threadsのプロフィールを作ります。
+1. Instagramでメルーソフトのアカウントを作り、Threadsのプロフィールを作ります。
 2. [Meta for Developers](https://developers.facebook.com/) でアプリを作り、ユースケース「Threads APIにアクセス」を追加し、`threads_basic` と `threads_content_publish` を有効にします。
 3. 自分のThreadsアカウントをテスターに追加し、Threads側で招待を承認します（自分のアカウントに投稿するだけなら審査は不要）。
 4. 長期アクセストークン（60日）を発行します。延長は毎週自動で行います。
