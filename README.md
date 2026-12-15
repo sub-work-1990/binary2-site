@@ -1,6 +1,7 @@
 # binary2-site
 
-屋号 binary2 のポートフォリオ兼運営者サイト（Astro の静的サイト）。
+屋号 **メルーソフト（MeruSoft）** のポートフォリオ兼運営者サイト（Astro の静的サイト）。公開先は https://meru-soft.com/ 。
+リポジトリ名の `binary2-site` は旧屋号のなごりで、中身はメルーソフトのサイトです。
 
 ## 開発
 ```bash
@@ -25,13 +26,17 @@ npm run build    # dist/ に出力
    計測したい要素を増やすときは `data-track="イベント名" data-label="ラベル"` を付けるだけ
 
 ## 公開
-### いま：GitHub Pages（自動）
-`main` に push すると `.github/workflows/deploy.yml` がビルドして https://sub-work-1990.github.io/binary2-site/ に公開します。
+### 本番：Cloudflare Workers（https://meru-soft.com/）
+`main` に push すると `.github/workflows/deploy-cloudflare.yml` がビルドし、`wrangler.jsonc` の設定で Cloudflare に公開します（静的ファイルの配信だけで、Worker のコードはなし）。
+- 必要な Secrets：`CLOUDFLARE_API_TOKEN`（権限は「Workers Scripts：編集」と、meru-soft.com の「Workers Routes：編集」「DNS：編集」）、`CLOUDFLARE_ACCOUNT_ID`
+- Secrets が未登録のあいだは、ビルドだけして公開しません
+- 独自ドメイン（meru-soft.com）は `wrangler.jsonc` の `routes` で自動的につながります
 
-### 独自ドメインを付けるとき
-- GitHub Pages のまま：Settings → Pages → Custom domain にドメインを入れ、workflow の `SITE_URL` をそのドメイン、`BASE_PATH` を `/` に変更
-- Cloudflare Pages に移す：Workers & Pages → Create → Pages → Connect to Git でこのリポジトリを選び、Framework preset は Astro（`npm run build` / `dist`）。環境変数は不要
-- 連絡先メールは Cloudflare Email Routing で `contact@<ドメイン>` → 個人のGmail に転送し、`src/site.ts` の `email` に入れる（個人アドレスを公開しない）
+### 旧：GitHub Pages
+`.github/workflows/deploy.yml` が https://sub-work-1990.github.io/binary2-site/ に公開しています。meru-soft.com の公開を確かめたら、旧URLから新URLへ案内するページに差し替えて止めます。
+
+### 連絡先メール
+Cloudflare Email Routing で `contact@meru-soft.com` を個人のメールへ転送し、`src/site.ts` の `email` に入れる（個人アドレスは公開しない）
 
 ## 試作（毎日1つ）の作り方
 

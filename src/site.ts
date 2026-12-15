@@ -1,8 +1,10 @@
 // サイト全体の設定。公開前にここだけ書き換えればOK。
 export const SITE = {
-  name: 'binary2',
-  // 公開URL。GitHub Pages ではワークフローの SITE_URL が優先される。独自ドメインを取ったら差し替え
-  url: process.env.SITE_URL || 'https://sub-work-1990.github.io/binary2-site',
+  name: 'メルーソフト',
+  // 英字表記（ロゴ・英語の場面で使う）
+  nameEn: 'MeruSoft',
+  // 公開URL。ビルド時の SITE_URL があればそちらが優先
+  url: process.env.SITE_URL || 'https://meru-soft.com',
   email: '', // 公開用の連絡先。空のあいだは「準備中」と表示（独自ドメイン＋Email Routing での転送推奨）
   // Formspree のフォームID（https://formspree.io/f/xxxxxxx の xxxxxxx）。入れるとサイト内フォームが有効になる
   formspreeId: 'xrpkgkan',
@@ -12,7 +14,7 @@ export const SITE = {
   // GA4 の測定ID（G-XXXXXXXXXX）。空なら計測タグを出さない。ワークフローの PUBLIC_GA_ID が優先
   gaId: process.env.PUBLIC_GA_ID || 'G-KYCBMDQWPR',
   description:
-    'binary2は、AIとWebで小さな業務課題を解くサービスをつくる個人の開発スタジオです。',
+    'メルーソフトは、AIとWebで小さな業務課題を解くサービスをつくる個人の開発スタジオです。',
 }
 
 export const SERVICES = [
@@ -93,10 +95,10 @@ export const TRACK = [
   { stage: 'SIer', body: '業務システムの要件定義・設計・開発・運用を経験。お客様の業務を理解して、仕様に落とし込む力を身につけました。' },
   { stage: 'データサイエンス', body: 'データ分析と業務のDX推進に携わり、数字をもとに改善を回す考え方を身につけました。' },
   { stage: '副業でSaaSを立ち上げ', body: '副業として業務向けSaaSを一つ立ち上げ、有料のお客様を獲得し、現在も運用を続けています。' },
-  { stage: 'binary2', body: 'その経験をもとに、AIを使った小さなSaaSを自社で企画・開発・運営しながら、サービスを作りたい方の立ち上げを支援しています。' },
+  { stage: 'メルーソフト', body: 'その経験をもとに、AIを使った小さなSaaSを自社で企画・開発・運営しながら、サービスを作りたい方の立ち上げを支援しています。' },
 ]
 
-// binary2 に頼む理由
+// メルーソフトに頼む理由
 export const STRENGTHS = [
   { title: '作って終わりにしない', body: '自分でもサービスを立ち上げ、売上を立てて運用しています。集客、課金、解約、問い合わせ対応まで、公開後に起きることを前提に設計します。' },
   { title: '相見積もりより安く', body: '一人で企画から運用まで担当し、営業や管理のコストがかからないため、開発会社より低い金額でお受けできます。' },
@@ -110,7 +112,7 @@ export const SKILLS = [
   { area: '公開・運用', items: ['AWS / クラウド', 'データベース設計', 'Stripe（サブスク決済）', 'アクセス解析と改善'] },
 ]
 
-// サブパス配信（GitHub Pages の /binary2-site/ など）でもリンクが壊れないようにする
+// サブパス配信（BASE_PATH を付けたとき）でもリンクが壊れないようにする
 export const u = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path
 
 // お問い合わせ先（フォーム → メール の順で使う。どちらも空なら null）

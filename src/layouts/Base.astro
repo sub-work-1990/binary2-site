@@ -25,7 +25,7 @@ const year = new Date().getFullYear()
   <body>
     <header class="site-header">
       <div class="container nav">
-        <a href={u("/")} class="logo">binary2</a>
+        <a href={u("/")} class="logo">{SITE.nameEn}</a>
         <nav>
           <a href={u("/#services")}>サービス</a>
           <a href={u("/partner")}>サービスを作りたい方へ</a>
@@ -38,7 +38,7 @@ const year = new Date().getFullYear()
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <a href={u("/")} class="logo">binary2</a>
+          <a href={u("/")} class="logo">{SITE.nameEn}</a>
           <p class="muted small">AIとWebで、小さな課題を解くサービスを。</p>
         </div>
         <nav class="footer-links">
@@ -49,7 +49,7 @@ const year = new Date().getFullYear()
           <a href={SITE.github} rel="noopener">GitHub</a>
         </nav>
       </div>
-      <div class="container"><p class="muted small copy">© {year} binary2</p></div>
+      <div class="container"><p class="muted small copy">© {year} {SITE.nameEn}</p></div>
     </footer>
   </body>
 </html>
