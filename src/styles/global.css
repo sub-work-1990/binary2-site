@@ -241,3 +241,5 @@ button.btn-ghost { border: 1px solid #bcd6e6; }
 .tool-errors { color: #b42318; font-size: .9rem; }
 .tool-related { margin: 8px 0 20px; }
 .tool-basis a { color: var(--accent); }
+.tool-notes-title { font-size: 1.05rem; margin: 28px 0 8px; }
+.tool-notes { margin-bottom: 20px; }

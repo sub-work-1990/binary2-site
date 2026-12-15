@@ -2,8 +2,9 @@
 import '../styles/global.css'
 import { SITE, u } from '../site'
 import Analytics from '../components/Analytics.astro'
-interface Props { title?: string; description?: string }
-const { title, description = SITE.description } = Astro.props
+// noindex：検索に出さないページ（準備中のページ、宣伝をやめたツール）
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description = SITE.description, noindex = false } = Astro.props
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — AIとWebで、小さな課題を解くサービスを`
 const year = new Date().getFullYear()
 ---
@@ -14,6 +15,7 @@ const year = new Date().getFullYear()
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

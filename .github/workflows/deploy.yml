@@ -36,6 +36,8 @@ jobs:
           BASE_PATH: /binary2-site
           # GA4 の測定ID。リポジトリの Settings → Secrets and variables → Actions → Variables に PUBLIC_GA_ID を登録
           PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
+      # 試作の品質（根拠・説明の量・入力を外に送らない・準備中ページの noindex）
+      - run: node scripts/check-prototypes.mjs --dist dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
