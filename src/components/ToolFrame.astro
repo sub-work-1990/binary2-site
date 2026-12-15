@@ -3,13 +3,13 @@
 // 中身のスクリプトは、計算したときに window.b2ToolUse() を呼ぶ（GA4 に tool_use をページごとに1回だけ送る）
 import Base from '../layouts/Base.astro'
 import { TOOLS, type ToolItem } from '../tools'
-import { u } from '../site'
+import { u, SITE } from '../site'
 interface Props { slug: string }
 const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
 if (!item) throw new Error(`src/tools.ts に ${Astro.props.slug} がありません`)
 const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.related.href) : item.related.href) : null
 ---
-<Base title={item.name} description={`${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`}>
+<Base noindex={!!item.closed} title={item.name} description={`${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`}>
   <section class="section page tool-page">
     <div class="container narrow">
       <p class="eyebrow mono">Free tool</p>
@@ -17,8 +17,12 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       <p class="lead">{item.tagline}</p>
       <p class="muted small">{item.note ?? '無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算です。最終的な判断は、根拠の公的情報やお住まいの自治体の案内で確かめてください。'}</p>
       <div class="tool-body" data-slug={item.slug}><slot /></div>
+      <h2 class="tool-notes-title">知っておきたいこと</h2>
+      <ul class="line-list tool-notes">
+        {item.notes.map((n) => <li>{n}</li>)}
+      </ul>
       {item.related && relatedHref && (
-        <p class="tool-related"><a href={relatedHref} class="btn btn-ghost btn-sm" data-track="cta_click" data-label={`tool_${item.slug}_related`}>{item.related.label}</a></p>
+        <p class="tool-related"><a href={relatedHref} class="btn btn-ghost btn-sm" data-track="cta_click" data-label={`tool_${item.slug}_related`}>{item.related.label.replaceAll('{brand}', SITE.name)}</a></p>
       )}
       <p class="muted small tool-basis">根拠：
         {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}

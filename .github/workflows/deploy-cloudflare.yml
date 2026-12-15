@@ -39,6 +39,8 @@ jobs:
           SITE_URL: https://meru-soft.com
           # GA4 の測定ID。Settings → Secrets and variables → Actions → Variables の PUBLIC_GA_ID
           PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
+      # 試作の品質（根拠・説明の量・入力を外に送らない・アイデア段階のページの noindex）
+      - run: node scripts/check-prototypes.mjs --dist dist
       - if: steps.keys.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v4
         with:
