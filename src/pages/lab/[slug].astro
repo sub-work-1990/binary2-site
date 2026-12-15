@@ -1,0 +1,66 @@
+---
+// 準備中サービスの事前登録ページ（需要検証ダミー）。中身は src/lab.ts
+import Base from '../../layouts/Base.astro'
+import PreSignup from '../../components/PreSignup.astro'
+import { LAB, type LabItem } from '../../lab'
+import { u } from '../../site'
+
+export function getStaticPaths() {
+  return LAB.map((item) => ({ params: { slug: item.slug }, props: { item } }))
+}
+const { item } = Astro.props as { item: LabItem }
+---
+<Base title={`${item.name}（準備中）`} description={`${item.tagline}。${item.audience}向けに準備中のサービスです。事前登録を受け付けています。`}>
+  <section class="hero lab-hero">
+    <div class="container narrow">
+      <p class="eyebrow mono">Coming soon</p>
+      <p class="lab-status"><span class="badge">準備中</span><span class="muted small">まだご利用いただけません。公開の予定が決まったら、事前登録の方にお知らせします。</span></p>
+      <h1>{item.name}</h1>
+      <p class="lead">{item.tagline}</p>
+      <div class="hero-actions">
+        <a href="#signup" class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_hero`}>事前登録する</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="problem" class="section">
+    <div class="container narrow">
+      <p class="eyebrow mono">01 — Problem</p>
+      <h2>こんな手間はありませんか</h2>
+      <p class="muted small lab-audience">対象：{item.audience}</p>
+      <ul class="line-list">
+        {item.problem.map((p) => <li>{p}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section id="features" class="section section-alt">
+    <div class="container narrow">
+      <p class="eyebrow mono">02 — Plan</p>
+      <h2>予定している機能</h2>
+      <ul class="principles lab-features">
+        {item.features.map((f) => <li>{f}</li>)}
+      </ul>
+      <p class="price lab-plan">料金：{item.plan}</p>
+      <p class="muted small">内容と料金は予定です。いただいたご意見や登録の数をもとに、作るかどうかと中身を決めます。</p>
+    </div>
+  </section>
+
+  <section id="signup" class="section contact">
+    <div class="container narrow">
+      <p class="eyebrow mono">03 — Sign up</p>
+      <h2>公開したらお知らせします</h2>
+      <p class="muted">メールアドレスを登録いただくと、公開したときに1通だけお知らせします。</p>
+      <PreSignup slug={item.slug} name={item.name} closed={item.closed} />
+    </div>
+  </section>
+
+  <section class="section lab-basis">
+    <div class="container narrow">
+      <p class="muted small">参考にした公的な情報：
+        {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
+      </p>
+      <p class="muted small"><a href={u('/lab/')}>準備中のサービス一覧</a> ／ <a href={u('/#services')}>公開中・公開予定のサービス</a></p>
+    </div>
+  </section>
+</Base>

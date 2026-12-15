@@ -216,3 +216,16 @@ button.btn-ghost { border: 1px solid #bcd6e6; }
 .mini-works { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 960px) { .service-grid, .mini-works { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .service-grid, .mini-works { grid-template-columns: 1fr; } }
+
+/* lab（準備中サービスの事前登録ページ） */
+.lab-hero { padding: 96px 0 88px; }
+.lab-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+.lab-audience { margin: 8px 0 20px; }
+.lab-features { margin-top: 20px; }
+.lab-plan { margin: 28px 0 4px; font-weight: 600; }
+.lab-basis { padding: 40px 0 64px; }
+.lab-basis a, .lab-list a { color: var(--accent); }
+.lab-list li a { display: flex; align-items: center; gap: 10px; }
+.lab-list li p { margin: 4px 0 0; }
+.contact-form label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.contact-form label.check input { margin-top: 6px; padding: 0; }
