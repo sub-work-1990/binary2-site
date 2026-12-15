@@ -4,6 +4,8 @@
 // - 使われたら GA4 に tool_use（label = slug）を1回送る（ToolFrame が用意する window.b2ToolUse を呼ぶ）
 // - 関係する本サービス・準備中ページへの案内を1つ付ける（cta_click で数える）
 // 判定のルール（伸びたら本作り、伸びなければ宣伝をやめる）は ops の strategy/README.md「成功の基準」
+import { SITE } from './site'
+
 export interface ToolItem {
   slug: string // URL（/tools/<slug>/）と GA4 の label に使う
   name: string
@@ -35,7 +37,7 @@ export const TOOLS: ToolItem[] = [
     name: '開発の見積もり見比べシート',
     tagline: '3社までの開発の見積もりを、3年間の総額と抜けている項目で見比べる',
     audience: 'Webサービスやアプリの開発を頼みたい個人・小さな会社',
-    related: { label: 'binary2に相談する（相見積もりのいちばん低い金額で）', href: '/partner' },
+    related: { label: `${SITE.name}に相談する（相見積もりのいちばん低い金額で）`, href: '/partner' },
     basis: [
       { label: 'IPA「情報システム・モデル取引・契約書」', url: 'https://www.ipa.go.jp/digital/model/model20201222.html' },
     ],

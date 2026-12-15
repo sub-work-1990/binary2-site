@@ -1,6 +1,6 @@
 {
   "$comment": "SNS自動投稿の設定。サービスを公開したら url を入れる（空のあいだはポートフォリオのサービス一覧に飛ばす）。lab- で始まるものは需要検証ダミー（準備中の事前登録ページ）で、pitch に「準備中」と書いて公開済みのように書かせない。計測を終えたら消す",
-  "portfolio": "https://sub-work-1990.github.io/binary2-site/",
+  "portfolio": "https://meru-soft.com/",
   "postTimeJst": "07:30",
   "xLinkPostsPerWeek": 2,
   "platforms": ["x", "threads"],
@@ -57,7 +57,7 @@
     },
     "lab-hojokin": {
       "name": "補助金アラート（準備中）",
-      "url": "https://sub-work-1990.github.io/binary2-site/lab/hojokin-alert/",
+      "url": "https://meru-soft.com/lab/hojokin-alert/",
       "audience": "中小企業・個人事業主の経営者、総務・経理の担当者",
       "pitch": "準備中のサービス（事前登録を受付中。まだ使えない）。自社に合う補助金だけを jGrants の公開データから選び、要点を毎朝メールする予定。料金は月額980円の予定",
       "themes": [
@@ -70,7 +70,7 @@
     },
     "lab-hatchu": {
       "name": "発注書チェック（準備中）",
-      "url": "https://sub-work-1990.github.io/binary2-site/lab/hatchu-check/",
+      "url": "https://meru-soft.com/lab/hatchu-check/",
       "audience": "フリーランスや個人に仕事を出す小さな会社・制作会社・店舗",
       "pitch": "準備中のサービス（事前登録を受付中。まだ使えない）。フリーランスへの発注文を貼ると、明示が必要な取引条件の書き漏れを指摘する予定。料金は月額980円の予定",
       "themes": [
@@ -83,7 +83,7 @@
     },
     "lab-kasuhara": {
       "name": "カスハラ対策キット（準備中）",
-      "url": "https://sub-work-1990.github.io/binary2-site/lab/kasuhara-kit/",
+      "url": "https://meru-soft.com/lab/kasuhara-kit/",
       "audience": "店舗・介護・医療・小売など、お客様と接する仕事の事業者",
       "pitch": "準備中のサービス（事前登録を受付中。まだ使えない）。業種と規模を選ぶと、カスハラ対策の基本方針・対応手順・掲示の文案をそろえる予定。料金は年額2,980円の予定",
       "themes": [
@@ -95,10 +95,10 @@
       ]
     },
     "partner": {
-      "name": "サービス開発の相談（binary2）",
-      "url": "https://sub-work-1990.github.io/binary2-site/partner/",
+      "name": "サービス開発の相談（メルーソフト）",
+      "url": "https://meru-soft.com/partner/",
       "audience": "サービスのアイデアはあるが、作り方や開発費に困っている個人・小さなチーム",
-      "pitch": "binary2がアイデアの整理から開発・決済・公開・改善まで一緒に作る。他社の相見積もりのうちいちばん低い金額での固定の見積もりか、初期費用0円で公開後の売上の10%をいただく形を選べる（初期費用0円は双方が合意した場合だけ）。相談は無料",
+      "pitch": "メルーソフトがアイデアの整理から開発・決済・公開・改善まで一緒に作る。他社の相見積もりのうちいちばん低い金額での固定の見積もりか、初期費用0円で公開後の売上の10%をいただく形を選べる（初期費用0円は双方が合意した場合だけ）。相談は無料",
       "themes": [
         "最初に作る機能の絞り方",
         "開発費の見積もりで見るところ",

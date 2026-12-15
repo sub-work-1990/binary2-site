@@ -255,3 +255,8 @@ button.btn-ghost { border: 1px solid #bcd6e6; }
 .tool-quotes .group th { padding-top: 18px; font-weight: 600; border-bottom: none; }
 .tool-scroll { overflow-x: auto; margin-bottom: 16px; }
 .tool-body[data-slug="mitsumori-hikaku"] .tool-result td:first-child { min-width: 7em; }
+
+/* 公開準備中サービスの LP：画面イメージと一覧の見出し */
+.lab-figure { margin: 1.5rem 0; }
+.lab-shot { display: block; width: 100%; height: auto; margin: 0 0 0.4rem; border-radius: 12px; border: 1px solid #dbe8f0; }
+.lab-group { font-size: 1.1rem; margin: 2rem 0 0.5rem; }

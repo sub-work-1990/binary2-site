@@ -1,6 +1,7 @@
 ---
 // 開発の見積もり見比べシート。3社までの見積もりを、3年間の総額と抜けている項目で並べる（ブラウザの中だけで計算）
 import ToolFrame from '../../components/ToolFrame.astro'
+import { SITE } from '../../site'
 const QUOTES = ['A', 'B', 'C']
 const MONEY = [
   { key: 'initial', label: '初めの開発費（円）' },
@@ -37,12 +38,12 @@ const ITEMS = [
   </div>
   <button type="button" class="btn btn-primary btn-sm" id="calc">見比べる</button>
   <div id="result" class="tool-result" aria-live="polite"></div>
-  <script type="application/json" id="tool-data" set:html={JSON.stringify({ QUOTES, ITEMS })} />
+  <script type="application/json" id="tool-data" set:html={JSON.stringify({ QUOTES, ITEMS, BRAND: SITE.name })} />
 </ToolFrame>
 
 <script>
   const MONTHS = 36
-  const { QUOTES, ITEMS } = JSON.parse(document.getElementById('tool-data')!.textContent!) as { QUOTES: string[]; ITEMS: string[] }
+  const { QUOTES, ITEMS, BRAND } = JSON.parse(document.getElementById('tool-data')!.textContent!) as { QUOTES: string[]; ITEMS: string[]; BRAND: string }
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -75,7 +76,7 @@ const ITEMS = [
       html += `<tr><td>${esc(r.name)}</td><td>${r.missing.length}件</td><td>${r.missing.length ? r.missing.map(esc).join('、') : 'なし'}</td></tr>`
     }
     html += '</table><p class="muted small">入っていない項目は、あとから追加の費用になることがあります。総額だけでなく、作る範囲がそろっているかも確かめてください。</p>'
-    html += '<p class="muted small">binary2では、他社のお見積もりをお見せいただければ、そのうちいちばん低い金額で同じ内容をお受けします（範囲が同じかを確認のうえ。内容によってはお受けできない場合があります）。</p>'
+    html += `<p class="muted small">${esc(BRAND)}では、他社のお見積もりをお見せいただければ、そのうちいちばん低い金額で同じ内容をお受けします（範囲が同じかを確認のうえ。内容によってはお受けできない場合があります）。</p>`
     $('result').innerHTML = html
     ;(window as any).b2ToolUse?.()
   })
