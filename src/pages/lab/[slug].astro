@@ -10,7 +10,7 @@ export function getStaticPaths() {
 }
 const { item } = Astro.props as { item: LabItem }
 ---
-<Base title={`${item.name}（準備中）`} description={`${item.tagline}。${item.audience}向けに準備中のサービスです。事前登録を受け付けています。`}>
+<Base ogImage={`/og/lab-${item.slug}.png`} title={`${item.name}（準備中）`} description={`${item.tagline}。${item.audience}向けに準備中のサービスです。事前登録を受け付けています。`}>
   <section class="hero lab-hero">
     <div class="container narrow">
       <p class="eyebrow mono">Coming soon</p>
