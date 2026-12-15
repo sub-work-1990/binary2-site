@@ -1,13 +1,17 @@
 // Cloudflare Workers（静的アセット）の設定。ビルド結果の dist/ をそのまま配信する（Worker のコードはなし）
 // デプロイは .github/workflows/deploy-cloudflare.yml が main への push で行う
+// Worker のコードを足すと全リクエストが Worker の回数（無料は1日10万）に数えられるので、静的配信だけにしている
 {
   "name": "meru-soft-site",
-  "compatibility_date": "2026-12-16",
+  "compatibility_date": "2026-12-15",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // meru-soft.com を独自ドメインとしてつなぐ（DNS レコードは Cloudflare が自動で作る）
-  "routes": [{ "pattern": "meru-soft.com", "custom_domain": true }]
+  // 独自ドメイン（DNS レコードは Cloudflare が自動で作る）。www も同じ内容を返し、canonical で meru-soft.com にまとめる
+  "routes": [
+    { "pattern": "meru-soft.com", "custom_domain": true },
+    { "pattern": "www.meru-soft.com", "custom_domain": true }
+  ]
 }
