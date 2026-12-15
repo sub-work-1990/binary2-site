@@ -12,12 +12,168 @@ export interface LabItem {
   problem: string[] // 誰の、どんな面倒を解くか
   features: string[] // 予定している機能
   plan: string // 予定の料金（必ず「予定」と書く）
-  basis: { label: string; url: string }[] // 根拠の法律・公的情報
+  basis: { label: string; url: string }[] // 根拠の法律・公的情報（無ければ空）
   startedAt: string // 計測の開始日（YYYY-MM-DD）
+  kind?: 'service' | 'idea' // service＝作ってあり公開準備中（トップのサービス一覧から来る）、idea＝アイデア段階（既定）
+  image?: string // 画面のイメージ（public/ からのパス）
   closed?: boolean // 計測を終えたら true（フォームを閉じる）
 }
 
 export const LAB: LabItem[] = [
+  // ── 作ってあり、公開を準備中のサービス（トップの SERVICES の lab と対応）──
+  {
+    slug: 'nyusatsu-alert',
+    kind: 'service',
+    image: '/works/nyusatsu-alert.webp',
+    name: '入札アラートAI',
+    tagline: '国・自治体の入札案件を、AIが選んで毎朝メールで',
+    audience: '国や自治体の入札に参加したい中小企業・個人事業主',
+    problem: [
+      '国・自治体の入札情報は毎日たくさん出ていて、自社に合う案件を探すだけで時間がかかる',
+      '公告や仕様書のPDFが長く、参加できるか・何を求められているかを読み取るのが大変',
+      '見落としているうちに締切が過ぎてしまう',
+    ],
+    features: [
+      '業種・地域・得意分野などの会社プロフィールを一度登録',
+      '中小企業庁の「官公需情報ポータルサイト」から新着の入札案件を毎朝取得',
+      'AIが会社プロフィールとの合い具合を0〜100で採点し、有望な案件は公告・仕様書まで読んで要約',
+      '1通のメールにまとめて毎朝お届け',
+    ],
+    plan: '月額2,980円（税込・予定）・14日間無料（予定）',
+    basis: [{ label: '中小企業庁「官公需情報ポータルサイト」', url: 'https://www.kkj.go.jp/' }],
+    startedAt: '2026-12-16',
+  },
+  {
+    slug: 'yoru-menu',
+    kind: 'service',
+    image: '/works/yoru-menu.webp',
+    name: 'Yoru Menu',
+    tagline: '夜のお店の料金を、外国人のお客様に伝わる形に',
+    audience: '外国人のお客様が来るスナック・バーなどのお店',
+    problem: [
+      'セット料金・延長・指名料・TAXなどの仕組みを、外国人のお客様に口頭で説明するのが難しい',
+      'お会計のときに「聞いていた金額と違う」と言われないか不安',
+      '翻訳を頼むと費用と時間がかかり、料金を変えるたびに作り直しになる',
+    ],
+    features: [
+      '料金表の写真をアップするだけで、AIがセット料金・延長・指名料・TAXまで読み取り',
+      '英語・中国語（繁体／簡体）・韓国語・タイ語の料金ページを作成',
+      'お客様がスマホで使えるお会計シミュレーター',
+      'QRコード付きの卓上POPを印刷できる',
+    ],
+    plan: '月額1,980円（税込・予定）・14日間無料（予定）',
+    basis: [],
+    startedAt: '2026-12-16',
+  },
+  {
+    slug: 'sejutsu-ad-check',
+    kind: 'service',
+    image: '/works/sejutsu-ad-check.webp',
+    name: '施術所広告チェック',
+    tagline: '接骨院・鍼灸院・整体院の広告文を、ガイドラインに照らしてチェック',
+    audience: '接骨院・鍼灸院・マッサージ院・整体院',
+    problem: [
+      '令和7年2月に厚生労働省が施術所の広告ガイドラインを示し、これまでよく使われてきた表現にも広告できないものがあると明示された',
+      'ガイドラインは分量が多く、自院のチラシやホームページの文を一つずつ確かめる時間がない',
+      '使えない表現が分かっても、どう言い換えればよいかが分からない',
+    ],
+    features: [
+      '広告文を貼るだけで、広告できない表現・注意が必要な表現を指摘',
+      'それぞれに、そのまま使える言い換え案',
+      '直した全文をまとめて作成',
+    ],
+    plan: '無料プランあり（予定）・月額980円（税込・予定）',
+    basis: [{ label: '厚生労働省「あん摩マッサージ指圧師、はり師、きゅう師、柔道整復師」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/newpage_48702.html' }],
+    startedAt: '2026-12-16',
+  },
+  {
+    slug: 'kyujin-check',
+    kind: 'service',
+    image: '/works/kyujin-check.webp',
+    name: '求人票チェック',
+    tagline: '求人票の、法律に触れる表現と書き漏れを指摘',
+    audience: '中小企業の採用担当・店舗のオーナー',
+    problem: [
+      '募集での年齢・性別の限定は法律で原則禁止なのに、つい使ってしまう表現がある',
+      '2024年4月から、業務や就業場所の「変更の範囲」などの明示が必要になり、使い回しの求人票では抜けやすい',
+      '固定残業代の書き方など、正しい書き方に自信がない',
+    ],
+    features: [
+      '求人原稿を貼るだけで、年齢・性別の制限や固定残業代の書き方の問題を指摘',
+      '2024年4月のルールで必要な明示項目の漏れを確認',
+      '直した原稿を作成',
+    ],
+    plan: '無料プランあり（予定）・月額980円（税込・予定）',
+    basis: [
+      { label: '厚生労働省「2024年4月から労働条件明示のルールが変わります」', url: 'https://www.mhlw.go.jp/stf/newpage_32105.html' },
+      { label: '厚生労働省「採用・選考時のルール」', url: 'https://www.mhlw.go.jp/seisakunitsuite/bunya/koyou_roudou/roudouseisaku/chushoukigyou/saiyou_senkou_rule.html' },
+    ],
+    startedAt: '2026-12-16',
+  },
+  {
+    slug: 'tagengo-keiji',
+    kind: 'service',
+    image: '/works/tagengo-keiji.webp',
+    name: 'やさしい掲示',
+    tagline: '外国人スタッフに伝わる、職場の掲示物を作る',
+    audience: '外国人スタッフのいる工場・倉庫・介護・飲食・建設の現場',
+    problem: [
+      '日本語だけの貼り紙では、職場のルールや危険が外国人スタッフに伝わらない',
+      '翻訳会社に頼むと1枚ごとに見積もりと日数がかかる',
+      '翻訳アプリの訳文だけでは、掲示物の形にならない',
+    ],
+    features: [
+      '貼り紙や作業手順を撮影するか、文章を貼るだけ',
+      'ふりがな付きの「やさしい日本語」と、ベトナム語・英語など母語の訳を並べて表示',
+      'そのまま貼れるA4の掲示物として印刷',
+    ],
+    plan: '無料プランあり（予定）・月額980円（税込・予定）',
+    basis: [{ label: '厚生労働省「外国人雇用対策」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/gaikokujin/index.html' }],
+    startedAt: '2026-12-16',
+  },
+  {
+    slug: 'minpaku-guide',
+    kind: 'service',
+    image: '/works/minpaku-guide.webp',
+    name: 'ハウスガイド',
+    tagline: '民泊・小さな宿のハウスルールを、多言語の案内に',
+    audience: '民泊・小さな宿のホスト',
+    problem: [
+      '住宅宿泊事業法で、騒音・ゴミ・火災防止などの説明や設備の使い方の案内を、外国人の宿泊者には外国語で行うことが求められている',
+      'ルールを変えるたびに、何か国語も訳し直すのが大変',
+      '紙の案内は読まれにくく、宿泊者からの同じ質問に何度も答えている',
+    ],
+    features: [
+      'ハウスルールを日本語で書くだけで、英語・中国語・韓国語などの案内ページを作成',
+      '宿泊者はQRコードやURLからスマホで見られる',
+      '部屋に貼るA4の印刷用シート',
+    ],
+    plan: '無料プランあり（予定）・月額980円（税込・予定）',
+    basis: [{ label: '観光庁「民泊制度ポータルサイト」', url: 'https://www.mlit.go.jp/kankocho/minpaku/' }],
+    startedAt: '2026-12-16',
+  },
+  {
+    slug: 'pubcome-watch',
+    kind: 'service',
+    image: '/works/pubcome-watch.webp',
+    name: 'パブコメウォッチ',
+    tagline: '業界に関係するパブリックコメントだけを、毎朝メールで',
+    audience: '業界団体の事務局・士業・総務や法務の担当者',
+    problem: [
+      '省令・告示・ガイドラインの改正案は意見募集（パブリックコメント）に出るが、毎日の件数が多く見落としやすい',
+      'e-Gov を手作業で見に行く時間がない',
+      '件名だけでは、自分の業界に何が変わるのかが分からない',
+    ],
+    features: [
+      '業界のキーワードを登録しておくだけ',
+      'e-Gov に出た意見募集・結果公示から、キーワードに合うものを毎朝メールで',
+      '何が変わるのかをAIが3文で要約（有料プラン・予定）',
+    ],
+    plan: '無料プランあり（予定）・月額980円（税込・予定）',
+    basis: [{ label: 'e-Gov パブリック・コメント', url: 'https://public-comment.e-gov.go.jp/' }],
+    startedAt: '2026-12-16',
+  },
+  // ── アイデア段階（需要検証ダミー）──
   {
     slug: 'hojokin-alert',
     name: '補助金アラート',

@@ -28,7 +28,7 @@ import ContactForm from '../components/ContactForm.astro'
       <div class="service-grid">
         {SERVICES.map((s) => (
           <article class="service-card">
-            <a class="service-img" href={s.url || undefined} data-track="service_click" data-label={s.name}>
+            <a class="service-img" href={s.url || (s.lab ? u(`/lab/${s.lab}/`) : undefined)} data-track="service_click" data-label={s.name}>
               <img src={u(s.image)} alt={`${s.name} の画面`} width="960" height="600" loading="lazy" />
             </a>
             <div class="service-body">
@@ -41,7 +41,9 @@ import ContactForm from '../components/ContactForm.astro'
               <p class="price small">{s.price}</p>
               {s.url
                 ? <a href={s.url} class="btn btn-primary btn-sm" rel="noopener" data-track="service_click" data-label={s.name}>サービスサイトへ</a>
-                : <button type="button" class="btn btn-ghost btn-sm" data-track="service_click" data-label={`${s.name}（公開前）`} onclick="this.textContent='公開までもう少しお待ちください'">公開を待つ</button>}
+                : s.lab
+                  ? <a href={u(`/lab/${s.lab}/`)} class="btn btn-ghost btn-sm" data-track="service_click" data-label={`${s.name}（公開前）`}>詳しく見る・事前登録</a>
+                  : <button type="button" class="btn btn-ghost btn-sm" data-track="service_click" data-label={`${s.name}（公開前）`} onclick="this.textContent='公開までもう少しお待ちください'">公開を待つ</button>}
             </div>
           </article>
         ))}
