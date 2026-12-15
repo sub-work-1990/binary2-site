@@ -4,15 +4,21 @@ import Base from '../../layouts/Base.astro'
 import { LAB } from '../../lab'
 import { u } from '../../site'
 const open = LAB.filter((i) => !i.closed)
+const groups = [
+  { title: '公開を準備中のサービス', items: open.filter((i) => i.kind === 'service') },
+  { title: 'アイデアの段階のサービス', items: open.filter((i) => i.kind !== 'service') },
+].filter((g) => g.items.length > 0)
 ---
-<Base title="準備中のサービス" description="binary2で準備中のサービスです。気になるものがあれば事前登録してください。登録の数をもとに、作るものを決めます。">
+<Base title="準備中のサービス" description="メルーソフトで準備中のサービスです。気になるものがあれば事前登録してください。登録の数をもとに、作るものを決めます。">
   <section class="section page">
     <div class="container narrow">
       <p class="eyebrow mono">Lab</p>
       <h1 class="page-title">準備中のサービス</h1>
       <p class="muted">まだご利用いただけないサービスです。気になるものがあれば事前登録してください。登録の数とご意見をもとに、作るものと中身を決めます。</p>
+      {groups.map((g) => (<>
+      <h2 class="lab-group">{g.title}</h2>
       <ul class="line-list lab-list">
-        {open.map((i) => (
+        {g.items.map((i) => (
           <li>
             <a href={u(`/lab/${i.slug}/`)} data-track="cta_click" data-label={`lab_index_${i.slug}`}>
               <strong>{i.name}</strong><span class="badge">準備中</span>
@@ -21,6 +27,7 @@ const open = LAB.filter((i) => !i.closed)
           </li>
         ))}
       </ul>
+      </>))}
       {open.length === 0 && <p class="muted">いま準備中のサービスはありません。</p>}
     </div>
   </section>

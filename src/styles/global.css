@@ -241,3 +241,8 @@ button.btn-ghost { border: 1px solid #bcd6e6; }
 .tool-errors { color: #b42318; font-size: .9rem; }
 .tool-related { margin: 8px 0 20px; }
 .tool-basis a { color: var(--accent); }
+
+/* 公開準備中サービスの LP：画面イメージと一覧の見出し */
+.lab-figure { margin: 1.5rem 0; }
+.lab-shot { display: block; width: 100%; height: auto; margin: 0 0 0.4rem; border-radius: 12px; border: 1px solid #dbe8f0; }
+.lab-group { font-size: 1.1rem; margin: 2rem 0 0.5rem; }

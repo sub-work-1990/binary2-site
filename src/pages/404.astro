@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro'
+import { u } from '../site'
+---
+<Base title="ページが見つかりません">
+  <section class="section">
+    <div class="container">
+      <h1>ページが見つかりません</h1>
+      <p class="muted">URLが変わったか、ページが削除された可能性があります。</p>
+      <p><a href={u('/')} class="btn btn-primary">トップへ戻る</a></p>
+    </div>
+  </section>
+</Base>
