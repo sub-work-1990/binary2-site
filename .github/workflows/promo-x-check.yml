@@ -1,0 +1,36 @@
+name: X の接続確認（手動・投稿しない）
+
+# X のトークンの更新 → PROMO_PAT での保存 → @meru_soft_jp としてつながるか、を確かめる。投稿はしない。
+# 初回の設定のあとや、x-auth.mjs をやり直したあとに Actions から手動で実行する
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 毎朝の投稿と同じグループにして、リフレッシュトークンを同時に使わないようにする
+concurrency:
+  group: promo-post
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: X のトークンを更新
+        run: node scripts/promo/x-refresh.mjs
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.PROMO_PAT }}
+      - name: アカウントを確かめる
+        run: |
+          if [ -z "$X_ACCESS_TOKEN" ]; then echo "X_ACCESS_TOKEN がありません（X_REFRESH_TOKEN が未登録？）"; exit 1; fi
+          user=$(curl -sf -H "Authorization: Bearer $X_ACCESS_TOKEN" https://api.x.com/2/users/me | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).data?.username??""))')
+          echo "X のアカウント: @$user"
+          [ "$(echo "$user" | tr A-Z a-z)" = "meru_soft_jp" ] || { echo "@meru_soft_jp ではありません"; exit 1; }
