@@ -2,7 +2,6 @@
 // PROMO_ENABLED=true のときだけ本当に投稿し、それ以外は内容を表示するだけ（ドライラン）。
 //   node scripts/promo/post.mjs            今日の分
 //   node scripts/promo/post.mjs 2026-12-08 日付を指定（確認用）
-import crypto from 'node:crypto'
 import { composeText, loadConfig, loadPosted, loadQueue, savePosted, todayJst, validate } from './lib.mjs'
 
 const enabled = process.env.PROMO_ENABLED === 'true'
@@ -49,40 +48,18 @@ for (const post of todays) {
 if (enabled) savePosted(posted)
 if (failed) process.exit(1)
 
-// ---- X（OAuth 1.0a ユーザーコンテキスト） ----
+// ---- X（OAuth 2.0 ユーザーコンテキスト。X_ACCESS_TOKEN は直前のステップで x-refresh.mjs が用意する） ----
 async function postToX(text) {
-  const url = 'https://api.x.com/2/tweets'
-  const res = await fetch(url, {
+  const token = process.env.X_ACCESS_TOKEN
+  if (!token) throw new Error('X_ACCESS_TOKEN が未設定です（x-auth.mjs で X_REFRESH_TOKEN を登録したか確認）')
+  const res = await fetch('https://api.x.com/2/tweets', {
     method: 'POST',
-    headers: { Authorization: oauthHeader('POST', url), 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(`X ${res.status}: ${JSON.stringify(body)}`)
   return body.data?.id
-}
-
-function oauthHeader(method, url) {
-  const need = ['X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET']
-  for (const k of need) if (!process.env[k]) throw new Error(`${k} が未設定です`)
-  const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())
-  const params = {
-    oauth_consumer_key: process.env.X_API_KEY,
-    oauth_nonce: crypto.randomBytes(16).toString('hex'),
-    oauth_signature_method: 'HMAC-SHA1',
-    oauth_timestamp: Math.floor(Date.now() / 1000).toString(),
-    oauth_token: process.env.X_ACCESS_TOKEN,
-    oauth_version: '1.0',
-  }
-  // JSONボディは署名対象に含めない
-  const paramStr = Object.keys(params)
-    .sort()
-    .map((k) => `${enc(k)}=${enc(params[k])}`)
-    .join('&')
-  const base = [method, enc(url), enc(paramStr)].join('&')
-  const key = `${enc(process.env.X_API_SECRET)}&${enc(process.env.X_ACCESS_SECRET)}`
-  params.oauth_signature = crypto.createHmac('sha1', key).update(base).digest('base64')
-  return 'OAuth ' + Object.keys(params).sort().map((k) => `${enc(k)}="${enc(params[k])}"`).join(', ')
 }
 
 // ---- Threads（自分のアカウントにテキスト投稿：コンテナ作成 → 公開） ----
