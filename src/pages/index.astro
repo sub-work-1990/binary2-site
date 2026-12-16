@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro'
 import { SERVICES, SKILLS, TRACK, STRENGTHS, u } from '../site'
 import ContactForm from '../components/ContactForm.astro'
 import { TOOLS } from '../tools'
-const tools = TOOLS.filter((t) => !t.closed)
+// 試作は毎日増えるので、トップには先頭の6件だけ（残りは一覧へ）
+const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
 ---
 <Base description="メルーソフト（MeruSoft）は、AIとWebで小さな業務課題を解くサービスをつくる個人の開発スタジオです。準備中のサービス、事業者向けの無料ツール、サービスを作りたい方との共同開発をご案内しています。">
   <section id="top" class="hero">

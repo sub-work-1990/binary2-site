@@ -64,6 +64,8 @@ for (const { file, item } of tools) {
     const m = /^\/lab\/([^/]+)\/$/.exec(href)
     if (m && !labSlugs.has(m[1])) fail(file, `related の準備中ページ /lab/${m[1]}/ がありません`)
     if (!href.startsWith('/') && !/^https:\/\//.test(href)) fail(file, `related.href は /… か https://…（${href}）`)
+    // サイト内は canonical と同じ末尾スラッシュ付きにする（/partner だと 307 の転送を挟む）。#… 付きはそのまま
+    if (href.startsWith('/') && !href.includes('#') && !href.endsWith('/')) fail(file, `related.href は末尾を / にする（${href} → ${href}/）`)
   }
   const page = path.join(ROOT, 'src/pages/tools', `${item.slug}.astro`)
   const where = `src/pages/tools/${item.slug}.astro`

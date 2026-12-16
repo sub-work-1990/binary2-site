@@ -17,7 +17,7 @@ export const siteGraph = () => [
     name: SITE.name,
     alternateName: SITE.nameEn,
     url: abs('/'),
-    email: SITE.email,
+    ...(SITE.email ? { email: SITE.email } : {}),
     description: SITE.description,
     sameAs: [SITE.x, SITE.instagram, SITE.threads, SITE.github].filter(Boolean),
   },

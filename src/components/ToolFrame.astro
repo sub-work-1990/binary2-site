@@ -9,7 +9,8 @@ interface Props { slug: string }
 const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
 if (!item) throw new Error(`src/tools.ts に ${Astro.props.slug} がありません`)
 const description = `${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`
-const others = TOOLS.filter((t) => !t.closed && t.slug !== item.slug)
+// ほかの無料ツールは先頭の5件まで（試作が増えてもリンクだけのページにしない。残りは一覧へ）
+const others = TOOLS.filter((t) => !t.closed && t.slug !== item.slug).slice(0, 5)
 // 構造化データ：無料（0円）のWebアプリ。評価（aggregateRating）は無いので入れない
 const app = {
   '@type': 'WebApplication',
