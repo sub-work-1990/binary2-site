@@ -41,9 +41,15 @@
 ### 1. X
 
 1. メルーソフトのXアカウント（[@meru_soft_jp](https://x.com/meru_soft_jp)、登録メールは `sns@meru-soft.com`）を作り、プロフィールに「メルーソフトの公式アカウント」とポートフォリオのURLを書きます。
-2. [X Developer](https://developer.x.com) でアプリを作り、権限を Read and write にします。
+2. [X Developer Console](https://console.x.com) でアプリを開き、**User authentication settings** を Set up します。App permissions は **Read and write**、Type of App は **Web App, Automated App or Bot**、Callback URI は `http://127.0.0.1:8765/callback`、Website URL は `https://meru-soft.com/`。
 3. クレジットを購入します（従量課金。毎日1本なら月2ドル前後）。
-4. API Key / API Key Secret / Access Token / Access Token Secret を発行します（Access Tokenは権限変更のあとに発行し直す）。
+4. 表示された **Client ID と Client Secret** を控え、手元の PC（`gh` に binary2-site の Secrets を書ける権限でログイン済み）で `node scripts/promo/x-auth.mjs` を実行します。表示された URL を開いて @meru_soft_jp で「許可」すると、`X_CLIENT_ID`・`X_CLIENT_SECRET`・`X_REFRESH_TOKEN` が Secrets に直接保存されます（値は画面に出ません）。
+
+2026-12-01 以降に作った X のアプリは OAuth 1.0a（API Key・Access Token の4つのキー）が使えないため、OAuth 2.0 で投稿します。アクセストークンは2時間で切れ、リフレッシュトークンは一度使うと無効になるので、毎朝の投稿の前に取り直して `X_REFRESH_TOKEN` を保存し直します（`PROMO_PAT` を使う）。保存に失敗したときや長く止めていたときは、`x-auth.mjs` をやり直します。
+
+- `PROMO_PAT` が期限切れになると、X のトークンを保存し直せなくなります（その日は投稿できるが、次回から止まる）。PAT の有効期限をカレンダーに入れ、切れる前に作り直してください。
+- `x-auth.mjs` は毎朝 7:30 JST の投稿の実行と重ならない時間に動かします。
+- 以前の方式の Secrets（`X_API_KEY`・`X_API_SECRET`・`X_ACCESS_TOKEN`・`X_ACCESS_SECRET`）が残っていれば消して構いません。
 
 ### 2. Threads
 
@@ -58,10 +64,10 @@ Settings → Secrets and variables → Actions で登録します。
 
 | 種類 | 名前 | 値 |
 | --- | --- | --- |
-| Secret | `X_API_KEY` `X_API_SECRET` `X_ACCESS_TOKEN` `X_ACCESS_SECRET` | Xの4つのキー |
+| Secret | `X_CLIENT_ID` `X_CLIENT_SECRET` `X_REFRESH_TOKEN` | X の OAuth 2.0。`x-auth.mjs` が保存する（手で入れなくてよい） |
 | Secret | `THREADS_TOKEN` | Threadsの長期アクセストークン |
 | Secret | `ANTHROPIC_API_KEY` | 投稿案を作るClaude APIのキー |
-| Secret | `PROMO_PAT` | Threadsトークンを保存し直すための Fine-grained token（このリポジトリの Secrets: Read and write だけ） |
+| Secret | `PROMO_PAT` | X のリフレッシュトークンと Threads のトークンを保存し直すための Fine-grained token（このリポジトリの Secrets: Read and write だけ） |
 | Variable | `PROMO_ENABLED` | `true` で投稿開始（それまでは内容を表示するだけ） |
 
 最後に Settings → Actions → General で「Allow GitHub Actions to create and approve pull requests」をオンにします。

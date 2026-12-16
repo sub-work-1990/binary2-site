@@ -26,14 +26,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # X は OAuth 2.0。2時間で切れるアクセストークンを毎回取り直し、使い捨てのリフレッシュトークンを Secret に保存し直す（PROMO_PAT）
+      - name: X のトークンを更新
+        if: vars.PROMO_ENABLED == 'true'
+        # 失敗しても Threads は投稿する（X は次の手順で「未設定」として失敗し、ジョブは赤になる）
+        continue-on-error: true
+        run: node scripts/promo/x-refresh.mjs
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.PROMO_PAT }}
       # Variables の PROMO_ENABLED を true にするまでは、投稿せずに内容を表示するだけ
       - run: node scripts/promo/post.mjs ${{ inputs.date }}
         env:
           PROMO_ENABLED: ${{ vars.PROMO_ENABLED }}
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
       - name: 投稿記録を保存
         if: always()
