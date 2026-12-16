@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -31,6 +33,9 @@ jobs:
       - name: アカウントを確かめる
         run: |
           if [ -z "$X_ACCESS_TOKEN" ]; then echo "X_ACCESS_TOKEN がありません（X_REFRESH_TOKEN が未登録？）"; exit 1; fi
-          user=$(curl -sf -H "Authorization: Bearer $X_ACCESS_TOKEN" https://api.x.com/2/users/me | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).data?.username??""))')
+          res=$(curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $X_ACCESS_TOKEN" https://api.x.com/2/users/me)
+          code=${res##*$'\n'}; body=${res%$'\n'*}
+          [ "$code" = 200 ] || { echo "users/me が $code を返しました: $body"; exit 1; }
+          user=$(echo "$body" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).data?.username??""))')
           echo "X のアカウント: @$user"
           [ "$(echo "$user" | tr A-Z a-z)" = "meru_soft_jp" ] || { echo "@meru_soft_jp ではありません"; exit 1; }

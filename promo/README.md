@@ -49,7 +49,7 @@
 
 - `PROMO_PAT` が期限切れになると、X のトークンを保存し直せなくなります（その日は投稿できるが、次回から止まる）。PAT の有効期限をカレンダーに入れ、切れる前に作り直してください。
 - `x-auth.mjs` は毎朝 7:30 JST の投稿の実行と重ならない時間に動かします。
-- `x-auth.mjs` のあとは、Actions →「X の接続確認（手動・投稿しない）」→ Run workflow で、トークンの更新・保存と @meru_soft_jp でつながることを確かめます（投稿はしません）。
+- `x-auth.mjs` のあとは、Actions →「X の接続確認（手動・投稿しない）」→ Run workflow で、トークンの更新・保存と @meru_soft_jp でつながることを確かめます（投稿はしません）。毎朝の投稿と同じ順番待ちに入るので、7:30 JST の前後には続けて実行しないでください。
 - 以前の方式の Secrets（`X_API_KEY`・`X_API_SECRET`・`X_ACCESS_TOKEN`・`X_ACCESS_SECRET`）が残っていれば消して構いません。
 
 ### 2. Threads
