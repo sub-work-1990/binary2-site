@@ -12,6 +12,8 @@ export const SITE = {
   contactFormUrl: '',
   github: 'https://github.com/sub-work-1990',
   x: 'https://x.com/meru_soft_jp', // 公式の X アカウント（SNS 自動投稿の投稿先）
+  instagram: 'https://www.instagram.com/meru_soft_jp/',
+  threads: 'https://www.threads.com/@meru_soft_jp',
   // GA4 の測定ID（G-XXXXXXXXXX）。空なら計測タグを出さない。ワークフローの PUBLIC_GA_ID が優先
   gaId: process.env.PUBLIC_GA_ID || 'G-KYCBMDQWPR',
   description:
