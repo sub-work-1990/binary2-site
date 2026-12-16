@@ -1,5 +1,5 @@
 // 検索エンジン向けのページ一覧（https://meru-soft.com/sitemap.xml）。robots.txt から案内する。
-// 固定ページと、LP・ツール・読みものから作るので、足せば自動で増える。
+// 固定ページと、LP・ツール・読みもの・解説漫画から作るので、足せば自動で増える。
 // 検索に出さないページ（アイデア段階の LP、宣伝をやめたツール）は載せない（Base の noindex と同じ条件）
 // lastmod は根拠のある日付（ツール・LP の startedAt、読みものの publishedAt）だけ付ける。固定ページには付けない
 // （ビルドした日や git の日付は使わない。CI の checkout は履歴1件なので、どのページも同じ日付になり、Google に無視されるため）
@@ -7,6 +7,7 @@ import type { APIRoute } from 'astro'
 import { LAB } from '../lab'
 import { TOOLS } from '../tools'
 import { GUIDES } from '../guides'
+import { MANGA } from '../manga'
 import { abs } from '../seo'
 
 export const GET: APIRoute = () => {
@@ -15,6 +16,9 @@ export const GET: APIRoute = () => {
     ...LAB.filter((i) => i.kind === 'service' && !i.closed).map((i) => ({ path: `/lab/${i.slug}/`, lastmod: i.startedAt })),
     ...TOOLS.filter((t) => !t.closed).map((t) => ({ path: `/tools/${t.slug}/`, lastmod: t.startedAt })),
     ...GUIDES.map((g) => ({ path: `/guides/${g.slug}/`, lastmod: g.publishedAt })),
+    // 解説漫画は1話目ができてから一覧ごと載せる
+    ...(MANGA.length ? [{ path: '/manga/' }] : []),
+    ...MANGA.map((m) => ({ path: `/manga/${m.slug}/`, lastmod: m.publishedAt })),
   ]
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

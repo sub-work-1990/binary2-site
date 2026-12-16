@@ -19,7 +19,8 @@ if (fs.existsSync(outFile)) {
 }
 
 const dates = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
-const serviceIds = Object.keys(config.services)
+// generate: false のもの（解説漫画など、画像付きで別に足す投稿）は、毎週の文章の投稿案に入れない
+const serviceIds = Object.keys(config.services).filter((id) => config.services[id].generate !== false)
 // 1日1サービス。毎週ずらして同じ曜日に同じサービスが続かないようにする
 const offset = Math.round(new Date(`${monday}T00:00:00Z`).getTime() / (7 * 86400000)) % serviceIds.length
 const plan = dates.map((date, i) => ({ date, service: serviceIds[(i + offset) % serviceIds.length] }))

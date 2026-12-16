@@ -167,6 +167,14 @@
         "運用費を小さく保つ構成",
         "レベニューシェアで開発を頼むときに決めておくこと"
       ]
+    },
+    "manga": {
+      "name": "解説漫画",
+      "url": "https://meru-soft.com/manga/",
+      "generate": false,
+      "audience": "小さな会社やお店の経営者・総務・採用の担当",
+      "pitch": "法令の要点を8コマ漫画とまとめカードで伝え、サイトの詳しい解説ページ（/manga/<slug>/）と無料ツールに案内する。投稿は promo/queue/manga-<slug>.json に images 付きで足す（毎週の投稿案の対象外）",
+      "themes": []
     }
   }
 }
