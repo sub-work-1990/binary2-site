@@ -57,7 +57,8 @@
 1. Instagramでメルーソフトのアカウントを作り、Threadsのプロフィールを作ります。
 2. [Meta for Developers](https://developers.facebook.com/) でアプリを作り、ユースケース「Threads APIにアクセス」を追加し、`threads_basic` と `threads_content_publish` を有効にします。
 3. 自分のThreadsアカウントをテスターに追加し、Threads側で招待を承認します（自分のアカウントに投稿するだけなら審査は不要）。
-4. 長期アクセストークン（60日）を発行します。延長は毎週自動で行います。
+4. ユースケース → Threads API にアクセス → 設定 → **ユーザートークン生成ツール** で meru_soft_jp の「アクセストークンを生成」を押し、表示された長期トークン（60日）をコピーします。App Secret は同じ画面の右上（「表示」で Facebook のパスワードを聞かれる）。
+5. 手元の PC で `node scripts/promo/threads-auth.mjs` を実行し、App Secret とトークンを貼ると、@meru_soft_jp のトークンか確かめてから Secret `THREADS_TOKEN` に直接保存します（値は画面に出ません）。延長は毎週月曜に自動で行います（`PROMO_ENABLED` が true のとき）。延長が止まって60日を過ぎたら、この手順をやり直します。
 
 ### 3. GitHubに登録
 
