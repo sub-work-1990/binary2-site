@@ -66,7 +66,9 @@ export function hasLink(config, post, platform) {
 export function composeText(config, post, platform) {
   if (!hasLink(config, post, platform)) return post.text
   // 本文で「詳しくは〜」と案内していなければ、URLの前に「詳しくは」を添えて唐突にならないようにする
-  const lead = /詳しく/.test(post.text) ? '' : '詳しくは '
+  // 見るのは最後の一文だけ（途中の「詳しく書く」などに反応しないように）
+  const last = post.text.trim().split(/(?<=[。！？])/).filter((x) => x.trim()).pop() ?? ''
+  const lead = /詳しく/.test(last) ? '' : '詳しくは '
   return `${post.text}\n${lead}${buildLink(config, post, platform)}`
 }
 
@@ -129,7 +131,7 @@ export function weekKey(date) {
 }
 
 /** キュー全体の検査。問題があればメッセージの配列を返す */
-export function validate(config, posts) {
+export function validate(config, posts, today = todayJst()) {
   const errors = []
   const seen = new Map()
   const linksPerWeek = new Map()
@@ -144,7 +146,8 @@ export function validate(config, posts) {
       pages ??= sitePages()
       if (typeof p.path !== 'string' || !/^\/([a-z0-9-]+\/)*$/.test(p.path)) {
         errors.push(`${where}: path は / で始まり / で終わるサイト内のパスで書く（例 /tools/roudou-joken-meiji/。? や # は付けない）`)
-      } else if (!pages.has(p.path)) {
+      } else if (p.date >= today && !pages.has(p.path)) {
+        // 投稿済みの過去分は見ない（lab のダミーページを消しても、毎朝の投稿が止まらないように）
         errors.push(`${where}: path「${p.path}」のページがサイトにない（src/pages か src/data/lab を確認）`)
       }
     }
