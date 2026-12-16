@@ -29,6 +29,8 @@ jobs:
       # X は OAuth 2.0。2時間で切れるアクセストークンを毎回取り直し、使い捨てのリフレッシュトークンを Secret に保存し直す（PROMO_PAT）
       - name: X のトークンを更新
         if: vars.PROMO_ENABLED == 'true'
+        # 失敗しても Threads は投稿する（X は次の手順で「未設定」として失敗し、ジョブは赤になる）
+        continue-on-error: true
         run: node scripts/promo/x-refresh.mjs
         env:
           X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}

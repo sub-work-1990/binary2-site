@@ -28,11 +28,18 @@ const ask = (q, { mute = false } = {}) =>
     rl.question(q, (a) => { rl.close(); if (mute) process.stdout.write('\n'); resolve(a.trim()) })
   })
 
-const gh = spawnSync('gh', ['auth', 'status'], { encoding: 'utf8' })
-if (gh.status !== 0) {
+// X で許可を取る前に、gh で Secrets を書けるか確かめる（許可のあとで保存に失敗しないように）
+const login = spawnSync('gh', ['api', 'user', '-q', '.login'], { encoding: 'utf8' })
+if (login.status !== 0) {
   console.error('gh（GitHub CLI）にログインしていません。先に `gh auth login` を実行してください')
   process.exit(1)
 }
+const canWrite = spawnSync('gh', ['api', `repos/${REPO}/actions/secrets/public-key`, '--silent'], { encoding: 'utf8' })
+if (canWrite.status !== 0) {
+  console.error(`gh のアカウント ${login.stdout.trim()} では ${REPO} の Secrets を書けません。\`gh auth switch\` で管理者のアカウントに切り替えてください`)
+  process.exit(1)
+}
+console.log(`GitHub: ${login.stdout.trim()} で ${REPO} の Secrets に保存します`)
 
 const clientId = await ask('Client ID: ')
 const clientSecret = await ask('Client Secret（入力は表示されません）: ', { mute: true })
@@ -59,12 +66,14 @@ authUrl.search = new URLSearchParams({
 console.log(`\n次の URL をブラウザで開き、@${EXPECT_USER} でログインした状態で「許可」してください:\n\n${authUrl}\n`)
 console.log(`（ブラウザが ${REDIRECT} を開けなかったときは、そのときのアドレスバーの URL をここに貼って Enter）\n`)
 
+const fail = (e) => { console.error(e.message); process.exit(1) }
 const code = await new Promise((resolve, reject) => {
   const done = (u) => {
     const p = new URL(u).searchParams
     if (p.get('error')) return reject(new Error(`許可されませんでした: ${p.get('error')}`))
     if (p.get('state') !== state) return reject(new Error('state が一致しません。もう一度最初からやり直してください'))
     if (!p.get('code')) return reject(new Error('code がありません'))
+    server.closeAllConnections?.()
     server.close()
     rl.close()
     resolve(p.get('code'))
@@ -78,7 +87,7 @@ const code = await new Promise((resolve, reject) => {
   server.listen(PORT, '127.0.0.1')
   const rl = readline.createInterface({ input: process.stdin })
   rl.on('line', (line) => { if (line.trim().startsWith('http')) { try { done(line.trim()) } catch (e) { reject(e) } } })
-})
+}).catch(fail)
 
 const basic = 'Basic ' + Buffer.from(`${encodeURIComponent(clientId)}:${encodeURIComponent(clientSecret)}`).toString('base64')
 const tokenRes = await fetch('https://api.x.com/2/oauth2/token', {
