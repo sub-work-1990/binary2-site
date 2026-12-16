@@ -15,16 +15,24 @@
 | ファイル | 中身 |
 | --- | --- |
 | `promo/config.json` | サービスごとの対象者・紹介文・話題、使わない表現、リンク付き投稿の上限 |
-| `promo/queue/<月曜の日付>.json` | その週の投稿。`date`・`service`・`text`・`link` |
+| `promo/queue/<月曜の日付>.json` | その週の投稿。`date`・`service`・`text`・`link`（Xにリンクを付けるか）・`path`（任意。リンク先のページ） |
 | `promo/posted.json` | 投稿済みの記録（自動で更新） |
 | `scripts/promo/` | 検査・投稿・投稿案作成・トークン延長のスクリプト |
 
-サービスを公開したら `config.json` の `url` にURLを入れてください。入れたサービスだけ、週2本までリンク付きで投稿します（XはURL付き投稿が1本0.2ドルのため）。リンクには `utm_source=x|threads`、`utm_medium=social`、`utm_campaign=<サービスID>` が付き、GA4で投稿からの流入を見られます。
+## リンク
+
+投稿の末尾には、サイト（meru-soft.com）へのリンクが自動で付きます。本文にURLは書きません。
+
+- **Threads**：無料なので毎回付けます（本文で「詳しく」と案内していなければ「詳しくは」を添えます）。
+- **X**：URL付き投稿が1本0.2ドルのため、`link: true` の投稿だけ。週 `xLinkPostsPerWeek`（2）本までです。週の中で一番サイトに合う投稿を `link: true` にします。
+- **リンク先**：投稿に `path`（例 `/tools/roudou-joken-meiji/`）があれば `https://meru-soft.com` + path、なければ `config.json` のサービスの `url`。話題に合う無料ツール（`/tools/<slug>/`）や準備中ページ（`/lab/<slug>/`）に向けると、読んだ人がそのまま使えます。path は `/` で始まり `/` で終わる形で書き、サイトに無いページだと検査で落ちます。投稿案のPRで、話題に合う path を書き足してください。
+- **計測**：リンクには `utm_source=x|threads`、`utm_medium=social`、`utm_campaign=<サービスID>` が付き、GA4で投稿からの流入を見られます（path を変えても campaign はサービスID）。
 
 ## 自動で弾くもの
 
 - 「最安」「No.1」「今だけ」「お客様の声」などの誇大表現・煽り（`bannedPhrases`）
-- Xの文字数（全角は1文字2で数えて280まで）、Threadsの500文字
+- Xの文字数（全角は1文字2で数えて280まで）、Threadsの500文字（どちらも付くリンク込みで数える）
+- サイトに無いページを指す `path`、Xのリンク付き投稿が週の上限を超えること
 - 同じ文の重複（Xの自動化ルールで禁止）
 - 本文に直接書いたURL
 

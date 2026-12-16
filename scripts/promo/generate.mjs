@@ -24,7 +24,7 @@ const serviceIds = Object.keys(config.services)
 const offset = Math.round(new Date(`${monday}T00:00:00Z`).getTime() / (7 * 86400000)) % serviceIds.length
 const plan = dates.map((date, i) => ({ date, service: serviceIds[(i + offset) % serviceIds.length] }))
 
-// リンクは公開済み（url あり）のサービスだけ、週の上限まで
+// X のリンク（link: true）は url のあるサービスだけ、週の上限まで。Threads は lib.mjs が毎回リンクを付ける
 let linkBudget = config.xLinkPostsPerWeek
 for (const p of plan) {
   p.link = Boolean(config.services[p.service].url) && linkBudget > 0
@@ -45,7 +45,8 @@ const SYSTEM = `あなたは個人の開発スタジオ「メルーソフト」�
 - 中身は対象者がすぐ使える知識（手順、注意点、言い換えの例など）を1つだけ。
 - 法令や制度に触れるときは、確実に正しい一般的な内容だけを書く。条文番号・施行日・数字は確信があるときだけ書き、迷ったら書かない。断定的な法的判断はしない。
 - ハッシュタグは付けないか、対象者が実際に検索する語を1つだけ。トレンド語は使わない。
-- サービス名は、link が true の投稿だけで自然に1回出す。それ以外は宣伝しない。
+- 本文の末尾にはサイトのURLが自動で付く（Threadsは毎回、Xは link が true の投稿だけ）。URLが付いても付かなくても自然に読める本文にする。
+- サービス名は、link が true の投稿だけで自然に1回出す。link が false の投稿では宣伝せず、リンクを指す言葉（「下記」「こちら」など）も書かない（Threadsでは「詳しくは」を添えて自動で付く）。
 - 「公開準備中」と書かれたサービスは、まだ使えない。link が true の投稿で触れるときは「準備中で事前登録を受け付けています」のように書き、今すぐ使えるように書かない。料金に触れるなら「予定」と書く。
 
 禁止:
@@ -80,7 +81,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
       {
         role: 'user',
         content: `# サービス\n${services}\n\n# 直近の投稿（重複させない）\n${recent || 'なし'}\n\n# 今回の割り当て（この順・この日付・このserviceで1本ずつ）\n${plan
-          .map((p) => `- ${p.date} ${p.service}${p.link ? '（link: true。サービス名を1回出し、最後に詳しくはこちらと分かる一文）' : ''}`)
+          .map((p) => `- ${p.date} ${p.service}${p.link ? '（link: true。サービス名を1回出し、「詳しくはこちら。」のような一文で終える。URLはその直後に自動で付く）' : ''}`)
           .join('\n')}${feedback}`,
       },
     ],
