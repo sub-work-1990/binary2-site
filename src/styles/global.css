@@ -236,6 +236,7 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .lab-features { margin-top: 20px; }
 .lab-plan { margin: 28px 0 4px; font-weight: 600; }
 .lab-free-tools { margin-top: 16px; }
+.lab-free-tools a { color: var(--accent); text-decoration: underline; }
 .lab-basis { padding: 40px 0 64px; }
 .lab-basis a, .lab-list a { color: var(--accent); }
 .lab-list li a { display: flex; align-items: center; gap: 10px; }
