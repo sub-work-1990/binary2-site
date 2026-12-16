@@ -1,11 +1,12 @@
 ---
 // 運送の書面・実運送体制管理簿チェック。立場・重さ・下請に出すかから、書面の交付先・記載事項の抜け・管理簿の要否・保存の期限を出す（ブラウザの中だけで判定）
+// 法令の文言は国交省「改正貨物自動車運送事業法 Q&A」（令和8年3月31日時点）で確かめた範囲だけを書く
 import ToolFrame from '../../components/ToolFrame.astro'
 // 書面の記載事項（国交省 Q&A 問2-2 の6項目）
 const ITEMS = [
   '運送の内容と、その対価（運賃）',
-  '荷役・附帯業務の内容と、その対価（無ければチェック）',
-  '高速代・燃料サーチャージなど、特別にかかる費用の料金（無ければチェック）',
+  '荷役・附帯業務の内容と、その対価（契約に含まれない場合はチェック）',
+  '高速代・燃料サーチャージなど、特別に生じる費用の料金（無ければチェック）',
   '契約する双方の名前（会社名）と住所',
   '運賃・料金の支払方法',
   '書面を渡した日（交付年月日）',
@@ -14,28 +15,30 @@ const ITEMS = [
 <ToolFrame slug="unsou-shomen-check">
   <fieldset class="us-group">
     <legend class="tool-label">1. あなたの立場</legend>
-    <label><input type="radio" name="role" value="ninushi" /> 運送を頼む荷主（真荷主。運送事業者ではない）</label>
+    <label><input type="radio" name="role" value="ninushi" /> 運送を頼む荷主（真荷主。自らの事業のために頼む、運送事業者ではない者）</label>
     <label><input type="radio" name="role" value="truck" checked /> トラックの運送事業者（一般貨物）</label>
     <label><input type="radio" name="role" value="riyou" /> 貨物利用運送の事業者</label>
   </fieldset>
-  <fieldset class="us-group" id="carrier-only">
+  <fieldset class="us-group" id="q-from">
     <legend class="tool-label">2. この運送をだれから引き受けましたか</legend>
     <label><input type="radio" name="from" value="ninushi" checked /> 荷主から直接（元請）</label>
     <label><input type="radio" name="from" value="jigyosha" /> ほかの運送事業者・利用運送事業者から（下請）</label>
-    <legend class="tool-label us-sub">3. 一部でも、ほかの会社に運ばせますか</legend>
+  </fieldset>
+  <fieldset class="us-group" id="q-itaku">
+    <legend class="tool-label">3. 一部でも、ほかの会社に運ばせますか</legend>
     <label><input type="radio" name="itaku" value="yes" checked /> はい（下請・傭車に出す）</label>
     <label><input type="radio" name="itaku" value="no" /> いいえ（自社の車だけで運ぶ）</label>
   </fieldset>
-  <fieldset class="us-group">
-    <legend class="tool-label">4. 貨物の重さ（運送を頼まれた時点で）</legend>
+  <fieldset class="us-group" id="q-weight">
+    <legend class="tool-label">4. 真荷主から頼まれた貨物の重さ（頼まれた時点で）</legend>
     <label><input type="radio" name="weight" value="over" checked /> 1.5トン以上</label>
     <label><input type="radio" name="weight" value="under" /> 1.5トン未満</label>
     <label><input type="radio" name="weight" value="unknown" /> 分からない</label>
   </fieldset>
   <div class="us-dates">
-    <label>契約した日<input type="date" id="keiyaku" value="2026-12-16" /></label>
-    <label>書面を渡した日（空なら契約した日）<input type="date" id="koufu" /></label>
-    <label>運送が終わった日（管理簿の保存期限に使う）<input type="date" id="kanryo" /></label>
+    <label>この運送の契約・依頼の日（基本契約の日ではなく、個別に頼んだ日）<input type="date" id="keiyaku" /></label>
+    <label>書面を渡した日（空なら契約・依頼の日）<input type="date" id="koufu" /></label>
+    <label id="kanryo-box">運送が終わった日（管理簿の保存期限に使う）<input type="date" id="kanryo" /></label>
   </div>
   <fieldset class="us-group">
     <legend class="tool-label">5. いまの書面（運送依頼書・引受書・メール）に書いてある項目</legend>
@@ -48,15 +51,14 @@ const ITEMS = [
 <style>
   .us-group { border: none; padding: 0; margin: 0 0 18px; }
   .us-group label { display: block; margin: 4px 0; }
-  .us-sub { margin-top: 14px; }
+  .us-group[hidden], .us-dates label[hidden] { display: none; }
   .us-dates { display: grid; gap: 10px; margin: 0 0 18px; }
   .us-dates label { display: block; font-weight: 600; }
   .us-dates input { display: block; margin-top: 4px; font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
-  #carrier-only[hidden] { display: none; }
 </style>
 
 <script>
-  // 施行日：改正貨物自動車運送事業法 2025-04-01、貨物利用運送事業者への準用 2026-04-01（国交省 Q&A）
+  // 施行日：改正貨物自動車運送事業法 2025-04-01、貨物利用運送事業者への準用・委託次数の制限の努力義務 2026-04-01（国交省 Q&A 問1-2）
   const START_TRUCK = '2025-04-01'
   const START_RIYOU = '2026-04-01'
   const ITEM_NAMES = [
@@ -69,7 +71,12 @@ const ITEMS = [
   ]
 
   const val = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? ''
-  const dateVal = (id: string) => (document.getElementById(id) as HTMLInputElement).value
+  const el = (id: string) => document.getElementById(id) as HTMLInputElement
+  const dateVal = (id: string) => el(id).value
+
+  // 契約・依頼の日の初期値は今日（端末の日付）
+  const now = new Date()
+  el('keiyaku').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 
   // 「その日から1年間」の終わり：初日を数えず翌日から起算し（民法140条）、1年後の起算日に応当する日の前日（民法143条）。
   // 起算日が2月29日で翌年に応当日が無いときは2月の末日（同条ただし書）。Date.UTC の日付の繰り上がりで、どちらも同じ式になる
@@ -79,40 +86,50 @@ const ITEMS = [
     return new Date(Date.UTC(next.getUTCFullYear() + 1, next.getUTCMonth(), next.getUTCDate() - 1)).toISOString().slice(0, 10)
   }
   const jp = (d: string) => `${+d.slice(0, 4)}年${+d.slice(5, 7)}月${+d.slice(8, 10)}日`
+  const list = (xs: string[]) => '<ul>' + xs.map((s) => `<li>${s}</li>`).join('') + '</ul>'
 
+  // 荷主には 2〜4 と「運送が終わった日」は要らない。利用運送はその性質上いつも他社に運ばせるので 3 を聞かない
   function toggle() {
-    const box = document.getElementById('carrier-only') as HTMLElement
-    box.hidden = val('role') === 'ninushi'
+    const role = val('role')
+    document.getElementById('q-from')!.hidden = role === 'ninushi'
+    document.getElementById('q-itaku')!.hidden = role !== 'truck'
+    document.getElementById('q-weight')!.hidden = role === 'ninushi'
+    document.getElementById('kanryo-box')!.hidden = role === 'ninushi'
   }
-  document.querySelectorAll('input[name="role"]').forEach((el) => el.addEventListener('change', toggle))
+  document.querySelectorAll('input[name="role"]').forEach((e) => e.addEventListener('change', toggle))
   toggle()
 
   document.getElementById('calc')!.addEventListener('click', () => {
     const role = val('role')
     const from = role === 'ninushi' ? '' : val('from')
-    const itaku = role !== 'ninushi' && val('itaku') === 'yes'
+    const motouke = role !== 'ninushi' && from === 'ninushi'
+    const itaku = role === 'riyou' || (role === 'truck' && val('itaku') === 'yes')
     const weight = val('weight')
     const keiyaku = dateVal('keiyaku')
     const koufu = dateVal('koufu') || keiyaku
-    const kanryo = dateVal('kanryo')
+    const kanryo = role === 'ninushi' ? '' : dateVal('kanryo')
     const out = document.getElementById('result')!
 
     const errors: string[] = []
-    if (!keiyaku) errors.push('契約した日を入れてください')
-    if (kanryo && keiyaku && kanryo < keiyaku) errors.push('運送が終わった日が、契約した日より前になっています')
-    if (dateVal('koufu') && keiyaku && dateVal('koufu') < keiyaku) errors.push('書面を渡した日が、契約した日より前になっています（契約のときに渡すのが原則です）')
-    if (errors.length && !keiyaku) { out.innerHTML = `<ul class="tool-errors">${errors.map((e) => `<li>${e}</li>`).join('')}</ul>`; return }
+    if (!keiyaku) errors.push('この運送の契約・依頼の日を入れてください')
+    if (kanryo && keiyaku && kanryo < keiyaku) errors.push('運送が終わった日が、契約・依頼の日より前になっています')
+    if (dateVal('koufu') && keiyaku && dateVal('koufu') < keiyaku) errors.push('書面を渡した日が、契約・依頼の日より前になっています（契約のときに渡すのが原則です）')
+    const errHtml = errors.length ? `<ul class="tool-errors">${errors.map((e) => `<li>${e}</li>`).join('')}</ul>` : ''
+    if (!keiyaku) { out.innerHTML = errHtml; return }
 
-    let html = errors.length ? `<ul class="tool-errors">${errors.map((e) => `<li>${e}</li>`).join('')}</ul>` : ''
+    let html = errHtml
 
     // 改正法がまだ当てはまらない契約
     if (keiyaku < START_TRUCK) {
-      out.innerHTML = html + `<p>${jp(keiyaku)}の契約は、改正法の施行（2025年4月1日）より前なので、書面の交付と管理簿の義務はかかりません。これからの契約では必要です。</p>`
+      out.innerHTML = html + `<p>${jp(keiyaku)}の契約は、改正法の施行（2025年4月1日）より前です。施行日より前の契約を、改正に合わせるためだけに変えたり書面を渡し直したりする必要はありません。</p>`
+        + '<p class="muted small">ただし、その基本契約に基づいて施行日以降に個別の運送を頼むときは、その依頼ごとに書面が必要です。施行日以降に契約の内容を変えるときも、書面の交付が要る場合があります（Q&A 問2-25〜2-27）。</p>'
       ;(window as any).b2ToolUse?.()
       return
     }
     if (role === 'riyou' && keiyaku < START_RIYOU) {
-      out.innerHTML = html + `<p>貨物利用運送の事業者への書面の交付・管理簿の義務は、2026年4月1日から始まりました。${jp(keiyaku)}の契約にはかかりません。2026年4月1日以降の契約では、元請になるときなどに必要です。</p>`
+      html += `<p>貨物利用運送の事業者への書面の交付（真荷主との相互交付・委託先への交付）と管理簿の作成は、2026年4月1日から広がりました。${jp(keiyaku)}の契約・依頼はそれより前です。</p>`
+      if (!motouke) html += '<p class="muted small">ただし、2025年4月1日からの改正（Q&A 別紙1）でも、取引の途中にいる第一種貨物利用運送事業者がトラック事業者や他の第一種貨物利用運送事業者の運送を利用するときは、委託先に書面を渡すことになっています。</p>'
+      out.innerHTML = html
       ;(window as any).b2ToolUse?.()
       return
     }
@@ -120,53 +137,59 @@ const ITEMS = [
     // 1. 書面をだれに渡すか
     const shomen: string[] = []
     if (role === 'ninushi') {
-      shomen.push('引き受ける運送事業者（トラック・貨物利用運送・軽貨物）と、契約のときに<strong>お互いに</strong>書面を渡します。')
+      shomen.push('引き受ける運送事業者（トラック・貨物利用運送）と、契約のときに<strong>お互いに</strong>書面を渡します。')
     } else {
       if (from === 'ninushi') shomen.push('荷主（真荷主）と、契約のときに<strong>お互いに</strong>書面を渡します。')
-      else shomen.push('委託元（あなたに頼んだ事業者）から書面を<strong>受け取ります</strong>。届いていなければ求めてください。')
-      if (itaku) shomen.push('下請に出す運送は、委託元として<strong>委託先に</strong>書面を渡します（委託先が軽貨物でも同じ）。')
+      else shomen.push('委託元（あなたに頼んだ事業者）が、あなたに書面を渡すことになっています。届いていなければ求めてください。')
+      if (itaku) shomen.push('他社の運送を利用する分は、委託元として<strong>委託先に</strong>書面を渡します。')
     }
-    html += '<h2>書面をだれに渡すか</h2><ul>' + shomen.map((s) => `<li>${s}</li>`).join('') + '</ul>'
-    html += `<p class="muted small">渡した書面の写しと受け取った書面は、<strong>${jp(oneYearEnd(koufu))}まで</strong>（${jp(koufu)}から1年間）残します。相手が承諾すれば、電子メール（PDFの添付や本文）でもかまいません。</p>`
+    shomen.push('電話で頼んだ・頼まれたときも、その後ただちに書面を渡します。電話だけの依頼は義務違反になります。')
+    html += '<h2>書面をだれに渡すか</h2>' + list(shomen)
+    html += `<p class="muted small">渡した書面の写しは、<strong>${jp(oneYearEnd(koufu))}まで</strong>（${jp(koufu)}から1年間）保存します。中小受託取引適正化法も適用される取引では、取引の完了から2年間保存します（Q&A 問2-14）。相手の承諾があれば、電子メール（PDFの添付やメール本文）でもかまいません。</p>`
 
     // 2. 記載事項の抜け
-    const missing = ITEM_NAMES.filter((_, i) => !(document.getElementById(`item-${i}`) as HTMLInputElement).checked)
+    const missing = ITEM_NAMES.filter((_, i) => !el(`item-${i}`).checked)
     html += '<h2>書面に書く6項目</h2>'
     html += missing.length
-      ? `<p><strong>抜けている項目が${missing.length}つあります。</strong></p><ul>${missing.map((m) => `<li>${m}</li>`).join('')}</ul>`
+      ? `<p><strong>抜けている項目が${missing.length}つあります。</strong></p>${list(missing)}`
       : '<p>6項目がそろっています。</p>'
     if (missing.includes('高速代・燃料サーチャージなどの料金') || missing.includes('荷役・附帯業務の内容と対価')) {
-      html += '<p class="muted small">荷待ち・積み込みなどの附帯作業や高速代は、口頭の依頼でいちばん抜けやすい項目です。実際に無い場合も「なし」と書いておくと、あとで食い違いません。</p>'
+      html += '<p class="muted small">荷役・附帯業務は、原則として運賃とは別に対価を決めて書きます。高速代などを実費で精算するなら、その精算方法を書けば金額は空でもかまいません（Q&A 問2-3・2-9）。</p>'
     }
 
     // 3. 実運送体制管理簿
     let kanri: string
     let need = false
-    if (role === 'ninushi') kanri = '作るのは、あなたから引き受けた元請の運送事業者です。荷主に作成の義務はありません。'
-    else if (from !== 'ninushi') kanri = '作成の義務は元請にあり、下請のあなたにはありません。元請から求められたら、実際に運ぶ会社の名前・区間・何次の下請か（請負階層）を伝えてください。'
-    else if (!itaku) kanri = '自社の車だけで運ぶので、作らなくてかまいません（一部でも他社に運ばせると必要になります）。'
-    else if (weight === 'under') kanri = '1.5トン未満なので、作らなくてかまいません。'
+    if (role === 'ninushi') kanri = '作るのは、あなたから引き受けた元請の運送事業者です。荷主に作成の義務はありません。真荷主は、元請に管理簿の閲覧・謄写を求めることができます。'
+    else if (!motouke) kanri = '作成の義務は元請にあり、下請のあなたにはありません。ただし、管理簿の対象である旨などの通知を受けたら、<strong>通知する義務</strong>があります。自社で運んだ分は、実際に運ぶ会社の名前・運ぶ貨物の内容と区間・何次の下請か（請負階層）を元請に通知します。さらに他社に運ばせるときは、元請の連絡先・真荷主の名前・委託先の請負階層を委託先に通知し、管理簿の対象であることを伝えます。'
+    else if (!itaku) kanri = '自社の車だけで運ぶので、作らなくてかまいません（一部でも他社の運送を利用すると必要になります）。'
+    else if (weight === 'under') kanri = '真荷主から頼まれた貨物が1.5トン未満なので、作らなくてかまいません。'
     else {
       need = true
       kanri = weight === 'unknown'
-        ? '<strong>1.5トン以上なら必要です。</strong>実重量が分からなければ、容積から換算した重さで判断してかまいません。'
-        : '<strong>必要です。</strong>真荷主から1.5トン以上を引き受け、他社に運ばせる元請だからです。'
+        ? '<strong>1.5トン以上なら必要です。</strong>実重量が分からなければ、容積換算重量で判断してかまいません。'
+        : '<strong>必要です。</strong>真荷主から1.5トン以上の貨物の運送を引き受け、他社の運送を利用する元請だからです。'
     }
     html += `<h2>実運送体制管理簿</h2><p>${kanri}</p>`
     if (need) {
-      html += '<p>書くこと：実際に運ぶ会社の名前、運ぶ貨物の内容と区間、何次の下請か（請負階層）。様式の決まりはなく、配車表を使っても、電子データでもかまいません。</p>'
+      html += '<p>書くこと：実際に運ぶ会社の名前、その会社が運ぶ貨物の内容と区間、何次の下請か（請負階層）。様式の決まりはなく、配車表を使っても、電子データでもかまいません。</p>'
+      html += '<p>委託先には、元請の連絡先・真荷主の名前・委託先の請負階層を通知し、管理簿の対象であることを伝えます。実際に運んだ会社からの通知をもとに管理簿に書きます。</p>'
       html += kanryo
-        ? `<p>運送が${jp(kanryo)}に終わったなら、<strong>${jp(oneYearEnd(kanryo))}まで</strong>営業所に置いておきます。</p>`
-        : '<p class="muted small">保存は運送が終わった日から1年間です。終わった日を入れると期限を出します。</p>'
+        ? `<p>運送が${jp(kanryo)}に完了したなら、<strong>${jp(oneYearEnd(kanryo))}まで</strong>営業所に置いておきます。</p>`
+        : '<p class="muted small">保存は運送が完了した日から1年間です。終わった日を入れると期限を出します。</p>'
+      html += '<p class="muted small">真荷主から引き受ける時点で実際に運ぶ会社までの委託関係が決まっている場合は、運送ごとに記録しなくてよいことがあります（Q&A 問4-11）。</p>'
     }
 
-    // 4. 下請に出すときの努力義務
-    if (itaku && (role === 'truck' || from === 'ninushi')) {
-      html += '<h2>下請に出すときに努めること（努力義務）</h2><ul>'
-      html += '<li>下請の運送にかかる費用の目安をつかみ、それを踏まえて頼む</li>'
-      html += '<li>荷主の運賃がその目安を下回るなら、荷主に交渉を申し出る</li>'
-      html += '<li>再々委託（下請のさらに下請）を制限するなどの条件を付ける</li></ul>'
-      html += '<p class="muted small">罰則はありませんが、運賃を不当に据え置くなどの疑いがあると、トラック・物流Gメンの是正指導の対象になりえます。</p>'
+    // 4. 他社の運送を利用するときに努めること（努力義務。Q&A 問3-1・3-2・3-6）
+    if (itaku) {
+      const doryoku = [
+        '利用する運送にかかる費用の概算額をつかみ、それを踏まえて頼む',
+        '自分が引き受ける運送について、荷主が示す運賃・料金がその概算額を下回るなら、荷主に交渉を申し出る',
+        '委託先がさらに他社に運ばせる場合について、再々委託の制限などの条件を付ける',
+      ]
+      if (motouke && keiyaku >= START_RIYOU) doryoku.push('真荷主から引き受けた運送では、元請として、二次委託先より先への再委託を抑える（2026年4月1日から）')
+      html += '<h2>他社の運送を利用するときに努めること（努力義務）</h2>' + list(doryoku)
+      html += '<p class="muted small">罰則や行政処分はありませんが、運賃・料金を不当に据え置くなどの疑いがあると、トラック・物流Gメンの是正指導の対象になります。</p>'
     }
 
     out.innerHTML = html
