@@ -36,7 +36,8 @@ h1, h2, h3, h4 { line-height: 1.35; margin: 0; letter-spacing: .01em; }
 /* header */
 .site-header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.logo { font-family: var(--display); font-weight: 600; font-size: 1.3rem; letter-spacing: .02em; color: var(--navy); }
+.logo { font-family: var(--display); font-weight: 600; font-size: 1.3rem; letter-spacing: .02em; color: var(--navy); display: inline-flex; align-items: center; gap: 10px; }
+.logo img { flex: none; }
 /* unused */ .logo-mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: .8rem; }
 .nav nav { display: flex; gap: 24px; align-items: center; font-size: .9rem; }
 .nav nav a { color: var(--muted); transition: color .15s; }
