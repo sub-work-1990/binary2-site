@@ -1,4 +1,6 @@
 ---
+import '@fontsource/outfit/500.css'
+import '@fontsource/outfit/600.css'
 import '../styles/global.css'
 import { SITE, u } from '../site'
 import Analytics from '../components/Analytics.astro'
@@ -38,11 +40,12 @@ const year = new Date().getFullYear()
     {graph.length > 0 && <script type="application/ld+json" set:html={toJsonLd(graph)} />}
     <Analytics />
     <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={u("/apple-touch-icon.png")} />
   </head>
   <body>
     <header class="site-header">
       <div class="container nav">
-        <a href={u("/")} class="logo">{SITE.nameEn}</a>
+        <a href={u("/")} class="logo"><img src={u("/logo/mark.svg")} alt="" width="34" height="34" />{SITE.nameEn}</a>
         <nav>
           <a href={u("/#services")}>サービス</a>
           <a href={u("/partner/")}>サービスを作りたい方へ</a>
@@ -54,20 +57,35 @@ const year = new Date().getFullYear()
     <main><slot /></main>
     <footer class="site-footer">
       <div class="container footer-inner">
-        <div>
-          <a href={u("/")} class="logo">{SITE.nameEn}</a>
-          <p class="muted small">AIとWebで、小さな課題を解くサービスを。</p>
+        <div class="footer-brand">
+          <a href={u("/")} class="logo"><img src={u("/logo/mark-white.svg")} alt="" width="40" height="40" />{SITE.nameEn}</a>
+          <p class="muted small">好きなものづくりを、止めない。</p>
         </div>
-        <nav class="footer-links">
-          <a href={u("/lab/")}>準備中のサービス</a>
-          <a href={u("/tools/")}>無料ツール</a>
-          <a href={u("/guides/")}>読みもの</a>
-          <a href={u("/company/")}>運営者情報</a>
-          <a href={u("/privacy/")}>プライバシーポリシー</a>
-          <a href={SITE.x} rel="noopener">X</a>
-          <a href={SITE.instagram} rel="noopener">Instagram</a>
-          <a href={SITE.threads} rel="noopener">Threads</a>
-          <a href={SITE.github} rel="noopener">GitHub</a>
+        <nav class="footer-col" aria-label="サービス">
+          <h3>Services</h3>
+          <ul>
+            <li><a href={u("/#services")}>サービス</a></li>
+            <li><a href={u("/lab/")}>準備中のサービス</a></li>
+            <li><a href={u("/tools/")}>無料ツール</a></li>
+            <li><a href={u("/manga/")}>解説漫画</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="ご相談・読みもの">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href={u("/partner/")}>サービスを作りたい方へ</a></li>
+            <li><a href={u("/guides/")}>読みもの</a></li>
+            <li><a href={u("/#contact")}>お問い合わせ</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="運営">
+          <h3>Company</h3>
+          <ul>
+            <li><a href={u("/company/")}>運営者情報</a></li>
+            <li><a href={u("/privacy/")}>プライバシーポリシー</a></li>
+            <li><a href={SITE.x} rel="noopener">X</a> · <a href={SITE.instagram} rel="noopener">Instagram</a></li>
+            <li><a href={SITE.threads} rel="noopener">Threads</a> · <a href={SITE.github} rel="noopener">GitHub</a></li>
+          </ul>
         </nav>
       </div>
       <div class="container"><p class="muted small copy">© {year} {SITE.nameEn}</p></div>
