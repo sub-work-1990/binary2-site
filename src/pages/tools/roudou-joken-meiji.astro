@@ -34,8 +34,8 @@ const OPTIONAL = [
     <fieldset class="rj-group">
       <legend class="tool-label">更新の上限（通算の期間・更新の回数）</legend>
       <label><input type="radio" name="jogen" value="none" checked /> 上限は定めない</label>
-      <label><input type="radio" name="jogen" value="same" /> 上限を定める（前の契約と同じか、ゆるめる）</label>
-      <label><input type="radio" name="jogen" value="new" /> 上限を新しく設ける・短くする</label>
+      <label id="jogen-same-row"><input type="radio" name="jogen" value="same" /> 上限を定める（前の契約と同じか、ゆるめる）</label>
+      <label><input type="radio" name="jogen" value="new" /> <span id="jogen-new-text">上限を新しく設ける・短くする</span></label>
     </fieldset>
     <div class="rj-group">
       <span class="tool-label">無期転換の数え方（2013年4月1日以降に始まった契約だけ）</span>
@@ -67,7 +67,7 @@ const OPTIONAL = [
 <script>
   // 無期転換の申込権：通算契約期間が5年（60か月）を超える契約の期間中に生まれる（労働契約法18条）
   const MUKI_MONTHS = 60
-  // 有期契約の1回の期間の上限：原則3年、専門的な知識をもつ人・60歳以上は5年（労働基準法14条）
+  // 有期契約の1回の期間の上限：原則3年、専門的な知識をもつ人・60歳以上は5年（労働基準法14条。一定の事業の完了に必要な期間を定める契約は除く。この画面では扱わない）
   const MAX_TERM = 36
   const MAX_TERM_SPECIAL = 60
 
@@ -81,7 +81,13 @@ const OPTIONAL = [
 
   const toggle = () => {
     ;(document.getElementById('yuki-only') as HTMLElement).hidden = pick('kikan') !== 'yuki'
-    ;(document.getElementById('prev-row') as HTMLElement).hidden = pick('bamen') !== 'renew'
+    const renew = pick('bamen') === 'renew'
+    ;(document.getElementById('prev-row') as HTMLElement).hidden = !renew
+    // 初めての契約には「前の契約」がないので、上限は「定めない／定める」の2択にする
+    const sameRow = document.getElementById('jogen-same-row') as HTMLElement
+    sameRow.hidden = !renew
+    if (!renew && pick('jogen') === 'same') (document.querySelector('input[name="jogen"][value="new"]') as HTMLInputElement).checked = true
+    document.getElementById('jogen-new-text')!.textContent = renew ? '上限を新しく設ける・短くする' : '上限を定める'
   }
   document.querySelectorAll('input[name="kikan"], input[name="bamen"]').forEach((el) => el.addEventListener('change', toggle))
   toggle()
@@ -103,7 +109,7 @@ const OPTIONAL = [
       const tm = num('this-m')
       const ok = (s: string, max: number) => /^\d+$/.test(s) && +s <= max
       if (!ok(py, 50) || !ok(pm, 11)) errors.push('これまでの期間は、0〜50年と0〜11か月の整数で入れてください')
-      if (!ok(tm, MAX_TERM_SPECIAL) || +tm < 1) errors.push(`これから結ぶ契約の期間は、1〜${MAX_TERM_SPECIAL}か月の整数で入れてください（有期契約は1回${MAX_TERM_SPECIAL}か月まで）`)
+      if (!ok(tm, MAX_TERM_SPECIAL) || +tm < 1) errors.push(`これから結ぶ契約の期間は、1〜${MAX_TERM_SPECIAL}か月の整数で入れてください（有期契約の1回の期間は、多くの場合${MAX_TERM_SPECIAL}か月まで）`)
       thisTerm = +tm
       total = +py * 12 + +pm + thisTerm
     }
@@ -117,7 +123,7 @@ const OPTIONAL = [
       ['労働契約の期間', when, yuki ? '例：2027年4月1日〜2028年3月31日' : '「期間の定めなし」と書く'],
     ]
     if (yuki) {
-      must.push(['更新するかどうかと、更新の判断の基準', when, '例：契約期間満了時の業務量・勤務成績・会社の経営状況により判断する'])
+      must.push(['更新の有無と、更新する場合があるときは更新の判断の基準', when, '例：契約期間満了時の業務量・勤務成績・会社の経営状況により判断する'])
       must.push([
         '更新の上限の有無と内容（2024年4月から）',
         when,
@@ -142,9 +148,12 @@ const OPTIONAL = [
       )
     }
 
+    // 必ず明示するが、書面でなくてもよい事項（労基則5条1項3号の昇給。パート・有期は上の2で文書が必要）
+    const oral: Row[] = []
+    if (!(yuki || part)) oral.push(['昇給に関すること', when, '口頭でもよいが、通知書に書いておくのが一般的'])
+
     // 3. 定めがあれば明示する事項（書面の義務はないが、書面に入れておくと行き違いが減る）
     const opt: Row[] = []
-    if (!(yuki || part)) opt.push(['昇給', when, '書面の義務はないが、通知書に書いておくのが一般的'])
     document.querySelectorAll<HTMLInputElement>('input[name="opt"]:checked').forEach((el) => {
       opt.push([el.dataset.label!, when, el.value === 'taishokuteate' ? '対象者、決め方・計算と支払いの方法、支払いの時期' : '就業規則の該当する条を示してもよい'])
     })
@@ -176,6 +185,7 @@ const OPTIONAL = [
 
     let html = '<h2>必ず書面で明示する項目</h2>' + table(must)
     html += '<p class="muted small">本人が希望したときに限り、FAX・メールなど（書面に印刷できるもの）でも構いません。</p>'
+    if (oral.length) html += '<h2>必ず明示する項目（書面でなくてもよい）</h2>' + table(oral)
     if (tokutei.length) html += '<h2>パート・有期の人に文書で追加する項目</h2>' + table(tokutei)
     if (opt.length) html += '<h2>定めがあるので明示する項目</h2>' + table(opt)
     if (yuki) {
@@ -186,7 +196,7 @@ const OPTIONAL = [
     if ((document.getElementById('gaikoku') as HTMLInputElement).checked) {
       html += '<h2>外国人のスタッフに渡すとき</h2><p>上の項目を、母国語ややさしい日本語など、本人が分かる方法で伝えるよう努めます（外国人労働者の雇用管理の指針）。厚生労働省の多言語のモデル労働条件通知書を使えます。</p>'
     }
-    const count = must.length + tokutei.length + opt.length + muki.length
+    const count = must.length + oral.length + tokutei.length + opt.length + muki.length
     html = `<p><strong>通知書に書く項目は ${count} 個</strong>です（参考の一覧）。</p>` + html
     document.getElementById('result')!.innerHTML = html
     ;(window as any).b2ToolUse?.()
