@@ -10,6 +10,7 @@
     "html_handling": "auto-trailing-slash"
   },
   // 独自ドメイン（DNS レコードは Cloudflare が自動で作る）。www も同じ内容を返し、canonical で meru-soft.com にまとめる
+  // www → meru-soft.com の 301 は、Worker のコードではなく Cloudflare の Redirect Rules（ダッシュボード）で付ける（回数に数えられないため）
   "routes": [
     { "pattern": "meru-soft.com", "custom_domain": true },
     { "pattern": "www.meru-soft.com", "custom_domain": true }

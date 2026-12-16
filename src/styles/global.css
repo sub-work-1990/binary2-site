@@ -262,3 +262,8 @@ button.btn-ghost { border: 1px solid #bcd6e6; }
 .lab-figure { margin: 1.5rem 0; }
 .lab-shot { display: block; width: 100%; height: auto; margin: 0 0 0.4rem; border-radius: 12px; border: 1px solid #dbe8f0; }
 .lab-group { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+
+/* トップの無料ツールの枠（サービス一覧の下） */
+.home-tools { margin-top: 64px; }
+.home-tools h3 { margin: 0 0 8px; }
+.home-tools .lab-list { margin: 16px 0; }

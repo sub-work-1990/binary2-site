@@ -2,12 +2,15 @@
 import '../styles/global.css'
 import { SITE, u } from '../site'
 import Analytics from '../components/Analytics.astro'
+import { siteGraph, breadcrumbList, toJsonLd, type Crumb } from '../seo'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 // noindex：検索に出さないページ（準備中のアイデアのページ、宣伝をやめたツール、404）。canonical・og:url も出さない
 // ogImage は public/ からのパス（scripts/og/build.mjs が public/og/ に作る）
-interface Props { title?: string; description?: string; ogImage?: string; noindex?: boolean }
-const { title, description = SITE.description, ogImage = '/og/site.png', noindex = false } = Astro.props
+// breadcrumbs：パンくずの2段目から（トップは自動）。jsonLd：ページ固有の構造化データ（src/seo.ts）。どちらも noindex のページでは出さない
+interface Props { title?: string; description?: string; ogImage?: string; noindex?: boolean; breadcrumbs?: Crumb[]; jsonLd?: object[] }
+const { title, description = SITE.description, ogImage = '/og/site.png', noindex = false, breadcrumbs, jsonLd = [] } = Astro.props
+const graph = noindex ? [] : [...siteGraph(), ...(breadcrumbs?.length ? [breadcrumbList(breadcrumbs)] : []), ...jsonLd]
 // 試作係が足したページは OGP 画像がまだ無いことがある。そのときはサイト共通の画像にする（scripts/og/build.mjs で作り足せる）
 const og = existsSync(join(process.cwd(), 'public', ogImage)) ? ogImage : '/og/site.png'
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — AIとWebで、小さな課題を解くサービスを`
@@ -32,6 +35,7 @@ const year = new Date().getFullYear()
     <meta name="twitter:card" content="summary_large_image" />
     {!noindex && <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />}
     <meta name="theme-color" content="#f5fafd" />
+    {graph.length > 0 && <script type="application/ld+json" set:html={toJsonLd(graph)} />}
     <Analytics />
     <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml" />
   </head>
@@ -41,7 +45,7 @@ const year = new Date().getFullYear()
         <a href={u("/")} class="logo">{SITE.nameEn}</a>
         <nav>
           <a href={u("/#services")}>サービス</a>
-          <a href={u("/partner")}>サービスを作りたい方へ</a>
+          <a href={u("/partner/")}>サービスを作りたい方へ</a>
           <a href={u("/#about")}>About</a>
           <a href={u("/#contact")} class="nav-cta" data-track="cta_click" data-label="header_contact">お問い合わせ</a>
         </nav>
@@ -58,8 +62,8 @@ const year = new Date().getFullYear()
           <a href={u("/lab/")}>準備中のサービス</a>
           <a href={u("/tools/")}>無料ツール</a>
           <a href={u("/guides/")}>読みもの</a>
-          <a href={u("/company")}>運営者情報</a>
-          <a href={u("/privacy")}>プライバシーポリシー</a>
+          <a href={u("/company/")}>運営者情報</a>
+          <a href={u("/privacy/")}>プライバシーポリシー</a>
           <a href={SITE.x} rel="noopener">X</a>
           <a href={SITE.instagram} rel="noopener">Instagram</a>
           <a href={SITE.threads} rel="noopener">Threads</a>
