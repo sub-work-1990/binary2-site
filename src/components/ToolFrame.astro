@@ -4,12 +4,30 @@
 import Base from '../layouts/Base.astro'
 import { TOOLS, type ToolItem } from '../tools'
 import { u, SITE } from '../site'
+import { abs, ORG_ID } from '../seo'
 interface Props { slug: string }
 const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
 if (!item) throw new Error(`src/tools.ts に ${Astro.props.slug} がありません`)
+const description = `${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`
+// ほかの無料ツールは先頭の5件まで（試作が増えてもリンクだけのページにしない。残りは一覧へ）
+const others = TOOLS.filter((t) => !t.closed && t.slug !== item.slug).slice(0, 5)
+// 構造化データ：無料（0円）のWebアプリ。評価（aggregateRating）は無いので入れない
+const app = {
+  '@type': 'WebApplication',
+  name: item.name,
+  description,
+  url: abs(`/tools/${item.slug}/`),
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  inLanguage: 'ja',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+  publisher: { '@id': ORG_ID },
+}
 const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.related.href) : item.related.href) : null
 ---
-<Base ogImage={`/og/tools-${item.slug}.png`} noindex={!!item.closed} title={item.name} description={`${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`}>
+<Base ogImage={`/og/tools-${item.slug}.png`} noindex={!!item.closed} title={item.name} description={description} breadcrumbs={[{ name: '無料ツール', path: '/tools/' }, { name: item.name, path: `/tools/${item.slug}/` }]} jsonLd={[app]}>
   <section class="section page tool-page">
     <div class="container narrow">
       <p class="eyebrow mono">Free tool</p>
@@ -27,6 +45,9 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       <p class="muted small tool-basis">根拠：
         {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
       </p>
+      {others.length > 0 && (
+        <p class="muted small tool-others">ほかの無料ツール：{others.map((t, i) => <>{i > 0 && '、'}<a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`tool_${item.slug}_other_${t.slug}`}>{t.name}</a></>)}</p>
+      )}
       <p class="muted small"><a href={u('/tools/')}>無料ツールの一覧</a> ／ <a href={u('/lab/')}>準備中のサービス</a></p>
     </div>
   </section>

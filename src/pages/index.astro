@@ -2,8 +2,11 @@
 import Base from '../layouts/Base.astro'
 import { SERVICES, SKILLS, TRACK, STRENGTHS, u } from '../site'
 import ContactForm from '../components/ContactForm.astro'
+import { TOOLS } from '../tools'
+// 試作は毎日増えるので、トップには先頭の6件だけ（残りは一覧へ）
+const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
 ---
-<Base>
+<Base description="メルーソフト（MeruSoft）は、AIとWebで小さな業務課題を解くサービスをつくる個人の開発スタジオです。準備中のサービス、事業者向けの無料ツール、サービスを作りたい方との共同開発をご案内しています。">
   <section id="top" class="hero">
     <div class="container">
       <p class="eyebrow mono">MeruSoft / indie software studio</p>
@@ -14,7 +17,7 @@ import ContactForm from '../components/ContactForm.astro'
       </p>
       <div class="hero-actions">
         <a href="#services" class="btn btn-primary" data-track="cta_click" data-label="hero_services">サービスを見る</a>
-        <a href={u('/partner')} class="btn btn-ghost" data-track="cta_click" data-label="hero_partner">サービスを作りたい方へ</a>
+        <a href={u('/partner/')} class="btn btn-ghost" data-track="cta_click" data-label="hero_partner">サービスを作りたい方へ</a>
       </div>
     </div>
   </section>
@@ -48,6 +51,21 @@ import ContactForm from '../components/ContactForm.astro'
           </article>
         ))}
       </div>
+      {tools.length > 0 && (
+        <div class="home-tools">
+          <h3>無料ツール</h3>
+          <p class="muted small">登録不要。ブラウザの中だけで計算し、入力した内容はどこにも送りません。</p>
+          <ul class="line-list lab-list">
+            {tools.map((t) => (
+              <li>
+                <a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`home_tool_${t.slug}`}><strong>{t.name}</strong></a>
+                <p class="muted small">{t.tagline}</p>
+              </li>
+            ))}
+          </ul>
+          <p class="small"><a href={u('/tools/')} data-track="cta_click" data-label="home_tools_index">無料ツールの一覧へ</a></p>
+        </div>
+      )}
     </div>
   </section>
 
@@ -62,7 +80,7 @@ import ContactForm from '../components/ContactForm.astro'
           上のサービスと同じやり方で、あなたのアイデアを小さなWebサービスにします。
           相見積もりのいちばん低い金額で、または初期費用0円（売上の分け合い）で。企画から開発、決済、公開、その後の改善まで、パートナーとして一緒に進めます。
         </p>
-        <a href={u('/partner')} class="btn btn-primary" data-track="cta_click" data-label="home_partner">詳しく見る</a>
+        <a href={u('/partner/')} class="btn btn-primary" data-track="cta_click" data-label="home_partner">詳しく見る</a>
       </div>
     </div>
   </section>

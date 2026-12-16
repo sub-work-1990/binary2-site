@@ -10,7 +10,7 @@ const rows: [string, string][] = [
   ['連絡先', SITE.formspreeId ? (SITE.email ? `お問い合わせフォーム、または ${SITE.email}` : 'お問い合わせフォームよりご連絡ください') : (SITE.email || '準備中')],
 ]
 ---
-<Base title="運営者情報">
+<Base title="運営者情報" description="メルーソフト（MeruSoft）の運営者情報です。事業内容、運営しているサービス、お問い合わせ先をまとめています。" breadcrumbs={[{ name: '運営者情報', path: '/company/' }]}>
   <section class="section page">
     <div class="container narrow">
       <p class="eyebrow mono">Company</p>

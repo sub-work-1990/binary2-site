@@ -21,7 +21,7 @@ const topics = ['サービスを作りたい（共同開発の相談）', 'サ�
     <label>内容<textarea name="message" required rows="6" maxlength="4000" placeholder="アイデアの段階でも構いません。"></textarea></label>
     <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <input type="hidden" name="source" value={source} />
-    <p class="muted small">送信内容はフォーム送信サービス Formspree（米国）を経由して届きます。<a href={u('/privacy')}>プライバシーポリシー</a>に同意のうえ送信してください。</p>
+    <p class="muted small">送信内容はフォーム送信サービス Formspree（米国）を経由して届きます。<a href={u('/privacy/')}>プライバシーポリシー</a>に同意のうえ送信してください。</p>
     <button type="submit" class="btn btn-primary btn-lg">送信する</button>
     <p class="form-status" role="status" aria-live="polite"></p>
   </form>
