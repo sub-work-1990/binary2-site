@@ -1,4 +1,6 @@
 ---
+import '@fontsource/outfit/500.css'
+import '@fontsource/outfit/600.css'
 import '../styles/global.css'
 import { SITE, u } from '../site'
 import Analytics from '../components/Analytics.astro'
@@ -54,20 +56,35 @@ const year = new Date().getFullYear()
     <main><slot /></main>
     <footer class="site-footer">
       <div class="container footer-inner">
-        <div>
+        <div class="footer-brand">
           <a href={u("/")} class="logo">{SITE.nameEn}</a>
           <p class="muted small">AIとWebで、小さな課題を解くサービスを。</p>
         </div>
-        <nav class="footer-links">
-          <a href={u("/lab/")}>準備中のサービス</a>
-          <a href={u("/tools/")}>無料ツール</a>
-          <a href={u("/guides/")}>読みもの</a>
-          <a href={u("/company/")}>運営者情報</a>
-          <a href={u("/privacy/")}>プライバシーポリシー</a>
-          <a href={SITE.x} rel="noopener">X</a>
-          <a href={SITE.instagram} rel="noopener">Instagram</a>
-          <a href={SITE.threads} rel="noopener">Threads</a>
-          <a href={SITE.github} rel="noopener">GitHub</a>
+        <nav class="footer-col" aria-label="サービス">
+          <h3>Services</h3>
+          <ul>
+            <li><a href={u("/#services")}>サービス</a></li>
+            <li><a href={u("/lab/")}>準備中のサービス</a></li>
+            <li><a href={u("/tools/")}>無料ツール</a></li>
+            <li><a href={u("/manga/")}>解説漫画</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="ご相談・読みもの">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href={u("/partner/")}>サービスを作りたい方へ</a></li>
+            <li><a href={u("/guides/")}>読みもの</a></li>
+            <li><a href={u("/#contact")}>お問い合わせ</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="運営">
+          <h3>Company</h3>
+          <ul>
+            <li><a href={u("/company/")}>運営者情報</a></li>
+            <li><a href={u("/privacy/")}>プライバシーポリシー</a></li>
+            <li><a href={SITE.x} rel="noopener">X</a> · <a href={SITE.instagram} rel="noopener">Instagram</a></li>
+            <li><a href={SITE.threads} rel="noopener">Threads</a> · <a href={SITE.github} rel="noopener">GitHub</a></li>
+          </ul>
         </nav>
       </div>
       <div class="container"><p class="muted small copy">© {year} {SITE.nameEn}</p></div>

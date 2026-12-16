@@ -3,41 +3,79 @@ import Base from '../layouts/Base.astro'
 import { SERVICES, SKILLS, TRACK, STRENGTHS, u } from '../site'
 import ContactForm from '../components/ContactForm.astro'
 import { TOOLS } from '../tools'
+import { MANGA } from '../manga'
 // 試作は毎日増えるので、トップには先頭の6件だけ（残りは一覧へ）
 const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
+// ヒーローの下の「新着」：いちばん新しい解説漫画（無ければ出さない）
+const latest = MANGA[0]
+// 考え方（サービスを選ぶときの基準をそのまま言葉にしたもの。理念が決まったら差し替える）
+const CONCEPT = [
+  { title: '毎回の「ちょっと面倒」を減らす', body: '法律やガイドラインで決まっている確認、書類づくり、外国語での案内。毎回同じなのに気を抜けない作業を対象にします。' },
+  { title: '中身はAIがつくる', body: '読み取り、チェック、言い換え、翻訳。人が時間をかけていた部分をAIに任せ、使う方は結果を確かめるだけにします。' },
+  { title: '小さく、長く続ける', body: '月額千円前後から使える小さなサービスにして、一度作ったら人手がほとんど要らない形で運用を続けます。' },
+]
 ---
 <Base description="メルーソフト（MeruSoft）は、AIとWebで小さな業務課題を解くサービスをつくる個人の開発スタジオです。準備中のサービス、事業者向けの無料ツール、サービスを作りたい方との共同開発をご案内しています。">
-  <section id="top" class="hero">
-    <div class="container">
-      <p class="eyebrow mono">MeruSoft / indie software studio</p>
+  <section id="top" class="home-hero">
+    <div class="container home-hero-inner">
+      <p class="home-hero-eyebrow display">MeruSoft / indie software studio</p>
       <h1>AIとWebで、<br />小さな課題を解く<br class="sp" />サービスを。</h1>
-      <p class="lead">
-        メルーソフトは、現場の「ちょっと面倒」をAIで自動化する小さなSaaSをつくる個人の開発スタジオです。
-        自社サービスの運営に加えて、サービスをつくりたい方との共同開発も行っています。
+      <p class="home-hero-lead">
+        現場の「ちょっと面倒」をAIで自動化する、小さなSaaSをつくっています。<br class="pc" />
+        自社サービスの運営に加えて、サービスをつくりたい方との共同開発も。
       </p>
       <div class="hero-actions">
-        <a href="#services" class="btn btn-primary" data-track="cta_click" data-label="hero_services">サービスを見る</a>
-        <a href={u('/partner/')} class="btn btn-ghost" data-track="cta_click" data-label="hero_partner">サービスを作りたい方へ</a>
+        <a href="#services" class="btn btn-light" data-track="cta_click" data-label="hero_services">サービスを見る</a>
+        <a href={u('/partner/')} class="btn btn-outline-light" data-track="cta_click" data-label="hero_partner">サービスを作りたい方へ</a>
+      </div>
+    </div>
+    {latest && (
+      <div class="container">
+        <a class="home-news" href={u(`/manga/${latest.slug}/`)} data-track="cta_click" data-label="home_news_manga">
+          <span class="pill">新着</span>
+          <span class="home-news-text"><strong>解説漫画 第{latest.no}話「{latest.title}」</strong><span class="muted small">{latest.topic}</span></span>
+          <span class="home-news-more small">読む →</span>
+        </a>
+      </div>
+    )}
+  </section>
+
+  <section id="concept" class="section">
+    <div class="container home-split">
+      <div class="home-label reveal">
+        <h2 class="display">Concept</h2>
+        <p>私たちの考え方</p>
+      </div>
+      <div>
+        <h3 class="home-catch reveal">現場の「ちょっと面倒」を、<br class="pc" />AIで小さく自動化する。</h3>
+        <ol class="home-points">
+          {CONCEPT.map((c, i) => (
+            <li class="reveal">
+              <span class="home-no display">{String(i + 1).padStart(2, '0')}</span>
+              <div><h4>{c.title}</h4><p class="muted">{c.body}</p></div>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   </section>
 
-  <section id="services" class="section">
+  <section id="services" class="section section-alt">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow mono">01 — Services</p>
-        <h2>メルーソフトのサービス</h2>
+      <div class="home-label home-label-row reveal">
+        <h2 class="display">Services</h2>
+        <p>メルーソフトのサービス</p>
       </div>
       <div class="service-grid">
         {SERVICES.map((s) => (
-          <article class="service-card">
+          <article class="service-card reveal">
             <a class="service-img" href={s.url || (s.lab ? u(`/lab/${s.lab}/`) : undefined)} data-track="service_click" data-label={s.name}>
               <img src={u(s.image)} alt={`${s.name} の画面`} width="960" height="600" loading="lazy" />
             </a>
             <div class="service-body">
               <div class="service-title">
                 <h3>{s.name}</h3>
-                {s.status && <span class="badge">{s.status}</span>}
+                {s.status && <span class="pill">{s.status}</span>}
               </div>
               <p class="service-tagline">{s.tagline}</p>
               <p class="muted small">{s.body}</p>
@@ -51,31 +89,42 @@ const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
           </article>
         ))}
       </div>
-      {tools.length > 0 && (
-        <div class="home-tools">
-          <h3>無料ツール</h3>
-          <p class="muted small">登録不要。ブラウザの中だけで計算し、入力した内容はどこにも送りません。</p>
-          <ul class="line-list lab-list">
-            {tools.map((t) => (
-              <li>
-                <a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`home_tool_${t.slug}`}><strong>{t.name}</strong></a>
-                <p class="muted small">{t.tagline}</p>
-              </li>
-            ))}
-          </ul>
-          <p class="small"><a href={u('/tools/')} data-track="cta_click" data-label="home_tools_index">無料ツールの一覧へ</a></p>
-        </div>
-      )}
     </div>
   </section>
 
-  <section id="partner" class="section section-alt">
-    <div class="container split">
-      <div>
-        <p class="eyebrow mono">02 — Partner</p>
-        <h2>アイデアはあるけれど、<br />作り方がわからない方へ。</h2>
+  {tools.length > 0 && (
+    <section id="tools" class="section">
+      <div class="container home-split">
+        <div class="home-label reveal">
+          <h2 class="display">Free Tools</h2>
+          <p>無料ツール</p>
+        </div>
+        <div>
+          <p class="muted">登録不要。ブラウザの中だけで計算し、入力した内容はどこにも送りません。</p>
+          <ul class="home-tools-grid">
+            {tools.map((t) => (
+              <li class="reveal">
+                <a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`home_tool_${t.slug}`}>
+                  <strong>{t.name}</strong>
+                  <span class="muted small">{t.tagline}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="small"><a class="link-arrow" href={u('/tools/')} data-track="cta_click" data-label="home_tools_index">無料ツールの一覧へ →</a></p>
+        </div>
       </div>
-      <div>
+    </section>
+  )}
+
+  <section id="partner" class="section section-alt">
+    <div class="container home-split">
+      <div class="home-label reveal">
+        <h2 class="display">Partner</h2>
+        <p>共同開発</p>
+      </div>
+      <div class="reveal">
+        <h3 class="home-catch">アイデアはあるけれど、<br />作り方がわからない方へ。</h3>
         <p class="muted">
           上のサービスと同じやり方で、あなたのアイデアを小さなWebサービスにします。
           相見積もりのいちばん低い金額で、または初期費用0円（売上の分け合い）で。企画から開発、決済、公開、その後の改善まで、パートナーとして一緒に進めます。
@@ -86,40 +135,64 @@ const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
   </section>
 
   <section id="about" class="section">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow mono">03 — About</p>
-        <h2>メルーソフトについて</h2>
-        <p class="muted">SIerとデータサイエンスの現場を経て、副業でSaaSを立ち上げ、運用してきました。<br class="pc" />作るだけでなく、売上を立てて続けるところまでを知っている開発者です。</p>
+    <div class="container home-split">
+      <div class="home-label reveal">
+        <h2 class="display">About</h2>
+        <p>メルーソフトについて</p>
       </div>
-      <ol class="track">
-        {TRACK.map((t) => (
-          <li><h3>{t.stage}</h3><p class="muted">{t.body}</p></li>
-        ))}
-      </ol>
-      <div class="strengths">
-        {STRENGTHS.map((st) => (
-          <div class="offer"><h3>{st.title}</h3><p class="muted">{st.body}</p></div>
-        ))}
-      </div>
-      <h3 class="sub-head">対応できる領域</h3>
-      <div class="skills skills-4">
-        {SKILLS.map((g) => (
-          <div class="skill-group">
-            <h4>{g.area}</h4>
-            <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
-          </div>
-        ))}
+      <div>
+        <h3 class="home-catch reveal">作るだけでなく、<br class="pc" />売上を立てて続けるところまで。</h3>
+        <p class="muted reveal">SIerとデータサイエンスの現場を経て、副業でSaaSを立ち上げ、運用してきました。</p>
+        <ol class="home-track">
+          {TRACK.map((t) => (
+            <li class="reveal"><h4>{t.stage}</h4><p class="muted">{t.body}</p></li>
+          ))}
+        </ol>
+        <div class="home-strengths">
+          {STRENGTHS.map((st) => (
+            <div class="reveal"><h4>{st.title}</h4><p class="muted">{st.body}</p></div>
+          ))}
+        </div>
+        <h4 class="home-sub">対応できる領域</h4>
+        <div class="skills">
+          {SKILLS.map((g) => (
+            <div class="skill-group">
+              <h5>{g.area}</h5>
+              <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="contact" class="section section-alt">
-    <div class="container contact">
-      <p class="eyebrow mono">04 — Contact</p>
-      <h2>お問い合わせ</h2>
-      <p class="muted">サービスについてのご質問、共同開発のご相談などはお気軽にどうぞ。</p>
-      <ContactForm source="home" />
+  <section id="contact" class="section home-contact">
+    <div class="container home-split">
+      <div class="home-label reveal">
+        <h2 class="display">Contact</h2>
+        <p>お問い合わせ</p>
+      </div>
+      <div>
+        <h3 class="home-catch">アイデアの段階でも、<br class="sp" />お気軽にどうぞ。</h3>
+        <p class="home-contact-lead">サービスについてのご質問、共同開発のご相談などを受け付けています。</p>
+        <div class="home-form-card">
+          <ContactForm source="home" />
+        </div>
+      </div>
     </div>
   </section>
 </Base>
+
+<script>
+  // スクロールで軽くフェードイン（JS が無い・動きを減らす設定のときは最初から表示）
+  const els = document.querySelectorAll<HTMLElement>('.reveal')
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('reveal-on')
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target) }
+      }
+    }, { rootMargin: '0px 0px -8% 0px' })
+    els.forEach((el) => io.observe(el))
+  }
+</script>
