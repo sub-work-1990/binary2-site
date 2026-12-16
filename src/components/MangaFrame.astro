@@ -1,0 +1,59 @@
+---
+// 解説漫画のページの外枠：見出し・漫画・セリフのテキスト・本文（<slot />）・案内先・根拠。データは src/data/manga/<slug>.ts
+import Base from '../layouts/Base.astro'
+import { MANGA, mangaImage, type MangaItem } from '../manga'
+import { SITE, u } from '../site'
+import { abs, ORG_ID } from '../seo'
+interface Props { slug: string }
+const item = MANGA.find((m) => m.slug === Astro.props.slug) as MangaItem
+if (!item) throw new Error(`src/data/manga/${Astro.props.slug}.ts がありません`)
+const title = `【漫画】${item.title}｜${item.topic}`
+const others = MANGA.filter((m) => m.slug !== item.slug).slice(0, 5)
+const relatedHref = item.related.href.startsWith('/') ? u(item.related.href) : item.related.href
+const article = {
+  '@type': 'Article',
+  headline: title,
+  description: item.description,
+  image: abs(mangaImage(item.slug, 'manga')),
+  datePublished: item.publishedAt,
+  inLanguage: 'ja',
+  url: abs(`/manga/${item.slug}/`),
+  author: { '@id': ORG_ID },
+  publisher: { '@id': ORG_ID },
+}
+---
+<Base ogImage={mangaImage(item.slug, 'og')} title={title} description={item.description} breadcrumbs={[{ name: '解説漫画', path: '/manga/' }, { name: item.title, path: `/manga/${item.slug}/` }]} jsonLd={[article]}>
+  <section class="section page">
+    <article class="container narrow prose">
+      <p class="eyebrow mono">Manga</p>
+      <h1 class="page-title">{item.title}</h1>
+      <p class="lead">{item.topic}</p>
+      <p class="muted small guide-meta">{SITE.name} ・ 第{item.no}話 ・ {item.publishedAt.replaceAll('-', '/')}</p>
+      <figure class="manga-figure">
+        <img src={u(mangaImage(item.slug, 'manga'))} width="1080" height="1350" alt={`漫画「${item.title}」。セリフは下の「漫画のセリフ」にあります。`} />
+        <figcaption class="muted small">右上のコマから読みます。登場人物はオリジナルです。</figcaption>
+      </figure>
+      <details class="manga-transcript">
+        <summary>漫画のセリフ（テキスト）</summary>
+        <ol>{item.transcript.map((t) => <li>{t}</li>)}</ol>
+      </details>
+      <h2>くわしく</h2>
+      <slot />
+      <p class="manga-related"><a href={relatedHref} class="btn btn-primary btn-sm" data-track="cta_click" data-label={`manga_${item.slug}_related`}>{item.related.label.replaceAll('{brand}', SITE.name)}</a></p>
+      <p class="muted small">根拠：{item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}</p>
+      <p class="muted small">この漫画と解説は一般的な説明で、個別の事案についての法的な助言ではありません。</p>
+      {others.length > 0 && (
+        <p class="muted small">ほかの解説漫画：{others.map((m, i) => <>{i > 0 && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`manga_${item.slug}_other_${m.slug}`}>{m.title}</a></>)}</p>
+      )}
+      <p class="muted small"><a href={u('/manga/')}>解説漫画の一覧</a> ／ <a href={u('/tools/')}>無料ツール</a></p>
+    </article>
+  </section>
+</Base>
+<style>
+  .manga-figure { margin: 24px 0 8px; }
+  .manga-figure img { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 8px; }
+  .manga-figure figcaption { text-align: center; margin-top: 6px; }
+  .manga-transcript { margin: 12px 0 28px; }
+  .manga-transcript summary { cursor: pointer; color: var(--accent); }
+  .manga-related { margin: 28px 0 16px; }
+</style>

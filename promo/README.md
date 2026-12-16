@@ -15,7 +15,8 @@
 | ファイル | 中身 |
 | --- | --- |
 | `promo/config.json` | サービスごとの対象者・紹介文・話題、使わない表現、リンク付き投稿の上限 |
-| `promo/queue/<月曜の日付>.json` | その週の投稿。`date`・`service`・`text`・`link`（Xにリンクを付けるか）・`path`（任意。リンク先のページ） |
+| `promo/queue/<月曜の日付>.json` | その週の投稿。`date`・`service`・`text`・`link`（Xにリンクを付けるか）・`path`（任意。リンク先のページ）・`images`（任意。画像） |
+| `promo/queue/manga-<slug>.json` | 解説漫画の画像付き投稿（下の「画像付きの投稿」） |
 | `promo/posted.json` | 投稿済みの記録（自動で更新） |
 | `scripts/promo/` | 検査・投稿・投稿案作成・トークン延長のスクリプト |
 
@@ -28,11 +29,22 @@
 - **リンク先**：投稿に `path`（例 `/tools/roudou-joken-meiji/`）があれば `https://meru-soft.com` + path、なければ `config.json` のサービスの `url`。話題に合う無料ツール（`/tools/<slug>/`）や準備中ページ（`/lab/<slug>/`）に向けると、読んだ人がそのまま使えます。path は `/` で始まり `/` で終わる形で書き、サイトに無いページだと検査で落ちます。投稿案のPRで、話題に合う path を書き足してください。
 - **計測**：リンクには `utm_source=x|threads`、`utm_medium=social`、`utm_campaign=<サービスID>` が付き、GA4で投稿からの流入を見られます（path を変えても campaign はサービスID）。
 
+## 画像付きの投稿（解説漫画）
+
+8コマの解説漫画（作画は ChatGPT で人が手作業、台本と確認は Claude）を、画像付きで出せます。
+
+- 投稿は `promo/queue/manga-<slug>.json` に、毎週の投稿案とは別に足します（`service` は `manga`。毎週の投稿案の対象外で、`utm_campaign=manga` で数えられます）。
+- `images` に public/ からの .jpg のパスを1〜4枚書きます（例 `["/manga/<slug>/manga.jpg", "/manga/<slug>/card.jpg"]`）。画像は `node scripts/manga/make-images.mjs <slug> <漫画の画像>` で作ります（漫画を4:5にそろえる・まとめカード・OGP画像）。
+- `path` はサイトの漫画ページ `/manga/<slug>/`（漫画と詳しい解説。中身は `src/data/manga/<slug>.ts` と `src/pages/manga/<slug>.astro`）。
+- **X**：画像をアップロードして添付します。Xのリンク代を使わないよう `link: false` を基本にします。`x-auth.mjs` に `media.write` の許可を足したので、**以前に認可したトークンでは画像が付きません**（その日は文字だけで投稿し、ログに warn を出します）。画像を付けるには `x-auth.mjs` をやり直します。
+- **Threads**：画像1枚は画像投稿、2枚以上はカルーセル。Threads はサイトの画像を取りに来るので、PR がマージされて meru-soft.com に出たあとの日付にします。
+- **Instagram**：まだ投稿の仕組みがありません（プロアカウント・Meta のアプリ・トークンの準備が要る）。
+
 ## 自動で弾くもの
 
 - 「最安」「No.1」「今だけ」「お客様の声」などの誇大表現・煽り（`bannedPhrases`）
 - Xの文字数（全角は1文字2で数えて280まで）、Threadsの500文字（どちらも付くリンク込みで数える）
-- サイトに無いページを指す `path`、Xのリンク付き投稿が週の上限を超えること
+- サイトに無いページを指す `path`、public/ に無い `images`、Xのリンク付き投稿が週の上限を超えること
 - 同じ文の重複（Xの自動化ルールで禁止）
 - 本文に直接書いたURL
 

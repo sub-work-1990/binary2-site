@@ -26,6 +26,7 @@ export function isOfficial(url) {
 async function load(kind) {
   const dir = path.join(ROOT, 'src/data', kind)
   const items = []
+  if (!fs.existsSync(dir)) return items
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.ts')).sort()) {
     const mod = await import(pathToFileURL(path.join(dir, f)).href)
     items.push({ file: `src/data/${kind}/${f}`, item: mod.default })
@@ -52,6 +53,7 @@ function common(file, item, kind, needBasis = true) {
 
 const tools = await load('tools')
 const lab = await load('lab')
+const manga = await load('manga')
 const labSlugs = new Set(lab.map((l) => l.item?.slug))
 
 for (const { file, item } of tools) {
@@ -89,7 +91,27 @@ for (const { file, item } of lab) {
   if (!Array.isArray(item.features) || item.features.length < 3) fail(file, 'features は3つ以上')
   if (!/予定/.test(item.plan ?? '')) fail(file, 'plan（料金）には「予定」と書く')
 }
-for (const [kind, list] of [['tools', tools], ['lab', lab]]) {
+// 解説漫画：画像3枚・本文のページ・根拠（公的機関を1つ以上）・まとめカード。流れは src/manga.ts
+for (const { file, item } of manga) {
+  if (!SLUG.test(item?.slug ?? '')) { fail(file, `slug「${item?.slug}」は英小文字・数字・ハイフンだけにする`); continue }
+  if (path.basename(file, '.ts') !== item.slug) fail(file, `ファイル名と slug（${item.slug}）をそろえる`)
+  if (!Number.isInteger(item.no) || item.no < 1) fail(file, 'no は1以上の整数')
+  for (const k of ['title', 'topic', 'description']) if (!text(item[k])) fail(file, `${k} が空です`)
+  if (!DATE.test(item.publishedAt ?? '')) fail(file, 'publishedAt は YYYY-MM-DD')
+  if (!Array.isArray(item.transcript) || !item.transcript.length) fail(file, 'transcript（漫画のセリフ）を書く')
+  const basis = Array.isArray(item.basis) ? item.basis : []
+  if (!basis.some((b) => isOfficial(b?.url))) fail(file, '根拠の1つ以上は公的機関のページにする（go.jp・lg.jp・都道府県・市区町村）')
+  const c = item.card ?? {}
+  if (!text(c.heading) || !text(c.cta) || !text(c.source)) fail(file, 'card の heading・cta・source を書く')
+  if (!Array.isArray(c.points) || c.points.length < 1 || c.points.length > 4) fail(file, 'card.points は1〜4つ')
+  if (!text(item.related?.label) || !/^(\/([a-z0-9-]+\/)*|https:\/\/\S+)$/.test(item.related?.href ?? '')) fail(file, 'related は label と href（/…/ か https://…）')
+  for (const name of ['manga', 'card', 'og']) {
+    if (!fs.existsSync(path.join(ROOT, 'public/manga', item.slug, `${name}.jpg`))) fail(file, `public/manga/${item.slug}/${name}.jpg がありません（scripts/manga/make-images.mjs で作る）`)
+  }
+  const page = path.join(ROOT, 'src/pages/manga', `${item.slug}.astro`)
+  if (!fs.existsSync(page) || !fs.readFileSync(page, 'utf8').includes(`<MangaFrame slug="${item.slug}"`)) fail(`src/pages/manga/${item.slug}.astro`, `ページを作り <MangaFrame slug="${item.slug}"> で包む`)
+}
+for (const [kind, list] of [['tools', tools], ['lab', lab], ['manga', manga]]) {
   const seen = new Set()
   for (const { item } of list) {
     if (seen.has(item?.slug)) fail(`src/data/${kind}`, `slug「${item.slug}」が重なっています`)
@@ -121,4 +143,4 @@ if (errors.length) {
   console.error(`試作の品質チェック：${errors.length}件\n- ${errors.join('\n- ')}`)
   process.exit(1)
 }
-console.log(`試作の品質チェック：OK（ツール ${tools.length}・準備中 ${lab.length}）`)
+console.log(`試作の品質チェック：OK（ツール ${tools.length}・準備中 ${lab.length}・解説漫画 ${manga.length}）`)

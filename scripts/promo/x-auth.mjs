@@ -19,7 +19,8 @@ const REPO = process.env.PROMO_REPO ?? 'sub-work-1990/binary2-site'
 const EXPECT_USER = process.env.X_EXPECT_USER ?? 'meru_soft_jp'
 const PORT = 8765
 const REDIRECT = `http://127.0.0.1:${PORT}/callback`
-const SCOPES = ['tweet.read', 'tweet.write', 'users.read', 'offline.access']
+// media.write：解説漫画など画像付きの投稿に使う（2026-12 に追加。前のトークンのままだと画像だけ付かない）
+const SCOPES = ['tweet.read', 'tweet.write', 'users.read', 'media.write', 'offline.access']
 
 const ask = (q, { mute = false } = {}) =>
   new Promise((resolve) => {

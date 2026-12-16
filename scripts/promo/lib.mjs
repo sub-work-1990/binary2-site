@@ -12,19 +12,30 @@ export function loadConfig() {
   return JSON.parse(fs.readFileSync(path.join(PROMO_DIR, 'config.json'), 'utf8'))
 }
 
-/** キューは promo/queue/<週の初日>.json。各ファイルは { posts: [{ date, service, text, link, path? }] } */
+/**
+ * キューは promo/queue/<週の初日>.json（毎週の投稿案）と promo/queue/manga-<slug>.json（解説漫画など、別に足す投稿）。
+ * 各ファイルは { posts: [{ date, service, text, link, path?, images? }] }
+ * id は posted.json のキー。週のファイルは以前からの形（日付-サービス-順番）のまま、それ以外はファイル名も入れて重ならないようにする
+ */
 export function loadQueue() {
   if (!fs.existsSync(QUEUE_DIR)) return []
   const files = fs.readdirSync(QUEUE_DIR).filter((f) => f.endsWith('.json')).sort()
   const posts = []
   for (const file of files) {
     const data = JSON.parse(fs.readFileSync(path.join(QUEUE_DIR, file), 'utf8'))
+    const weekly = /^\d{4}-\d{2}-\d{2}\.json$/.test(file)
     for (const [i, p] of (data.posts ?? []).entries()) {
-      posts.push({ ...p, id: `${p.date}-${p.service}-${i}`, file })
+      const id = weekly ? `${p.date}-${p.service}-${i}` : `${p.date}-${p.service}-${file.replace(/\.json$/, '')}-${i}`
+      posts.push({ ...p, id, file })
     }
   }
   return posts
 }
+
+/** 画像付き投稿の画像（public/ からのパス）。X は4枚まで、Instagram は JPEG だけなので jpg にそろえる */
+export const MAX_IMAGES = 4
+export const imageUrl = (config, p) => new URL(p, config.portfolio).toString()
+export const imageFile = (p) => path.join(ROOT, 'public', p)
 
 export function loadPosted() {
   return fs.existsSync(POSTED_FILE) ? JSON.parse(fs.readFileSync(POSTED_FILE, 'utf8')) : {}
@@ -149,6 +160,16 @@ export function validate(config, posts, today = todayJst()) {
       } else if (p.date >= today && !pages.has(p.path)) {
         // 投稿済みの過去分は見ない（lab のダミーページを消しても、毎朝の投稿が止まらないように）
         errors.push(`${where}: path「${p.path}」のページがサイトにない（src/pages か src/data/lab を確認）`)
+      }
+    }
+    if (p.images !== undefined) {
+      if (!Array.isArray(p.images) || !p.images.length || p.images.length > MAX_IMAGES) {
+        errors.push(`${where}: images は1〜${MAX_IMAGES}枚の配列で書く`)
+      } else {
+        for (const img of p.images) {
+          if (typeof img !== 'string' || !/^\/([a-z0-9-]+\/)*[a-z0-9-]+\.jpg$/.test(img)) errors.push(`${where}: images「${img}」は public/ からの .jpg のパスで書く（例 /manga/<slug>/manga.jpg）`)
+          else if (p.date >= today && !fs.existsSync(imageFile(img))) errors.push(`${where}: images「${img}」のファイルが public/ にない`)
+        }
       }
     }
     if (typeof p.text !== 'string') continue

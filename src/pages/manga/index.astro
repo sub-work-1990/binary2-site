@@ -1,0 +1,33 @@
+---
+// 解説漫画の一覧。中身は src/data/manga/。まだ1話も無いあいだは検索に出さない（noindex。sitemap にも載せない）
+import Base from '../../layouts/Base.astro'
+import { MANGA, mangaImage } from '../../manga'
+import { u } from '../../site'
+---
+<Base noindex={MANGA.length === 0} title="解説漫画" description="小さな会社やお店が知っておきたい法令の要点を、8コマの漫画と解説でまとめています。" breadcrumbs={[{ name: '解説漫画', path: '/manga/' }]}>
+  <section class="section page">
+    <div class="container narrow">
+      <p class="eyebrow mono">Manga</p>
+      <h1 class="page-title">解説漫画</h1>
+      <p class="muted">小さな会社やお店が知っておきたい法令の要点を、8コマの漫画と詳しい解説でまとめています。</p>
+      {MANGA.length === 0 && <p class="muted">準備中です。</p>}
+      <ul class="line-list manga-list">
+        {MANGA.map((m) => (
+          <li>
+            <a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`manga_index_${m.slug}`}>
+              <img src={u(mangaImage(m.slug, 'manga'))} width="96" height="120" alt="" loading="lazy" />
+              <span><strong>{m.title}</strong><span class="muted small">第{m.no}話・{m.topic}</span></span>
+            </a>
+            <p class="muted small">{m.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .manga-list a { display: flex; gap: 14px; align-items: center; color: var(--accent); }
+  .manga-list img { flex: none; border: 1px solid var(--line); border-radius: 6px; object-fit: cover; }
+  .manga-list a span { display: flex; flex-direction: column; gap: 2px; }
+  .manga-list p { margin: 6px 0 0; }
+</style>
