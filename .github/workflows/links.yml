@@ -1,0 +1,50 @@
+name: 根拠リンクの点検（毎週）
+
+# 公開中のページの外部リンク（根拠の法令・官公庁の資料など）が今も開けるかを、毎週月曜に全部確かめる。
+# 官公庁は資料の版を替えると古い URL を消すことがある（実例：binary2-site#21 の国交省の Q&A）。
+# 切れていれば Issue「根拠リンクが切れています」（ラベル リンク切れ）を立てる／書き直す。伸ばす係（tools のスキル grow）が直す。
+# 403・5xx・時間切れは一時的なことが多いので Issue にはせず、ログにだけ出す。
+
+on:
+  schedule:
+    - cron: '13 0 * * 1' # 月曜 7:13（タイ時間）
+  workflow_dispatch:
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 全ページのリンクを確かめる
+        id: check
+        run: |
+          set +e
+          node scripts/check-links.mjs --all --json links.json
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: 切れていれば Issue を立てる・書き直す
+        if: steps.check.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "毎週の点検（$(date -u +%F)）で、開けない外部リンクが見つかりました。官公庁のページから辿り直して、今の URL に直してください。"
+            echo
+            echo "| 状態 | URL | 書いてあるファイル |"
+            echo "|---|---|---|"
+            node -e 'const j=require("./links.json"); for (const r of j.dead) console.log(`| ${r.status||r.note||""} | ${r.url} | ${r.files.join("<br>")} |`)'
+            echo
+            echo "_.github/workflows/links.yml が自動で書いています。直したら閉じてください（次の点検で切れていれば、また書きます）。_"
+          } > body.md
+          num=$(gh api "repos/$REPO/issues?labels=%E3%83%AA%E3%83%B3%E3%82%AF%E5%88%87%E3%82%8C&state=open&per_page=1" --jq '.[0].number // empty')
+          if [ -n "$num" ]; then
+            gh api -X PATCH "repos/$REPO/issues/$num" -F body=@body.md > /dev/null
+          else
+            gh api "repos/$REPO/issues" -f title="根拠リンクが切れています" -F body=@body.md -f 'labels[]=リンク切れ' > /dev/null
+          fi
