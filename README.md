@@ -55,6 +55,8 @@ Claude の予約タスク「作る係」「試作係」が、毎晩あわせて2
 | 準備中ページ（需要検証ダミー） | `src/data/lab/<slug>.ts`（`kind: 'idea'`。ページは `/lab/<slug>/` に自動でできる） | `lab_signup`（事前登録） |
 | 無料ミニツール | `src/data/tools/<slug>.ts` と `src/pages/tools/<slug>.astro`（`ToolFrame` で包む。例：`minpaku-180`） | `tool_use`（計算した。`window.b2ToolUse()` を呼ぶ）、`cta_click`（案内先へのリンク） |
 
+事前登録の動作確認は `@example.com` のアドレスで送る（GA4 の `lab_signup` に数えない。Formspree には届く）。2026-12-15 の `signup-test@example.com` の 1 件は GA4 に残っているので、kyujin-check の事前登録数はこの 1 件を引いて読む。
+
 1件1ファイルにしているのは、同じ夜の試作の PR 同士が同じ配列を書き換えてぶつからないようにするためです。
 
 ミニツールの約束：ブラウザの中だけで計算し、入力を外に送らない（サーバー・AI・個人情報なし）。「参考の計算」と根拠の公的情報を書く。
