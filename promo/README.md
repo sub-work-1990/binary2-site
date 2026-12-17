@@ -41,6 +41,13 @@
 - **Threads**：画像1枚は画像投稿、2枚以上はカルーセル。Threads はサイトの画像を取りに来るので、PR がマージされて meru-soft.com に出たあとの日付にします。
 - **Instagram**：まだ投稿の仕組みがありません（プロアカウント・Meta のアプリ・トークンの準備が要る）。
 
+### 縦型のショート動画（Threads は自動、リール・ショート・TikTok は今は手で）
+
+- 漫画を1コマずつ見せる縦型の動画（1080×1920・約23秒・音なし）を `node scripts/manga/make-video.mjs <slug> <漫画の画像>` で `public/manga/<slug>/short.mp4` に作ります（make-images.mjs のあと。card.jpg を最後に出す）。
+- 投稿に `"video": "/manga/<slug>/short.mp4"` を書くと、**Threads だけ**動画で出します。取り込みに失敗したら images（無ければ文字）で出し直します。X は動画を使わず、images のままです（動画のアップロードは別の作り）。
+- 動画と画像のどちらが見られるかを比べるため、はじめの4話は動画と画像を交互にしています（12/19・12/26 が動画、12/23・12/30 が画像）。ビューは `promo/stats.json` で比べます。
+- Instagram のリール・YouTube ショート・TikTok には、同じ mp4 をスマホから手で上げられます（API での自動投稿は、Instagram はトークンの準備、YouTube・TikTok は審査が要る）。
+
 ## 数字の記録（フォロワー・ビュー）
 
 毎朝の投稿のあとに `scripts/promo/stats.mjs` が X と Threads の数字を取り、`promo/stats.json` に日ごとに積みます。tools の数字のスプレッドシート（SNS タブと推移のグラフ）がこのファイルを読みます。

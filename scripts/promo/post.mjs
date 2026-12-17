@@ -1,6 +1,7 @@
 // 今日（日本時間）の投稿をXとThreadsに出す。GitHub Actionsから毎朝実行。
 // PROMO_ENABLED=true のときだけ本当に投稿し、それ以外は内容を表示するだけ（ドライラン）。
 // images（public/ からのパス）がある投稿は画像付きで出す。X は画像をアップロードして添付、Threads はサイトに公開済みの画像の URL を渡す。
+// video（public/ からの .mp4）がある投稿は、Threads だけ動画で出す（失敗したら images か文字で出し直す）。X は動画を使わない。
 //   node scripts/promo/post.mjs            今日の分
 //   node scripts/promo/post.mjs 2026-12-08 日付を指定（確認用）
 import fs from 'node:fs'
@@ -36,12 +37,14 @@ for (const post of todays) {
     }
     const text = composeText(config, post, platform)
     const images = post.images ?? []
+    const video = platform === 'threads' ? post.video : undefined
     if (!enabled) {
-      console.log(`[dry-run] ${platform} ${post.id}${images.length ? `（画像 ${images.join(' ')}）` : ''}\n${text}\n`)
+      const media = video ? `（動画 ${video}）` : images.length ? `（画像 ${images.join(' ')}）` : ''
+      console.log(`[dry-run] ${platform} ${post.id}${media}\n${text}\n`)
       continue
     }
     try {
-      const id = platform === 'x' ? await postToX(text, images) : await postToThreads(text, images, post.text)
+      const id = platform === 'x' ? await postToX(text, images) : await postToThreads(text, images, post.text, video)
       posted[post.id][platform] = { id, at: new Date().toISOString() }
       console.log(`[ok] ${platform} ${post.id} → ${id}`)
       const where = platform === 'x' ? `X https://x.com/i/web/status/${id}` : platform === 'threads' ? 'Threads' : platform
@@ -102,7 +105,8 @@ async function uploadToX(token, img) {
 // 文字だけの投稿は、本文の最初の URL を Threads がリンクのプレビューにする。プレビューを作れないと公開で
 // 「invalid link attachment」（subcode 4279047）になる（2026-12-17 に実際に起きた）。そのときは1回だけ待って出し直し、
 // それでもだめなら URL を外した本文（plainText）で出して、その日の投稿を落とさない
-async function postToThreads(text, images = [], plainText = null) {
+// 動画（video）は VIDEO のコンテナ。取り込みに時間がかかるので長めに待ち、だめなら images（無ければ文字）で出し直す
+async function postToThreads(text, images = [], plainText = null, video = undefined) {
   const token = process.env.THREADS_TOKEN
   if (!token) throw new Error('THREADS_TOKEN が未設定です')
   const api = 'https://graph.threads.net/v1.0'
@@ -113,6 +117,7 @@ async function postToThreads(text, images = [], plainText = null) {
     return c.id
   }
   const create = async (body) => {
+    if (video) return container({ media_type: 'VIDEO', video_url: imageUrl(config, video), text: body })
     if (images.length === 0) return container({ media_type: 'TEXT', text: body })
     if (images.length === 1) return container({ media_type: 'IMAGE', image_url: imageUrl(config, images[0]), text: body })
     const children = []
@@ -122,7 +127,7 @@ async function postToThreads(text, images = [], plainText = null) {
   const publish = async (body) => {
     const id = await create(body)
     // 公式は平均30秒待ってから公開をすすめている。リンクのプレビューの取り込みにも時間がかかるので、文字だけでも待つ
-    await waitFinished(api, token, id)
+    await waitFinished(api, token, id, video ? 300000 : 90000)
     const pub = await fetch(`${api}/me/threads_publish`, {
       method: 'POST',
       body: new URLSearchParams({ creation_id: id, access_token: token }),
@@ -134,6 +139,14 @@ async function postToThreads(text, images = [], plainText = null) {
       throw e
     }
     return p.id
+  }
+  if (video) {
+    try {
+      return await publish(text)
+    } catch (e) {
+      console.error(`[warn] Threads の動画の投稿に失敗したので、${images.length ? '画像' : '文字'}で出し直します: ${String(e.message).slice(0, 200)}`)
+      video = undefined
+    }
   }
   try {
     return await publish(text)
@@ -150,10 +163,10 @@ async function postToThreads(text, images = [], plainText = null) {
   return publish(plainText)
 }
 
-// コンテナの取り込みが終わる（status が FINISHED）まで待つ。最初に30秒、その後10秒ごとに最大90秒まで
-async function waitFinished(api, token, id) {
+// コンテナの取り込みが終わる（status が FINISHED）まで待つ。最初に30秒、その後10秒ごとに最大 maxWait（既定90秒、動画は300秒）まで
+async function waitFinished(api, token, id, maxWait = 90000) {
   await new Promise((r) => setTimeout(r, 30000))
-  for (let waited = 30000; waited < 90000; waited += 10000) {
+  for (let waited = 30000; waited < maxWait; waited += 10000) {
     const res = await fetch(`${api}/${id}?fields=status,error_message&access_token=${encodeURIComponent(token)}`)
     const s = await res.json().catch(() => ({}))
     if (!res.ok || s.status === 'FINISHED' || s.status === 'PUBLISHED') return
