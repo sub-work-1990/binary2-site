@@ -39,3 +39,15 @@ jobs:
           user=$(echo "$body" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).data?.username??""))')
           echo "X のアカウント: @$user"
           [ "$(echo "$user" | tr A-Z a-z)" = "meru_soft_jp" ] || { echo "@meru_soft_jp ではありません"; exit 1; }
+      # 画像付きの投稿ができるか（media.write）を、画像を上げるだけで確かめる。投稿には付けないので公開されない（付けない画像は X 側で自然に消える）
+      - name: 画像を上げられるか確かめる（投稿はしない）
+        run: |
+          res=$(curl -sS -w '\n%{http_code}' -H "Authorization: Bearer $X_ACCESS_TOKEN" \
+            -F "media=@public/logo/icon-512.png;type=image/png" -F media_category=tweet_image \
+            https://api.x.com/2/media/upload)
+          code=${res##*$'\n'}; body=${res%$'\n'*}
+          if [ "$code" = 200 ] || [ "$code" = 201 ]; then
+            echo "画像のアップロード：OK（media.write が効いています。投稿には付けていません）"
+          else
+            echo "::error::画像のアップロードが $code を返しました（media.write が無い？ x-auth.mjs をやり直す）: $body"; exit 1
+          fi
