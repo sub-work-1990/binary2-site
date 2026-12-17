@@ -56,7 +56,8 @@ console.log(`::add-mask::${body.access_token}`)
 // 付いている許可（秘密ではない）。画像付きの投稿には media.write が要る（無いと X は文字だけで出る）
 const scopes = String(body.scope ?? '').split(/\s+/).filter(Boolean)
 console.log(`X のトークンの許可：${scopes.join(' ') || '（返ってこなかった）'}`)
-if (scopes.length && !scopes.includes('media.write')) console.log('::warning::media.write の許可がありません。画像付きの投稿は X では文字だけになります（手元で node scripts/promo/x-auth.mjs をやり直す）')
+// X は media.write を「media」と返す（2026-12-18 に画像を上げて確認。promo-x-check）。どちらでも可とする
+if (scopes.length && !scopes.includes('media.write') && !scopes.includes('media')) console.log('::warning::media.write の許可がありません。画像付きの投稿は X では文字だけになります（手元で node scripts/promo/x-auth.mjs をやり直す）')
 if (body.refresh_token) console.log(`::add-mask::${body.refresh_token}`)
 // アクセストークンは保存の成否にかかわらず先に渡す（今日の投稿はできるように）
 appendFileSync(process.env.GITHUB_ENV, `X_ACCESS_TOKEN=${body.access_token}\n`)
