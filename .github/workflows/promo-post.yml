@@ -42,12 +42,21 @@ jobs:
         env:
           PROMO_ENABLED: ${{ vars.PROMO_ENABLED }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+      # フォロワー・ビュー等の数字を promo/stats.json に積む（tools の数字のスプシが読む）。投稿に失敗した日も取る。
+      # X のアクセストークンは上の「X のトークンを更新」が $GITHUB_ENV に入れたもの（リフレッシュトークンは使い捨てなので、ここで取り直さない）
+      - name: SNS の数字を記録
+        if: always() && vars.PROMO_ENABLED == 'true'
+        continue-on-error: true
+        run: node scripts/promo/stats.mjs
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
       - name: 投稿記録を保存
         if: always()
         run: |
-          if git diff --quiet promo/posted.json; then exit 0; fi
+          git add promo/posted.json
+          if [ -f promo/stats.json ]; then git add promo/stats.json; fi
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add promo/posted.json
           git commit -m "Record SNS posts for $(TZ=Asia/Tokyo date +%F)"
           git push
