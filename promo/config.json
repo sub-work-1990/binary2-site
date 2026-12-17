@@ -176,5 +176,22 @@
       "pitch": "法令の要点を8コマ漫画とまとめカードで伝え、サイトの詳しい解説ページ（/manga/<slug>/）と無料ツールに案内する。投稿は promo/queue/manga-<slug>.json に images 付きで足す（毎週の投稿案の対象外）",
       "themes": []
     }
+  },
+  "news": {
+    "$comment": "新着の自動投稿（scripts/promo/news.mjs・実験枠 ops#53）。Variable NEWS_ENABLED を true にするまで投稿しない。perDay は1日に出す件数の上限（X は1本0.015ドル）。minDaysLeft 日より締切が近いものと、公示から lookbackDays 日より前の意見募集は出さない。jgrantsKeywords は jGrants の一覧の検索語（2文字以上が必要）。hojokin（jGrants）は API の利用条件の本文をまだ確かめられていないので false（確かめたら true にする。ops#53）",
+    "sources": {
+      "pubcome": true,
+      "hojokin": false
+    },
+    "perDay": {
+      "pubcome": 2,
+      "hojokin": 1
+    },
+    "minDaysLeft": 5,
+    "lookbackDays": 3,
+    "jgrantsKeywords": [
+      "補助金",
+      "助成金"
+    ]
   }
 }

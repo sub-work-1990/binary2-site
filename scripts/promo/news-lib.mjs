@@ -1,0 +1,258 @@
+// 新着情報の自動投稿（実験枠 ops#53）の共通処理。取り込み・選び方・文の組み立て・検査（外に出ない関数だけ。news.test.mjs で確かめる）
+// 取るもの：e-Gov パブリック・コメントの意見募集（RSS）と、jGrants の募集中の補助金（公開 API）。どちらも公式の情報源
+// 事実（題名・締切・所管・上限額・地域・出典）は元のデータからそのまま組み立て、AI が書くのは「誰に関係するか」の1文だけ。
+// その1文も検査（長さ・URL・使わない表現・元のデータに無い数字）に通らなければ外して出す
+import { buildLink, xLength } from './lib.mjs'
+
+export const SOURCES = {
+  pubcome: {
+    head: '意見募集の新着',
+    credit: '出典：e-Gov パブリック・コメント（メルーソフトが編集）', // PDL1.0：出典と、編集したこと・編集した者を書く
+    hosts: ['public-comment.e-gov.go.jp'],
+    service: 'pubcome', // config.json の services のキー（リンク先と utm_campaign）
+    path: '/lab/pubcome-watch/',
+    lead: '業界に関係する意見募集だけを毎朝メールで届けるサービスを準備中です（事前登録受付中）',
+  },
+  hojokin: {
+    head: '補助金の新着',
+    credit: '出典：jGrants（デジタル庁）（メルーソフトが編集）', // 利用条件は未確認（config の sources.hojokin は false のまま）
+    hosts: ['www.jgrants-portal.go.jp', 'jgrants-portal.go.jp'],
+    service: 'lab-hojokin',
+    path: '/lab/hojokin-alert/',
+    lead: '自社に合う補助金だけを毎朝メールで届けるサービスを準備中です（事前登録受付中）',
+  },
+}
+
+export const EGOV_RSS = 'https://public-comment.e-gov.go.jp/rss/pcm_list.xml'
+export const JGRANTS_API = 'https://api.jgrants-portal.go.jp/exp/v1/public/subsidies'
+
+// ---- e-Gov パブリック・コメントの RSS（RSS 1.0 / RDF）。tools の apps/pubcome-watch/shared/egov.ts と同じ読み方 ----
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+const decode = (s) =>
+  s
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) =>
+      e[0] === '#' ? String.fromCodePoint(e[1]?.toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (ENTITIES[e] ?? m),
+    )
+    .trim()
+const tag = (block, name) => {
+  const m = block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`))
+  return m ? decode(m[1]) : ''
+}
+const pad = (x) => String(x).padStart(2, '0')
+const ymd = (s) => {
+  const m = s?.match(/(\d{4})[/-](\d{1,2})[/-](\d{1,2})/)
+  return m ? `${m[1]}-${pad(m[2])}-${pad(m[3])}` : null
+}
+
+export function parseEgovRss(xml) {
+  const items = []
+  for (const [, attrs, body] of xml.matchAll(/<item(\s[^>]*)?>([\s\S]*?)<\/item>/g)) {
+    const about = decode(attrs?.match(/rdf:about="([^"]*)"/)?.[1] ?? '')
+    const url = tag(body, 'link') || about
+    const id = url.match(/[?&]id=(\d+)/)?.[1] ?? url.match(/\/(\d{6,})/)?.[1]
+    const title = tag(body, 'title')
+    if (!id || !title) continue
+    const d = {}
+    for (const line of tag(body, 'description').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').split('\n')) {
+      const m = line.match(/^\s*([^：:]+)[：:]\s*(.*)$/)
+      if (m) d[m[1].trim()] = m[2].trim()
+    }
+    const pick = (...keys) => keys.map((k) => Object.entries(d).find(([key]) => key.includes(k))?.[1]).find(Boolean)
+    items.push({
+      source: 'pubcome',
+      id,
+      key: `pubcome:${id}`,
+      title,
+      url,
+      org: pick('問合せ先', '所管', '担当') ?? '',
+      category: pick('カテゴリー', 'カテゴリ') ?? '',
+      noticeDate: ymd(pick('公示日', '公示') ?? tag(body, 'dc:date')),
+      deadline: ymd(pick('締切')),
+    })
+  }
+  return items
+}
+
+// ---- jGrants の公開 API（一覧は { result: [...] }。受付終了日時などは ISO 8601） ----
+/** ISO 8601 の日時を日本時間の YYYY-MM-DD に */
+export function isoToJstDate(iso) {
+  const t = Date.parse(iso ?? '')
+  return Number.isNaN(t) ? null : new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10)
+}
+
+export function parseJgrantsList(json) {
+  const rows = Array.isArray(json?.result) ? json.result : []
+  return rows
+    .filter((r) => r && r.id && (r.title || r.name))
+    .map((r) => ({
+      source: 'hojokin',
+      id: String(r.id),
+      key: `hojokin:${r.id}`,
+      title: String(r.title || r.name).trim(),
+      url: `https://www.jgrants-portal.go.jp/subsidy/${encodeURIComponent(r.id)}`,
+      org: String(r.institution_name ?? '').trim(),
+      area: String(r.target_area_search ?? '').trim(),
+      maxLimit: Number(r.subsidy_max_limit) > 0 ? Number(r.subsidy_max_limit) : null,
+      startDate: isoToJstDate(r.acceptance_start_datetime),
+      deadline: isoToJstDate(r.acceptance_end_datetime),
+    }))
+}
+
+/** 詳細 API（v1）の結果で、ポータルの URL とキャッチコピー（AI に渡す材料）を足す */
+export function withJgrantsDetail(item, json) {
+  const d = Array.isArray(json?.result) ? json.result[0] : null
+  if (!d) return item
+  const url = typeof d.front_subsidy_detail_page_url === 'string' && /^https:\/\//.test(d.front_subsidy_detail_page_url) ? d.front_subsidy_detail_page_url : item.url
+  const strip = (s) => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+  return {
+    ...item,
+    url,
+    catchPhrase: strip(d.subsidy_catch_phrase).slice(0, 200),
+    usePurpose: strip(d.use_purpose).slice(0, 100),
+    industry: strip(d.industry).slice(0, 100),
+    detail: strip(d.detail).slice(0, 1500),
+  }
+}
+
+// ---- 選び方 ----
+export function addDays(date, n) {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+export function allowedUrl(item) {
+  try {
+    const u = new URL(item.url)
+    return u.protocol === 'https:' && SOURCES[item.source].hosts.includes(u.hostname)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 今日出すものを選ぶ。出したもの（posted のキー）・出典の URL が公式でないもの・締切が近すぎるもの（minDaysLeft 日未満）・締切の無いものは除く。
+ * 意見募集は公示から lookbackDays 日以内だけ（初めて動かした日に古い案件をまとめて出さない）。新しい順に、情報源ごとに perDay 件まで。
+ * 補助金は一覧が新しく登録された順（sort=created_date）なので、その順のまま
+ */
+export function selectItems(items, posted, today, news) {
+  const minDeadline = addDays(today, news.minDaysLeft)
+  const fresh = addDays(today, -news.lookbackDays)
+  const seen = new Set()
+  const out = []
+  for (const source of Object.keys(SOURCES)) {
+    let list = items.filter(
+      (it) =>
+        it.source === source &&
+        !posted[it.key] &&
+        allowedUrl(it) &&
+        it.deadline &&
+        it.deadline >= minDeadline &&
+        (source !== 'pubcome' || (it.noticeDate && it.noticeDate >= fresh && it.noticeDate <= today)),
+    )
+    if (source === 'pubcome') list = list.sort((a, b) => b.noticeDate.localeCompare(a.noticeDate) || a.deadline.localeCompare(b.deadline))
+    let n = 0
+    for (const it of list) {
+      if (n >= (news.perDay[source] ?? 0)) break
+      if (seen.has(it.key)) continue
+      seen.add(it.key)
+      out.push(it)
+      n++
+    }
+  }
+  return out
+}
+
+// ---- AI の1文の検査 ----
+export const SUMMARY_MAX = 60
+const EXTRA_BANNED = ['必ず', '確実', '間違いなく', '誰でも', 'もらえる', '得する', 'お得']
+
+/** AI に渡す元のデータ（この中に無い数字は書かせない） */
+export function sourceText(item) {
+  return [item.title, item.org, item.category, item.area, item.catchPhrase, item.usePurpose, item.industry, item.detail].filter(Boolean).join('\n')
+}
+
+const digits = (s) => (s.normalize('NFKC').match(/\d+(?:[.,]\d+)*/g) ?? []).map((x) => x.replace(/,/g, ''))
+
+/** AI の1文の問題を返す（空配列なら使える）。空文字は「書かない」なので問題なし */
+export function checkSummary(config, item, summary) {
+  const s = (summary ?? '').trim()
+  if (!s) return []
+  const errors = []
+  const len = [...s].length
+  if (len > SUMMARY_MAX) errors.push(`長すぎる（${len}字。${SUMMARY_MAX}字まで）`)
+  if (len < 8) errors.push('短すぎる')
+  if (/https?:\/\/|www\./i.test(s)) errors.push('URL を書かない')
+  if (/[\r\n]/.test(s)) errors.push('改行しない（1文だけ）')
+  if ((s.match(/[。！？]/g) ?? []).length > 1) errors.push('1文だけにする')
+  for (const w of [...config.bannedPhrases, ...EXTRA_BANNED]) if (s.includes(w)) errors.push(`使わない表現「${w}」`)
+  const src = new Set(digits(sourceText(item)))
+  for (const d of digits(s)) if (!src.has(d)) errors.push(`元のデータに無い数字「${d}」`)
+  return errors
+}
+
+// ---- 文の組み立て ----
+const WEEK = ['日', '月', '火', '水', '木', '金', '土']
+/** 2027-01-03 → 1/3（日） */
+export function mdw(date) {
+  const d = new Date(`${date}T00:00:00Z`)
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEK[d.getUTCDay()]}）`
+}
+
+/** 円の金額を短く（12,500,000 → 1,250万円、300,000,000 → 3億円） */
+export function yen(n) {
+  if (n >= 1e8 && n % 1e8 === 0) return `${n / 1e8}億円`
+  if (n >= 1e4 && n % 1e4 === 0) return `${(n / 1e4).toLocaleString('ja-JP')}万円`
+  return `${n.toLocaleString('ja-JP')}円`
+}
+
+const cut = (s, n) => ([...s].length <= n ? s : [...s].slice(0, n - 1).join('') + '…')
+
+function facts(item) {
+  if (item.source === 'pubcome') {
+    return [`締切 ${mdw(item.deadline)}`, item.org && cut(item.org, 24), `案件番号 ${item.id}`].filter(Boolean).join('・')
+  }
+  return [item.maxLimit && `上限 ${yen(item.maxLimit)}`, `締切 ${mdw(item.deadline)}`, item.area && cut(item.area, 16)].filter(Boolean).join('・')
+}
+
+export const X_MAX = 280
+export const THREADS_MAX = 500
+const TITLE_MIN = 24
+
+/**
+ * X と Threads の本文。X は URL を付けない（URL 付きは1本0.2ドル）。Threads は公式のページと、準備中ページ（UTM 付き）の2つのリンクを付ける。
+ * 文字数に収まらなければ題名を縮め、それでも入らなければ AI の1文を外す
+ */
+export function composeNews(config, item, summary = '') {
+  const src = SOURCES[item.source]
+  const build = (title, sum) => [`【${src.head}】${title}`, sum, facts(item), src.credit].filter(Boolean).join('\n')
+  const fit = (sum) => {
+    const full = [...item.title].length
+    for (let n = full; n >= Math.min(TITLE_MIN, full); n--) {
+      const x = build(cut(item.title, n), sum)
+      if (xLength(x) <= X_MAX) return x
+    }
+    return null
+  }
+  const sum = (summary ?? '').trim()
+  const x = (sum && fit(sum)) || fit('')
+  if (!x) return null
+  const lab = new URL(buildLink(config, { service: src.service, path: src.path }, 'threads'))
+  lab.searchParams.set('utm_content', 'news')
+  const threads = `${x}\n${item.url}\n\n${src.lead}\n${lab.toString()}`
+  return { x, threads, usedSummary: Boolean(sum) && x.includes(sum) }
+}
+
+/** 組み立てた本文の検査（最後の砦。ここで落ちたものは出さない） */
+export function checkPost(item, post) {
+  const errors = []
+  if (!post) return ['本文が文字数に収まらない']
+  if (xLength(post.x) > X_MAX) errors.push(`X の文字数オーバー（${xLength(post.x)}/${X_MAX}）`)
+  if (/https?:\/\//.test(post.x)) errors.push('X の本文に URL がある（URL 付きは1本0.2ドル）')
+  if ([...post.threads].length > THREADS_MAX) errors.push(`Threads の文字数オーバー（${[...post.threads].length}/${THREADS_MAX}）`)
+  if (!allowedUrl(item)) errors.push(`出典の URL が公式のものでない（${item.url}）`)
+  if (!post.threads.includes(item.url)) errors.push('Threads に出典の URL が無い')
+  if (!post.x.includes(SOURCES[item.source].credit)) errors.push('出典の表示が無い')
+  return errors
+}
