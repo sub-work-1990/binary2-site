@@ -21,6 +21,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       <label><input type="radio" name="fs-mode" value="cycle" /> 締め日と支払日で決めている（例：月末締め・翌月末払い）</label>
       <div id="fs-date-box">
         <label class="tool-label" for="fs-pay">予定の支払日（決めていなければ空のまま）</label>
+        <p class="muted small">「月末締め・翌月末払い」のような締切で払うときは、上の「締め日と支払日で決めている」を選んでください（2か月以内の扱いが入ります）。</p>
         <input type="date" id="fs-pay" />
       </div>
       <div id="fs-cycle-box" hidden>
@@ -129,6 +130,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     } else {
       pay = parse($<HTMLInputElement>('fs-pay').value)
     }
+    if (re && shown && origin && origin.getTime() < r.getTime()) { out.innerHTML = '<p class="fs-ng">元の発注者との支払期日が受領日より前になっています。日付を見直してください。</p>'; return }
     if (pay && pay.getTime() < r.getTime()) { out.innerHTML = '<p class="fs-ng">支払日が受領日より前になっています。日付を見直してください。</p>'; return }
 
     const rows: string[] = []
