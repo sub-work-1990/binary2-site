@@ -17,7 +17,8 @@ const UA = 'meru-soft-news/1.0 (+https://meru-soft.com/)'
 
 const args = process.argv.slice(2)
 const fixtureDir = args[0] === '--fixture' ? args[1] : null
-const enabled = process.env.NEWS_ENABLED === 'true' && !fixtureDir
+// NEWS_DRY_RUN=true（手動の実行で「ドライラン」を選んだとき）は、オンの後でも本文を表示するだけ
+const enabled = process.env.NEWS_ENABLED === 'true' && process.env.NEWS_DRY_RUN !== 'true' && !fixtureDir
 const today = todayJst()
 const config = loadConfig()
 const news = config.news
@@ -36,6 +37,9 @@ if (news.sources.pubcome) {
     const xml = fixtureDir ? fs.readFileSync(path.join(fixtureDir, 'egov.xml'), 'utf8') : await get(EGOV_RSS, 'text')
     const got = parseEgovRss(xml)
     if (!got.length) throw new Error('RSS から案件を1件も読めない（形が変わった？）')
+    // 締切・公示日が読めないと黙って0件になるので、半分以上読めなければ知らせる（RSS の説明文の形が変わったかもしれない）
+    const unread = got.filter((i) => !i.deadline || !i.noticeDate).length
+    if (unread * 2 > got.length) warnings.push(`e-Gov の RSS で締切か公示日を読めない案件が ${unread}/${got.length} 件（説明文の形が変わった？ news-lib.mjs の parseEgovRss を確かめる）`)
     items.push(...got)
   } catch (e) {
     warnings.push(`e-Gov の取得に失敗：${e.message}`)
@@ -85,6 +89,7 @@ if (!fixtureDir) {
 }
 
 const ai = process.env.ANTHROPIC_API_KEY && !fixtureDir ? await makeSummarizer() : null
+if (!ai && !fixtureDir && picked.length) console.log('::notice::ANTHROPIC_API_KEY が無いので、AI の1文（誰に関係するか）なしの事実だけで組み立てます')
 const report = []
 let failed = 0
 for (const item of picked) {
@@ -113,16 +118,18 @@ for (const item of picked) {
     console.log(`::warning::${item.key} は検査に通らないので出しません：${errors.join('、')}`)
     continue
   }
+  const note = summary && !post.usedSummary ? `（AI の1文は X の字数に入らないので外した${post.threadsSummary ? '。Threads には入れた' : ''}：${summary}）` : summary ? '' : '（AI の1文なし）'
   if (!enabled) {
-    console.log(`\n[dry-run] ${item.key}${post.usedSummary ? '' : '（AI の1文なし）'}\n--- X ---\n${post.x}\n--- Threads ---\n${post.threads}\n`)
+    console.log(`\n[dry-run] ${item.key}${note}\n--- X ---\n${post.x}\n--- Threads ---\n${post.threads}\n`)
     continue
   }
+  if (note) console.log(`[note] ${item.key}${note}`)
   const rec = { title: item.title, url: item.url, at: new Date().toISOString() }
   for (const platform of config.platforms) {
     if (platform !== 'x' && platform !== 'threads') continue
     try {
       // Threads でリンクのプレビューが作れなかったときは、URL を外した本文（X と同じもの）で出す
-      const id = platform === 'x' ? await postToX(post.x) : await postToThreads(post.threads, [], post.x)
+      const id = platform === 'x' ? await postToX(post.x) : await postToThreads(post.threads, [], post.xPlain)
       rec[platform] = { id, at: new Date().toISOString() }
       console.log(`[ok] ${platform} ${item.key} → ${id}`)
       report.push(`${platform === 'x' ? `X https://x.com/i/web/status/${id}` : 'Threads'}：${SOURCES[item.source].head} ${item.title.slice(0, 40)}`)

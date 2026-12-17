@@ -8,7 +8,8 @@ on:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    if: vars.PROMO_ENABLED == 'true'
+    # 毎朝の投稿か、新着の自動投稿（promo-news.yml）のどちらかがオンなら延長する
+    if: vars.PROMO_ENABLED == 'true' || vars.NEWS_ENABLED == 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

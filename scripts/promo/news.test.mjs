@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { xLength } from './lib.mjs'
-import { checkPost, checkSummary, composeNews, isoToJstDate, mdw, parseEgovRss, parseJgrantsList, selectItems, withJgrantsDetail, yen } from './news-lib.mjs'
+import { checkPost, checkSummary, composeNews, deadlineLabel, isoToJstDate, makeDeadline, mdw, parseEgovRss, parseJgrantsList, selectItems, shortTitle, withJgrantsDetail, yen } from './news-lib.mjs'
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures/news')
 const egov = parseEgovRss(fs.readFileSync(path.join(dir, 'egov.xml'), 'utf8'))
@@ -85,7 +85,7 @@ test('本文：X は URL なしで280以内、Threads は出典と準備中ペ�
   assert.deepEqual(checkPost(it, post), [])
 
   const h = composeNews(config, jgrants[0])
-  assert.match(h.x, /上限 500万円・締切 2\/26（金）・全国/)
+  assert.match(h.x, /上限 500万円・締切 2\/26（金）17:00・全国/)
   assert.match(h.threads, /\/lab\/hojokin-alert\/\?utm_source=threads&utm_medium=social&utm_campaign=lab-hojokin&utm_content=news/)
   assert.deepEqual(checkPost(jgrants[0], h), [])
 })
@@ -108,4 +108,62 @@ test('金額と日付の書き方', () => {
   assert.equal(yen(300000000), '3億円')
   assert.equal(yen(123456), '123,456円')
   assert.equal(mdw('2027-01-03'), '1/3（日）')
+})
+
+const egovItem = (deadlineText, notice = '案の公示日：2026/12/17&lt;br/&gt;') =>
+  parseEgovRss(`<item rdf:about="https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&amp;id=900000999&amp;Mode=0"><title>（サンプル）案</title>
+<description>${notice}受付締切日時：${deadlineText}&lt;br/&gt;問合せ先：庁</description><dc:date>2026-12-16T15:00:00Z</dc:date></item>`)[0]
+
+test('締切 0:00 は前の日が最後の日。表示は公式の日時のまま、23:59 は時刻を省く', () => {
+  const zero = egovItem('2027/01/14 0:00')
+  assert.equal(zero.deadline, '2027-01-13')
+  assert.equal(deadlineLabel(zero), '締切 1/14（木）0:00')
+  assert.equal(deadlineLabel(egovItem('2027/01/22 12:00')), '締切 1/22（金）12:00')
+  assert.equal(deadlineLabel(egovItem('2027/01/16 23:59')), '締切 1/16（土）')
+  assert.deepEqual(makeDeadline(null), { deadline: null, deadlineDate: null, deadlineTime: null })
+  // jGrants の T15:00Z は日本時間の翌日 0:00
+  const [j] = parseJgrantsList({ result: [{ id: 'a', title: 't', acceptance_end_datetime: '2026-03-21T15:00Z' }] })
+  assert.equal(j.deadlineDate, '2026-03-22')
+  assert.equal(j.deadline, '2026-03-21')
+  assert.equal(deadlineLabel(j), '締切 3/22（日）0:00')
+})
+
+test('公示日の行が無いときは dc:date を日本時間の日付にする', () => {
+  assert.equal(egovItem('2027/01/16 23:59', '').noticeDate, '2026-12-17')
+})
+
+test('選び方の境目：締切は today+minDaysLeft まで含める・公示日は today−lookbackDays まで含める', () => {
+  const base = egovItem('2027/01/16 23:59')
+  const at = (deadline, noticeDate) => ({ ...base, deadline, noticeDate })
+  assert.equal(selectItems([at('2026-12-23', '2026-12-17')], {}, TODAY, news).length, 1)
+  assert.equal(selectItems([at('2026-12-22', '2026-12-17')], {}, TODAY, news).length, 0)
+  assert.equal(selectItems([at('2027-01-16', '2026-12-15')], {}, TODAY, news).length, 1)
+  assert.equal(selectItems([at('2027-01-16', '2026-12-14')], {}, TODAY, news).length, 0)
+  // 0:00 締切は前の日で比べる（12/24 0:00 は 12/23 まで → 含める、12/23 0:00 → 除く）
+  assert.equal(selectItems([{ ...egovItem('2026/12/24 0:00') }], {}, TODAY, news).length, 1)
+  assert.equal(selectItems([{ ...egovItem('2026/12/23 0:00') }], {}, TODAY, news).length, 0)
+})
+
+test('題名の末尾の「に関する意見募集について」は X では省き、Threads は元の題名と AI の1文を残す', () => {
+  assert.equal(shortTitle(egov[0]), '（サンプル）住宅宿泊事業法施行規則の一部を改正する省令案')
+  assert.equal(shortTitle(egov[1]), '（サンプル）食品表示基準の一部を改正する内閣府令案')
+  assert.equal(shortTitle({ source: 'pubcome', title: '意見募集について' }), '意見募集について')
+  const sum = '民泊を営む住宅宿泊事業者向けの案です。'
+  const long = { ...egov[0], title: '食品衛生法施行規則の一部を改正する省令案及び関係告示の整理に関する省令案に関する意見募集について', org: '厚生労働省労働基準局安全衛生部化学物質対策課' }
+  const p = composeNews(config, long, sum)
+  assert.ok(p.usedSummary, p.x)
+  assert.ok(p.threads.includes(long.title))
+  assert.ok(p.threadsSummary)
+})
+
+test('AI の1文：漢数字・ドメイン・元のデータに無い言い切りも落とす', () => {
+  const it = egov[0]
+  assert.ok(checkSummary(config, it, '年百八十日の上限が変わる案です。').some((e) => e.includes('百八十')))
+  assert.ok(checkSummary(config, it, '民泊の方は meru-soft.com へ。').some((e) => e.includes('ドメイン')))
+  assert.ok(checkSummary(config, it, '民泊の届出が義務になる案です。').some((e) => e.includes('義務')))
+})
+
+test('詳細 API の URL が公式のホストでなければ一覧の URL のまま', () => {
+  const it = jgrants[0]
+  assert.equal(withJgrantsDetail(it, { result: [{ front_subsidy_detail_page_url: 'https://evil.example.com/x' }] }).url, it.url)
 })

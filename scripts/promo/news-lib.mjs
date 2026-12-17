@@ -45,6 +45,17 @@ const ymd = (s) => {
   return m ? `${m[1]}-${pad(m[2])}-${pad(m[3])}` : null
 }
 
+/**
+ * 締切。公式の日付と時刻（deadlineDate・deadlineTime）はそのまま表示に使い、選ぶときは「受け付ける最後の日」（deadline）で比べる。
+ * 「1/14 0:00」は 1/13 が終わる時刻なので、最後の日は 1/13（e-Gov には 0:00 締切の案件が普通にある）
+ */
+export function makeDeadline(date, time = null) {
+  if (!date) return { deadline: null, deadlineDate: null, deadlineTime: null }
+  const t = time?.match(/^(\d{1,2}):(\d{2})/)
+  const hhmm = t ? `${Number(t[1])}:${t[2]}` : null
+  return { deadline: hhmm === '0:00' ? addDays(date, -1) : date, deadlineDate: date, deadlineTime: hhmm }
+}
+
 export function parseEgovRss(xml) {
   const items = []
   for (const [, attrs, body] of xml.matchAll(/<item(\s[^>]*)?>([\s\S]*?)<\/item>/g)) {
@@ -67,19 +78,23 @@ export function parseEgovRss(xml) {
       url,
       org: pick('問合せ先', '所管', '担当') ?? '',
       category: pick('カテゴリー', 'カテゴリ') ?? '',
-      noticeDate: ymd(pick('公示日', '公示') ?? tag(body, 'dc:date')),
-      deadline: ymd(pick('締切')),
+      // 公示日の行が無いときは dc:date（UTC）を日本時間の日付にして使う
+      noticeDate: ymd(pick('公示日', '公示')) ?? isoToJst(tag(body, 'dc:date')).date,
+      ...makeDeadline(ymd(pick('締切')), pick('締切')?.match(/\d{1,2}:\d{2}/)?.[0]),
     })
   }
   return items
 }
 
 // ---- jGrants の公開 API（一覧は { result: [...] }。受付終了日時などは ISO 8601） ----
-/** ISO 8601 の日時を日本時間の YYYY-MM-DD に */
-export function isoToJstDate(iso) {
+/** ISO 8601 の日時を日本時間の日付（YYYY-MM-DD）と時刻（H:MM）に */
+export function isoToJst(iso) {
   const t = Date.parse(iso ?? '')
-  return Number.isNaN(t) ? null : new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10)
+  if (Number.isNaN(t)) return { date: null, time: null }
+  const j = new Date(t + 9 * 3600 * 1000).toISOString()
+  return { date: j.slice(0, 10), time: `${Number(j.slice(11, 13))}:${j.slice(14, 16)}` }
 }
+export const isoToJstDate = (iso) => isoToJst(iso).date
 
 export function parseJgrantsList(json) {
   const rows = Array.isArray(json?.result) ? json.result : []
@@ -95,7 +110,8 @@ export function parseJgrantsList(json) {
       area: String(r.target_area_search ?? '').trim(),
       maxLimit: Number(r.subsidy_max_limit) > 0 ? Number(r.subsidy_max_limit) : null,
       startDate: isoToJstDate(r.acceptance_start_datetime),
-      deadline: isoToJstDate(r.acceptance_end_datetime),
+      // 受付終了は UTC。「T15:00Z」は日本時間の翌日 0:00 なので、makeDeadline が最後の日を前の日にする
+      ...makeDeadline(isoToJst(r.acceptance_end_datetime).date, isoToJst(r.acceptance_end_datetime).time),
     }))
 }
 
@@ -103,7 +119,8 @@ export function parseJgrantsList(json) {
 export function withJgrantsDetail(item, json) {
   const d = Array.isArray(json?.result) ? json.result[0] : null
   if (!d) return item
-  const url = typeof d.front_subsidy_detail_page_url === 'string' && /^https:\/\//.test(d.front_subsidy_detail_page_url) ? d.front_subsidy_detail_page_url : item.url
+  const front = typeof d.front_subsidy_detail_page_url === 'string' ? d.front_subsidy_detail_page_url : ''
+  const url = front && allowedUrl({ ...item, url: front }) ? front : item.url // 公式のホストでなければ一覧の URL のまま
   const strip = (s) => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
   return {
     ...item,
@@ -165,8 +182,10 @@ export function selectItems(items, posted, today, news) {
 }
 
 // ---- AI の1文の検査 ----
-export const SUMMARY_MAX = 60
+export const SUMMARY_MAX = 40 // X（全角140字ほど）に題名・締切・出典と並べて入る長さ
 const EXTRA_BANNED = ['必ず', '確実', '間違いなく', '誰でも', 'もらえる', '得する', 'お得']
+// 言い切り（元のデータに同じ語があるときだけ使ってよい）。条文より強いことを AI に書かせない
+const STRONG = ['義務', '禁止', '違法', '罰則', '罰金', '廃止', '必須']
 
 /** AI に渡す元のデータ（この中に無い数字は書かせない） */
 export function sourceText(item) {
@@ -174,6 +193,7 @@ export function sourceText(item) {
 }
 
 const digits = (s) => (s.normalize('NFKC').match(/\d+(?:[.,]\d+)*/g) ?? []).map((x) => x.replace(/,/g, ''))
+const kanjiNumbers = (s) => s.match(/[〇一二三四五六七八九十百千万億]{2,}/g) ?? []
 
 /** AI の1文の問題を返す（空配列なら使える）。空文字は「書かない」なので問題なし */
 export function checkSummary(config, item, summary) {
@@ -183,12 +203,16 @@ export function checkSummary(config, item, summary) {
   const len = [...s].length
   if (len > SUMMARY_MAX) errors.push(`長すぎる（${len}字。${SUMMARY_MAX}字まで）`)
   if (len < 8) errors.push('短すぎる')
-  if (/https?:\/\/|www\./i.test(s)) errors.push('URL を書かない')
+  // ドメインだけの書き方も X はリンクにする（URL 付きは1本0.2ドル）
+  if (/https?:\/\/|www\.|[a-z0-9-]+\.(?:com|net|org|jp|io|info)\b/i.test(s.normalize('NFKC'))) errors.push('URL・ドメインを書かない')
   if (/[\r\n]/.test(s)) errors.push('改行しない（1文だけ）')
   if ((s.match(/[。！？]/g) ?? []).length > 1) errors.push('1文だけにする')
   for (const w of [...config.bannedPhrases, ...EXTRA_BANNED]) if (s.includes(w)) errors.push(`使わない表現「${w}」`)
-  const src = new Set(digits(sourceText(item)))
+  const srcText = sourceText(item)
+  const src = new Set(digits(srcText))
   for (const d of digits(s)) if (!src.has(d)) errors.push(`元のデータに無い数字「${d}」`)
+  for (const k of kanjiNumbers(s)) if (!srcText.includes(k)) errors.push(`元のデータに無い数字「${k}」`)
+  for (const w of STRONG) if (s.includes(w) && !srcText.includes(w)) errors.push(`元のデータに無い言い切り「${w}」`)
   return errors
 }
 
@@ -209,11 +233,24 @@ export function yen(n) {
 
 const cut = (s, n) => ([...s].length <= n ? s : [...s].slice(0, n - 1).join('') + '…')
 
+/** 締切の表示。公式の日付と時刻のまま（23:59 は時刻を省く。0:00・12:00・17:00 などは時刻も出す） */
+export function deadlineLabel(item) {
+  const t = item.deadlineTime && item.deadlineTime !== '23:59' ? item.deadlineTime : ''
+  return `締切 ${mdw(item.deadlineDate ?? item.deadline)}${t}`
+}
+
 function facts(item) {
   if (item.source === 'pubcome') {
-    return [`締切 ${mdw(item.deadline)}`, item.org && cut(item.org, 24), `案件番号 ${item.id}`].filter(Boolean).join('・')
+    return [deadlineLabel(item), item.org && cut(item.org, 24), `案件番号 ${item.id}`].filter(Boolean).join('・')
   }
-  return [item.maxLimit && `上限 ${yen(item.maxLimit)}`, `締切 ${mdw(item.deadline)}`, item.area && cut(item.area, 16)].filter(Boolean).join('・')
+  return [item.maxLimit && `上限 ${yen(item.maxLimit)}`, deadlineLabel(item), item.area && cut(item.area, 16)].filter(Boolean).join('・')
+}
+
+/** 見出しと重なる題名の末尾（「〜に関する意見募集について」）を省く。中身の語は残す */
+export function shortTitle(item) {
+  if (item.source !== 'pubcome') return item.title
+  const t = item.title.replace(/[（(]?(?:に関する|に対する|についての)?(?:意見募集|意見公募|パブリック・?コメント)(?:手続)?(?:の実施)?(?:について|の実施について)?[）)]?\s*$/, '').trim()
+  return [...t].length >= 8 ? t : item.title
 }
 
 export const X_MAX = 280
@@ -226,11 +263,12 @@ const TITLE_MIN = 24
  */
 export function composeNews(config, item, summary = '') {
   const src = SOURCES[item.source]
-  const build = (title, sum) => [`【${src.head}】${title}`, sum, facts(item), src.credit].filter(Boolean).join('\n')
+  const title = shortTitle(item)
+  const build = (t, sum) => [`【${src.head}】${t}`, sum, facts(item), src.credit].filter(Boolean).join('\n')
   const fit = (sum) => {
-    const full = [...item.title].length
+    const full = [...title].length
     for (let n = full; n >= Math.min(TITLE_MIN, full); n--) {
-      const x = build(cut(item.title, n), sum)
+      const x = build(cut(title, n), sum)
       if (xLength(x) <= X_MAX) return x
     }
     return null
@@ -240,8 +278,11 @@ export function composeNews(config, item, summary = '') {
   if (!x) return null
   const lab = new URL(buildLink(config, { service: src.service, path: src.path }, 'threads'))
   lab.searchParams.set('utm_content', 'news')
-  const threads = `${x}\n${item.url}\n\n${src.lead}\n${lab.toString()}`
-  return { x, threads, usedSummary: Boolean(sum) && x.includes(sum) }
+  // Threads は500字あるので、題名を縮めず AI の1文も外さない（入らないときだけ X と同じ本文）
+  const tail = `\n${item.url}\n\n${src.lead}\n${lab.toString()}`
+  const full = build(item.title, sum) + tail
+  const threads = [...full].length <= THREADS_MAX ? full : x + tail
+  return { x, threads, xPlain: x, usedSummary: Boolean(sum) && x.includes(sum), threadsSummary: Boolean(sum) && threads.includes(sum) }
 }
 
 /** 組み立てた本文の検査（最後の砦。ここで落ちたものは出さない） */
