@@ -1,0 +1,51 @@
+{
+  "daily": {
+    "2026-12-18": {
+      "x": {
+        "status": "ok",
+        "posts_tracked": 1,
+        "views": 2,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "followers": 0,
+        "following": 0,
+        "total_posts": 1
+      },
+      "threads": {
+        "status": "ok",
+        "posts_tracked": 1,
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "followers": 0,
+        "profile_views_24h": 0
+      }
+    }
+  },
+  "posts": {
+    "x": {
+      "2133391647983505761": {
+        "at": "2026-12-17T02:39:40.000Z",
+        "views": 2,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      }
+    },
+    "threads": {
+      "18132852275490387": {
+        "at": "2026-12-17T15:00:12+0000",
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      }
+    }
+  }
+}
