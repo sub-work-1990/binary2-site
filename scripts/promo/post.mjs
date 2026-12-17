@@ -5,6 +5,7 @@
 //   node scripts/promo/post.mjs 2026-12-08 日付を指定（確認用）
 import fs from 'node:fs'
 import { composeText, imageFile, imageUrl, loadConfig, loadPosted, loadQueue, savePosted, todayJst, validate } from './lib.mjs'
+import { sendSlack } from '../slack/send.mjs'
 
 const enabled = process.env.PROMO_ENABLED === 'true'
 const date = process.argv[2] ?? todayJst()
@@ -25,6 +26,7 @@ if (!todays.length) {
 }
 
 let failed = 0
+const report = [] // Slack に知らせる行
 for (const post of todays) {
   posted[post.id] ??= {}
   for (const platform of config.platforms) {
@@ -42,13 +44,17 @@ for (const post of todays) {
       const id = platform === 'x' ? await postToX(text, images) : await postToThreads(text, images, post.text)
       posted[post.id][platform] = { id, at: new Date().toISOString() }
       console.log(`[ok] ${platform} ${post.id} → ${id}`)
+      const where = platform === 'x' ? `X https://x.com/i/web/status/${id}` : platform === 'threads' ? 'Threads' : platform
+      report.push(`${where}：${text.split('\n')[0].slice(0, 60)}…`)
     } catch (e) {
       failed++
       console.error(`[error] ${platform} ${post.id}: ${e.message}`)
+      report.push(`${platform} は失敗：${String(e.message).slice(0, 120)}`)
     }
   }
 }
 if (enabled) savePosted(posted)
+if (report.length) await sendSlack(failed ? `SNS の投稿に失敗あり（${date}）` : `SNS に投稿しました（${date}）`, report)
 if (failed) process.exit(1)
 
 // ---- X（OAuth 2.0 ユーザーコンテキスト。X_ACCESS_TOKEN は直前のステップで x-refresh.mjs が用意する） ----

@@ -42,6 +42,8 @@ jobs:
         env:
           PROMO_ENABLED: ${{ vars.PROMO_ENABLED }}
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          # 投稿したら Slack にも知らせる（無ければ知らせない）
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
       # フォロワー・ビュー等の数字を promo/stats.json に積む（tools の数字のスプシが読む）。投稿に失敗した日も取る。
       # X のアクセストークンは上の「X のトークンを更新」が $GITHUB_ENV に入れたもの（リフレッシュトークンは使い捨てなので、ここで取り直さない）
       - name: SNS の数字を記録

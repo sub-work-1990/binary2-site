@@ -1,0 +1,25 @@
+# PR の作成とマージを Slack に知らせる（Secret SLACK_WEBHOOK_URL が無ければ何もしない）
+# 注意：GITHUB_TOKEN でのマージ（試作の自動マージ）はこのワークフローを起動しない。その分は公開（deploy-cloudflare.yml）の知らせで分かる
+name: Slack に知らせる（PR）
+on:
+  pull_request:
+    types: [opened, closed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  notify:
+    if: github.event.action == 'opened' || github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/slack
+      - run: node scripts/slack/send.mjs
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_TITLE: ${{ github.event.action == 'opened' && '運営者サイト：PR を作りました' || '運営者サイト：PR をマージしました' }}
+          SLACK_LINES: "#${{ github.event.pull_request.number }} ${{ github.event.pull_request.title }}"
+          SLACK_LINK: ${{ github.event.pull_request.html_url }}
+          SLACK_LINK_TEXT: PR を開く
