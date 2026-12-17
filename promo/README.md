@@ -18,6 +18,7 @@
 | `promo/queue/<月曜の日付>.json` | その週の投稿。`date`・`service`・`text`・`link`（Xにリンクを付けるか）・`path`（任意。リンク先のページ）・`images`（任意。画像） |
 | `promo/queue/manga-<slug>.json` | 解説漫画の画像付き投稿（下の「画像付きの投稿」） |
 | `promo/posted.json` | 投稿済みの記録（自動で更新） |
+| `promo/stats.json` | フォロワー・ビュー等の数字の記録（自動で更新。下の「数字の記録」） |
 | `scripts/promo/` | 検査・投稿・投稿案作成・トークン延長のスクリプト |
 
 ## リンク
@@ -39,6 +40,15 @@
 - **X**：画像をアップロードして添付します。Xのリンク代を使わないよう `link: false` を基本にします。`x-auth.mjs` に `media.write` の許可を足したので、**以前に認可したトークンでは画像が付きません**（その日は文字だけで投稿し、ログに warn を出します）。画像を付けるには `x-auth.mjs` をやり直します。
 - **Threads**：画像1枚は画像投稿、2枚以上はカルーセル。Threads はサイトの画像を取りに来るので、PR がマージされて meru-soft.com に出たあとの日付にします。
 - **Instagram**：まだ投稿の仕組みがありません（プロアカウント・Meta のアプリ・トークンの準備が要る）。
+
+## 数字の記録（フォロワー・ビュー）
+
+毎朝の投稿のあとに `scripts/promo/stats.mjs` が X と Threads の数字を取り、`promo/stats.json` に日ごとに積みます。tools の数字のスプレッドシート（SNS タブと推移のグラフ）がこのファイルを読みます。
+
+- **X**：フォロワー・フォロー・投稿数と、直近14日の自分の投稿ごとのビュー（impression_count）・いいね・返信・リポスト・引用。読み取りも従量課金（自分のユーザー1回と投稿1件ごと。1日数円）なので、14日より前の投稿は最後に取った値のまま合計します。
+- **Threads**：フォロワー、プロフィールの閲覧（直近24時間）と、直近14日の投稿ごとのビュー・いいね・返信・リポスト・引用。無料。Meta のアプリで `threads_manage_insights` を有効にし、その許可を含むトークンを `threads-auth.mjs` で入れ直す必要があります（無いと `status: error` として残り、スプシは空欄）。
+- **Instagram**：まだありません（投稿の仕組みと一緒に準備する）。
+- 片方が失敗しても、もう片方は記録します。ビューの「その日の分」は前の日の累計との差です。
 
 ## 自動で弾くもの
 
@@ -67,7 +77,7 @@
 ### 2. Threads
 
 1. Instagramでメルーソフトのアカウントを作り、Threadsのプロフィールを作ります。
-2. [Meta for Developers](https://developers.facebook.com/) でアプリを作り、ユースケース「Threads APIにアクセス」を追加し、`threads_basic` と `threads_content_publish` を有効にします。
+2. [Meta for Developers](https://developers.facebook.com/) でアプリを作り、ユースケース「Threads APIにアクセス」を追加し、`threads_basic`・`threads_content_publish`・`threads_manage_insights`（数字の記録用）を有効にします。
 3. 自分のThreadsアカウントをテスターに追加し、Threads側で招待を承認します（自分のアカウントに投稿するだけなら審査は不要）。
 4. ユースケース → Threads API にアクセス → 設定 → **ユーザートークン生成ツール** で meru_soft_jp の「アクセストークンを生成」を押し、表示された長期トークン（60日）をコピーします。Threads の app secret は同じ画面の右上（「表示」で Facebook のパスワードを聞かれる）。このトークンなら app secret は空でもよい。
 5. 手元の PC で `node scripts/promo/threads-auth.mjs` を実行し、app secret（空でもよい）とトークンを貼ると、@meru_soft_jp のトークンか確かめてから Secret `THREADS_TOKEN` に直接保存します（値は画面に出ません）。延長は毎週月曜に自動で行います（`PROMO_ENABLED` が true のとき）。延長が止まって60日を過ぎたら、この手順をやり直します。
