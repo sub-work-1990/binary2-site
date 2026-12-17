@@ -1,0 +1,281 @@
+---
+// 風営法の料金表示チェック。請求している料金と今の料金表を見比べて、載せ漏れ・金額の分からない書き方・税抜だけの表示・
+// TAX（サービス料）の掛け方の書き忘れを点検し、店内に貼る料金表（A4）を出す（ブラウザの中だけで点検する）
+import ToolFrame from '../../components/ToolFrame.astro'
+// 料金の種類。unit は「単位」欄の例、time は時間（分）を聞くもの
+const KINDS = [
+  { id: 'set', name: 'セット料金（時間制）', unit: '1名様', time: true, on: true },
+  { id: 'ext', name: '延長料金', unit: '1名様', time: true, on: true },
+  { id: 'charge', name: '席料・チャージ・入場料', unit: '1名様', time: false, on: false },
+  { id: 'shimei', name: '指名料（本指名・場内指名）', unit: '1回', time: false, on: true },
+  { id: 'douhan', name: '同伴料', unit: '1回', time: false, on: false },
+  { id: 'cast', name: 'キャストのドリンク', unit: '1杯', time: false, on: true },
+  { id: 'bottle', name: 'ボトル・お酒（別紙のメニューでも可）', unit: '1本', time: false, on: false },
+  { id: 'food', name: 'フード（別紙のメニューでも可）', unit: '1品', time: false, on: false },
+  { id: 'karaoke', name: 'カラオケ・ゲームなどの料金', unit: '1曲', time: false, on: false },
+  { id: 'other', name: 'その他（深夜料金・VIP席料など）', unit: '', time: false, on: false },
+]
+---
+<ToolFrame slug="ryokin-hyoji-check">
+  <p class="muted small">お客様に請求している料金に印を付け、金額は<strong>税込</strong>で入れてください。メニューの品が多いボトル・フードは「別紙のメニュー」に印を付ければ、金額を入れなくてもかまいません。</p>
+  <div class="rh-rows">
+    {KINDS.map((k) => (
+      <fieldset class="rh-row" data-kind={k.id}>
+        <legend><label><input type="checkbox" class="rh-use" checked={k.on} /> {k.name}</label></legend>
+        <div class="rh-fields">
+          {k.id === 'other' && <label>名前<input type="text" class="rh-name" placeholder="深夜料金" /></label>}
+          <label>金額（税込）<input type="text" inputmode="numeric" class="rh-price" placeholder={k.id === 'set' ? '5000' : ''} /></label>
+          <label>単位<input type="text" class="rh-unit" value={k.unit} /></label>
+          {k.time && <label>時間（分）<input type="number" min="1" class="rh-min" placeholder={k.id === 'set' ? '60' : '30'} /></label>}
+          {(k.id === 'bottle' || k.id === 'food') && <label class="rh-inline"><input type="checkbox" class="rh-menu" /> 別紙のメニューに金額を書いている</label>}
+          <label class="rh-inline"><input type="checkbox" class="rh-listed" checked /> 今の料金表に載せている</label>
+          <label class="rh-inline"><input type="checkbox" class="rh-zeinuki" /> 今の料金表では税抜で書いている</label>
+        </div>
+      </fieldset>
+    ))}
+    <fieldset class="rh-row" data-kind="tax">
+      <legend><label><input type="checkbox" class="rh-use" checked /> サービス料（TAX）</label></legend>
+      <div class="rh-fields">
+        <label>率（%）<input type="number" min="0" max="100" step="0.1" id="tax-rate" placeholder="20" /></label>
+        <label>何に掛けるか
+          <select id="tax-base">
+            <option value="">書いていない・決めていない</option>
+            <option value="all">ここに入れた料金すべて</option>
+            <option value="set">セット・延長だけ</option>
+            <option value="nofood">飲食（ボトル・フード）以外</option>
+          </select>
+        </label>
+        <label class="rh-inline"><input type="checkbox" class="rh-listed" checked /> 今の料金表に載せている</label>
+      </div>
+    </fieldset>
+    <fieldset class="rh-row" data-kind="card">
+      <legend><label><input type="checkbox" class="rh-use" /> カード払いの手数料</label></legend>
+      <div class="rh-fields">
+        <label>率（%）<input type="number" min="0" max="100" step="0.1" id="card-rate" placeholder="10" /></label>
+        <label>何に掛けるか<input type="text" id="card-base" value="お支払いの合計に" /></label>
+        <label class="rh-inline"><input type="checkbox" class="rh-listed" checked /> 今の料金表に載せている</label>
+      </div>
+    </fieldset>
+  </div>
+  <fieldset class="rh-group">
+    <legend class="tool-label">料金表をどう見せていますか（当てはまるものすべて）</legend>
+    <label><input type="checkbox" id="show-wall" /> 壁・ドア・ついたてなどに貼っている</label>
+    <label><input type="checkbox" id="show-seat" checked /> 客席に置いている</label>
+    <label><input type="checkbox" id="show-order" /> 注文の前にお客様に見せている</label>
+  </fieldset>
+  <fieldset class="rh-group">
+    <legend class="tool-label">説明の仕方</legend>
+    <label><input type="checkbox" id="talk-same" checked /> 入店のときに説明する金額は、料金表の金額と同じにしている</label>
+    <label><input type="checkbox" id="talk-detail" checked /> お会計のとき、明細（何がいくら・TAXの額）を見せられる</label>
+  </fieldset>
+  <label class="rh-title">料金表の見出し（印刷用・空でも可）<input type="text" id="title" placeholder="料金のご案内" /></label>
+  <button type="button" class="btn btn-primary btn-sm" id="calc">点検する</button>
+  <div id="result" class="tool-result" aria-live="polite"></div>
+  <div id="print-area" hidden>
+    <div id="print-sheet"></div>
+    <p class="tool-errors" id="print-wait" hidden>「（…を記入）」の欄が残っています。上で金額・率・掛ける対象を入れて、もう一度「点検する」を押すと印刷できます。</p>
+    <p><button type="button" class="btn btn-ghost btn-sm" id="print">この料金表を印刷する（A4）</button></p>
+  </div>
+</ToolFrame>
+
+<style>
+  .rh-rows { display: grid; gap: 10px; margin: 12px 0 18px; }
+  .rh-row { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; margin: 0; }
+  .rh-row legend { font-weight: 600; padding: 0 4px; }
+  .rh-row.off .rh-fields { display: none; }
+  .rh-fields { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; font-size: .9rem; }
+  .rh-fields label { display: flex; flex-direction: column; gap: 2px; }
+  .rh-fields label.rh-inline { flex-direction: row; align-items: center; gap: 4px; }
+  .rh-fields input[type='text'], .rh-fields input[type='number'], .rh-fields select, .rh-title input {
+    font: inherit; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; width: 8.5em;
+  }
+  .rh-group { border: none; padding: 0; margin: 0 0 16px; }
+  .rh-group label { display: block; margin: 4px 0; }
+  .rh-title { display: block; font-weight: 600; margin: 0 0 14px; }
+  .rh-title input { display: block; width: 16em; margin-top: 4px; }
+  #print-sheet { border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; margin-top: 18px; background: #fff; }
+</style>
+<style is:global>
+  #print-sheet h2, #rh-print-clone h2 { text-align: center; font-size: 1.4rem; margin: 0 0 14px; }
+  #print-sheet table, #rh-print-clone table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+  #print-sheet th, #print-sheet td, #rh-print-clone th, #rh-print-clone td { padding: 8px 6px; border-bottom: 1px solid #c9d6e3; text-align: left; }
+  #print-sheet td.yen, #rh-print-clone td.yen { text-align: right; white-space: nowrap; }
+  #print-sheet p, #rh-print-clone p { font-size: .9rem; margin: 10px 0 0; }
+  #rh-print-clone { display: none; }
+  /* 印刷のときは、料金表の写し（body の直下に置く）だけを出す */
+  @media print {
+    body > *:not(#rh-print-clone) { display: none !important; }
+    #rh-print-clone { display: block; padding: 0; margin: 0; }
+  }
+</style>
+
+<script>
+  // 金額の読み取り：「5,000」「5000円」「¥5,000」は数として読む。「時価」「ASK」などは数にならない（金額が分からない表示）
+  const VAGUE = /時価|ask|応相談|要相談|別途|お問い?合わせ/i
+  type Row = { kind: string; name: string; price: string; yen: number | null; unit: string; min: string; menu: boolean; listed: boolean; zeinuki: boolean }
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const yenText = (n: number) => `${n.toLocaleString('ja-JP')}円`
+  function toYen(s: string): number | null {
+    const t = s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[,，円¥￥\s]/g, '')
+    return /^\d+$/.test(t) ? Number(t) : null
+  }
+  const q = <T extends Element>(root: ParentNode, sel: string) => root.querySelector(sel) as T | null
+  const checked = (id: string) => (document.getElementById(id) as HTMLInputElement).checked
+
+  // 印を外した種類は入力欄を畳む
+  document.querySelectorAll<HTMLFieldSetElement>('.rh-row').forEach((fs) => {
+    const use = q<HTMLInputElement>(fs, '.rh-use')!
+    const sync = () => fs.classList.toggle('off', !use.checked)
+    use.addEventListener('change', sync)
+    sync()
+  })
+
+  function readRows(): Row[] {
+    const rows: Row[] = []
+    document.querySelectorAll<HTMLFieldSetElement>('.rh-row').forEach((fs) => {
+      const kind = fs.dataset.kind!
+      if (kind === 'tax' || kind === 'card') return
+      if (!q<HTMLInputElement>(fs, '.rh-use')!.checked) return
+      const label = fs.querySelector('legend')!.textContent!.trim().replace(/（別紙のメニューでも可）$/, '')
+      const custom = q<HTMLInputElement>(fs, '.rh-name')?.value.trim() ?? ''
+      const price = q<HTMLInputElement>(fs, '.rh-price')!.value.trim()
+      rows.push({
+        kind,
+        name: kind === 'other' ? custom || 'その他の料金' : label,
+        price,
+        yen: toYen(price),
+        unit: q<HTMLInputElement>(fs, '.rh-unit')!.value.trim(),
+        min: q<HTMLInputElement>(fs, '.rh-min')?.value.trim() ?? '',
+        menu: q<HTMLInputElement>(fs, '.rh-menu')?.checked ?? false,
+        listed: q<HTMLInputElement>(fs, '.rh-listed')!.checked,
+        zeinuki: q<HTMLInputElement>(fs, '.rh-zeinuki')!.checked,
+      })
+    })
+    return rows
+  }
+
+  function rate(kind: 'tax' | 'card') {
+    const fs = document.querySelector<HTMLFieldSetElement>(`.rh-row[data-kind="${kind}"]`)!
+    const use = q<HTMLInputElement>(fs, '.rh-use')!.checked
+    const v = (document.getElementById(`${kind}-rate`) as HTMLInputElement).value.trim()
+    const n = v === '' ? null : Number(v)
+    return { use, rate: n !== null && Number.isFinite(n) && n > 0 && n <= 100 ? n : null, raw: v, listed: q<HTMLInputElement>(fs, '.rh-listed')!.checked }
+  }
+
+  const BASE_TEXT: Record<string, string> = { all: '上の料金すべて', set: 'セット料金・延長料金', nofood: 'ボトル・フード以外の料金' }
+
+  document.getElementById('calc')!.addEventListener('click', () => {
+    const rows = readRows()
+    const tax = rate('tax')
+    const card = rate('card')
+    const taxBase = (document.getElementById('tax-base') as HTMLSelectElement).value
+    const out = document.getElementById('result')!
+    const printArea = document.getElementById('print-area')!
+
+    if (!rows.length && !tax.use && !card.use) {
+      out.innerHTML = '<p class="tool-errors">請求している料金に、1つ以上印を付けてください。</p>'
+      printArea.hidden = true
+      return
+    }
+
+    const must: string[] = [] // 直したほうがよいこと
+    const better: string[] = [] // 分かりやすくするために
+    const ok: string[] = []
+
+    // 1. 載せ漏れ（請求しているのに料金表に無い）
+    const missing = rows.filter((r) => !r.listed).map((r) => r.name)
+    if (tax.use && !tax.listed) missing.push('サービス料（TAX）')
+    if (card.use && !card.listed) missing.push('カード払いの手数料')
+    if (missing.length) must.push(`<strong>料金表に載っていない料金があります</strong>：${missing.map(esc).join('、')}。客に請求する料金は、名目を問わず全部を料金表に書きます。`)
+    else ok.push('請求している料金は、すべて料金表に載っています。')
+
+    // 2. 金額が分からない（空・時価・ASK）
+    const vague = rows.filter((r) => !r.menu && r.yen === null)
+    const vagueWords = vague.filter((r) => VAGUE.test(r.price)).map((r) => `${r.name}（「${r.price}」）`)
+    const empty = vague.filter((r) => !VAGUE.test(r.price) && r.price === '').map((r) => r.name)
+    const unreadable = vague.filter((r) => !VAGUE.test(r.price) && r.price !== '').map((r) => `${r.name}（「${r.price}」）`)
+    if (vagueWords.length) must.push(`<strong>金額の分からない書き方があります</strong>：${vagueWords.map(esc).join('、')}。「時価」「ASK」だけでは、初めてのお客様が支払う額を知ることができません。その日の金額を書いた紙を添えるなど、注文の前に額が分かるようにします。`)
+    if (empty.length) must.push(`<strong>金額が入っていません</strong>：${empty.map(esc).join('、')}。請求する料金は、全部の金額を料金表に書きます（下の料金表には「（金額を記入）」と出ます）。`)
+    if (unreadable.length) must.push(`金額を数として読めませんでした：${unreadable.map(esc).join('、')}。「5000」のように数字で入れてください。`)
+    if (tax.use && tax.rate === null) must.push(tax.raw === '' ? 'サービス料（TAX）の<strong>率</strong>が入っていません。率（%）か金額を料金表に書きます。' : 'サービス料（TAX）の率は、0より大きく100以下の数で入れてください。')
+    if (card.use && card.rate === null) must.push(card.raw === '' ? 'カード払いの手数料の<strong>率</strong>が入っていません。' : 'カード払いの手数料の率は、0より大きく100以下の数で入れてください。')
+    if (card.use) better.push('カード払いの手数料は、カード会社との加盟店契約で、客への上乗せを認めていない場合があります。請求する前に契約の内容を確かめてください。')
+
+    // 3. 税抜だけの表示（総額表示）
+    const zeinuki = rows.filter((r) => r.zeinuki).map((r) => r.name)
+    if (zeinuki.length) must.push(`<strong>税抜で書いている料金があります</strong>：${zeinuki.map(esc).join('、')}。お客様に前もって示す価格は、消費税を含めた額が分かるように書きます（「11,000円（税込）」「11,000円（税抜価格10,000円）」など）。`)
+
+    // 4. 時間制の書き方
+    const set = rows.find((r) => r.kind === 'set')
+    const ext = rows.find((r) => r.kind === 'ext')
+    if (set && !set.min) must.push('セット料金の<strong>時間（何分）</strong>が入っていません。時間制の料金は、何分でいくらかを書きます。')
+    if (ext && !ext.min) must.push('延長料金の<strong>単位の時間（何分ごと）</strong>が入っていません。')
+    for (const r of [set, ext]) if (r && r.min && !/^[1-9]\d*$/.test(r.min)) must.push(`${esc(r.name)}の時間は、1以上の分で入れてください。`)
+    if (set && !ext) better.push('セットの時間を過ぎたときの扱い（延長の有無・自動で延長になるか）も書いておくと、お会計のときの食い違いを防げます。')
+
+    // 5. サービス料（TAX）の掛け方
+    if (tax.use) {
+      if (!taxBase) must.push('サービス料（TAX）を<strong>何に掛けるか</strong>が書かれていません。「セット・延長・指名・ドリンクの合計に20%」のように、掛ける対象を書きます。')
+      better.push('「TAX」は消費税と取り違えられやすい言葉です。サービス料なら「サービス料（TAX）」のように名前と率を並べて書き、料金表の金額が税込であることも書いておくと誤解が減ります。')
+    }
+
+    // 6. 見せ方・説明
+    if (!checked('show-wall') && !checked('show-seat') && !checked('show-order')) must.push('<strong>料金表を見せる方法が選ばれていません</strong>。壁・ドア・ついたてなどに貼る、客席に置く、注文の前に見せる、のどれかで示します。')
+    else ok.push('料金表を見せる方法があります（都道府県の条例で、ほかにも決まりがある場合があります）。')
+    if (!checked('talk-same')) must.push('入店のときに説明する金額が料金表と違うことがあるなら、そろえてください。2025年の改正で、接待飲食営業では料金について虚偽の説明をすることが禁じられ、警察庁の解釈運用基準では料金表と違う額の説明や、客を誤認させるような説明がこれに当たるとされています。')
+    if (!checked('talk-detail')) better.push('お会計のときに明細（何がいくら・サービス料の額）を見せられるようにしておくと、「聞いていた額と違う」という食い違いを確かめやすくなります。')
+
+    // 例の計算：1名様がセットだけ（＋サービス料）
+    let example = ''
+    if (set && set.yen !== null && set.min) {
+      const taxOnSet = tax.use && tax.rate !== null && taxBase !== ''
+      if (taxOnSet) {
+        const add = Math.floor((set.yen * tax.rate!) / 100)
+        example = `例：${esc(set.unit || '1名様')}がセット（${esc(set.min)}分）だけの場合　${yenText(set.yen)} ＋ サービス料${tax.rate}%（${yenText(add)}）＝ ${yenText(set.yen + add)}`
+          + (Number.isInteger((set.yen * tax.rate!) / 100) ? '' : '（1円未満を切り捨てた例。端数の扱いはお店の決まりに合わせて直してください）')
+      } else {
+        example = `例：${esc(set.unit || '1名様')}がセット（${esc(set.min)}分）だけの場合　${yenText(set.yen)}`
+      }
+    }
+
+    let html = ''
+    html += must.length ? `<h2>直したほうがよいこと（${must.length}件）</h2><ul>${must.map((s) => `<li>${s}</li>`).join('')}</ul>` : '<h2>直したほうがよいこと</h2><p>見つかりませんでした。</p>'
+    if (better.length) html += `<h2>分かりやすくするために（${better.length}件）</h2><ul>${better.map((s) => `<li>${s}</li>`).join('')}</ul>`
+    if (ok.length) html += `<h2>できていること</h2><ul>${ok.map((s) => `<li>${s}</li>`).join('')}</ul>`
+    html += '<p class="muted small">外国人のお客様が来るお店では、日本語の料金表だけだと伝わらないことがあります。下の案内から、多言語の料金ページの準備中のサービスを見られます。</p>'
+    out.innerHTML = html
+
+    // 店内に貼る料金表（入れた料金をそのまま並べる。金額の計算はしない）
+    const title = (document.getElementById('title') as HTMLInputElement).value.trim() || '料金のご案内'
+    const lines = rows.map((r) => {
+      const name = r.kind === 'set' || r.kind === 'ext' ? `${r.name.replace('（時間制）', '')}${/^[1-9]\d*$/.test(r.min) ? `（${r.min}分）` : '（時間を記入）'}` : r.name
+      const price = r.menu ? '別紙のメニューのとおり' : r.yen !== null ? yenText(r.yen) : VAGUE.test(r.price) ? `${r.price}（金額を記入）` : '（金額を記入）'
+      return `<tr><td>${esc(name)}</td><td>${esc(r.unit)}</td><td class="yen">${esc(price)}</td></tr>`
+    })
+    if (tax.use) lines.push(`<tr><td>サービス料（TAX）</td><td>${taxBase ? esc(BASE_TEXT[taxBase]) + 'に' : '（掛ける対象を記入）'}</td><td class="yen">${tax.rate !== null ? `${tax.rate}%` : '（率を記入）'}</td></tr>`)
+    const cardBase = (document.getElementById('card-base') as HTMLInputElement).value.trim()
+    if (card.use) lines.push(`<tr><td>カード払いの手数料</td><td>${cardBase ? esc(cardBase) : '（掛ける対象を記入）'}</td><td class="yen">${card.rate !== null ? `${card.rate}%` : '（率を記入）'}</td></tr>`)
+    document.getElementById('print-sheet')!.innerHTML =
+      `<h2>${esc(title)}</h2><table><tr><th>料金</th><th>単位</th><th>金額（税込）</th></tr>${lines.join('')}</table>`
+      + (example ? `<p>${example}</p>` : '')
+      + '<p>表示の金額は消費税込みです。ここに書いた料金のほかに、いただく料金はありません。</p>'
+    printArea.hidden = false
+    // 空欄・「時価」などが残っているあいだは印刷させない（「ほかにいただく料金はありません」と並べて貼られないように）
+    const blanks = /（[^）]*を記入）/.test(document.getElementById('print-sheet')!.innerHTML)
+    ;(document.getElementById('print') as HTMLButtonElement).disabled = blanks
+    document.getElementById('print-wait')!.hidden = !blanks
+    ;(window as any).b2ToolUse?.()
+  })
+
+  // 印刷：料金表の写しを body の直下に置いてから印刷し、終わったら外す（ほかの部分は印刷の CSS で隠す）
+  document.getElementById('print')!.addEventListener('click', () => {
+    document.getElementById('rh-print-clone')?.remove()
+    const clone = document.createElement('div')
+    clone.id = 'rh-print-clone'
+    clone.innerHTML = document.getElementById('print-sheet')!.innerHTML
+    document.body.appendChild(clone)
+    window.print()
+  })
+  window.addEventListener('afterprint', () => document.getElementById('rh-print-clone')?.remove())
+</script>

@@ -48,11 +48,14 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
       # 公開の結果を Slack に知らせる（SLACK_WEBHOOK_URL が無ければ何もしない）
-      - if: always() && steps.keys.outputs.ready == 'true'
+      # 続けて push したときの取り消し（cancel-in-progress）は「失敗」ではないので知らせない
+      - if: "!cancelled() && steps.keys.outputs.ready == 'true'"
         run: node scripts/slack/send.mjs
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_TITLE: ${{ job.status == 'success' && '運営者サイト（meru-soft.com）を公開しました' || '運営者サイトの公開に失敗しました' }}
+          # コミットメッセージは 1 行目だけ送る（本文や Co-Authored-By は要らない）
+          SLACK_FIRST_LINE_ONLY: 'true'
           SLACK_LINES: ${{ github.event.head_commit.message }}
           SLACK_LINK: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SLACK_LINK_TEXT: 実行の記録

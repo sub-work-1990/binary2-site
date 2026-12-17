@@ -18,7 +18,7 @@ export async function sendSlack(title, lines = [], link = '', linkText = '開く
   const url = process.env.SLACK_WEBHOOK_URL
   if (!url) { console.log(`[slack] SLACK_WEBHOOK_URL が未登録なので送りません\n${text}`); return false }
   try {
-    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) })
+    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(10000) }) // Slack が応答しなくても 10 秒で諦める
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     console.log('[slack] 送りました')
     return true
@@ -30,5 +30,5 @@ export async function sendSlack(title, lines = [], link = '', linkText = '開く
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const e = process.env
-  await sendSlack(e.SLACK_TITLE || '(題なし)', (e.SLACK_LINES || '').split('\n'), e.SLACK_LINK || '', e.SLACK_LINK_TEXT || '開く')
+  await sendSlack(e.SLACK_TITLE || '(題なし)', (e.SLACK_LINES || '').split('\n').slice(0, e.SLACK_FIRST_LINE_ONLY === 'true' ? 1 : undefined), e.SLACK_LINK || '', e.SLACK_LINK_TEXT || '開く')
 }

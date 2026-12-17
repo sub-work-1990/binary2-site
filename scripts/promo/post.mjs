@@ -41,7 +41,7 @@ for (const post of todays) {
       continue
     }
     try {
-      const id = platform === 'x' ? await postToX(text, images) : await postToThreads(text, images)
+      const id = platform === 'x' ? await postToX(text, images) : await postToThreads(text, images, post.text)
       posted[post.id][platform] = { id, at: new Date().toISOString() }
       console.log(`[ok] ${platform} ${post.id} → ${id}`)
       const where = platform === 'x' ? `X https://x.com/i/web/status/${id}` : platform === 'threads' ? 'Threads' : platform
@@ -54,7 +54,7 @@ for (const post of todays) {
   }
 }
 if (enabled) savePosted(posted)
-if (report.length) await sendSlack(`SNS に投稿しました（${date}）`, report)
+if (report.length) await sendSlack(failed ? `SNS の投稿に失敗あり（${date}）` : `SNS に投稿しました（${date}）`, report)
 if (failed) process.exit(1)
 
 // ---- X（OAuth 2.0 ユーザーコンテキスト。X_ACCESS_TOKEN は直前のステップで x-refresh.mjs が用意する） ----
@@ -99,34 +99,65 @@ async function uploadToX(token, img) {
 
 // ---- Threads（自分のアカウントに投稿：コンテナ作成 → 公開。画像1枚は IMAGE、2枚以上はカルーセル） ----
 // 画像は Threads がサイトから取りに来るので、main にマージされて meru-soft.com に出ている必要がある
-async function postToThreads(text, images = []) {
+// 文字だけの投稿は、本文の最初の URL を Threads がリンクのプレビューにする。プレビューを作れないと公開で
+// 「invalid link attachment」（subcode 4279047）になる（2026-12-17 に実際に起きた）。そのときは1回だけ待って出し直し、
+// それでもだめなら URL を外した本文（plainText）で出して、その日の投稿を落とさない
+async function postToThreads(text, images = [], plainText = null) {
   const token = process.env.THREADS_TOKEN
   if (!token) throw new Error('THREADS_TOKEN が未設定です')
-  const api = 'https://graph.threads.net/v1.0/me'
+  const api = 'https://graph.threads.net/v1.0'
   const container = async (params) => {
-    const res = await fetch(`${api}/threads`, { method: 'POST', body: new URLSearchParams({ ...params, access_token: token }) })
+    const res = await fetch(`${api}/me/threads`, { method: 'POST', body: new URLSearchParams({ ...params, access_token: token }) })
     const c = await res.json().catch(() => ({}))
     if (!res.ok || !c.id) throw new Error(`Threads作成 ${res.status}: ${JSON.stringify(c)}`)
     return c.id
   }
-  let id
-  if (images.length === 0) {
-    id = await container({ media_type: 'TEXT', text })
-  } else if (images.length === 1) {
-    id = await container({ media_type: 'IMAGE', image_url: imageUrl(config, images[0]), text })
-  } else {
+  const create = async (body) => {
+    if (images.length === 0) return container({ media_type: 'TEXT', text: body })
+    if (images.length === 1) return container({ media_type: 'IMAGE', image_url: imageUrl(config, images[0]), text: body })
     const children = []
     for (const img of images) children.push(await container({ media_type: 'IMAGE', image_url: imageUrl(config, img), is_carousel_item: 'true' }))
-    id = await container({ media_type: 'CAROUSEL', children: children.join(','), text })
+    return container({ media_type: 'CAROUSEL', children: children.join(','), text: body })
   }
-  const c = { id }
-  // 画像は取り込みに時間がかかる（公式は平均30秒待ってから公開をすすめている）
-  await new Promise((r) => setTimeout(r, images.length ? 30000 : 5000))
-  const pub = await fetch(`${api}/threads_publish`, {
-    method: 'POST',
-    body: new URLSearchParams({ creation_id: c.id, access_token: token }),
-  })
-  const p = await pub.json().catch(() => ({}))
-  if (!pub.ok || !p.id) throw new Error(`Threads公開 ${pub.status}: ${JSON.stringify(p)}`)
-  return p.id
+  const publish = async (body) => {
+    const id = await create(body)
+    // 公式は平均30秒待ってから公開をすすめている。リンクのプレビューの取り込みにも時間がかかるので、文字だけでも待つ
+    await waitFinished(api, token, id)
+    const pub = await fetch(`${api}/me/threads_publish`, {
+      method: 'POST',
+      body: new URLSearchParams({ creation_id: id, access_token: token }),
+    })
+    const p = await pub.json().catch(() => ({}))
+    if (!pub.ok || !p.id) {
+      const e = new Error(`Threads公開 ${pub.status}: ${JSON.stringify(p)}`)
+      e.badLink = p?.error?.error_subcode === 4279047
+      throw e
+    }
+    return p.id
+  }
+  try {
+    return await publish(text)
+  } catch (e) {
+    if (!e.badLink) throw e
+    console.error(`[warn] Threads がリンクのプレビューを作れませんでした。待って出し直します: ${e.message.slice(0, 200)}`)
+  }
+  try {
+    return await publish(text)
+  } catch (e) {
+    if (!e.badLink || !plainText || plainText === text) throw e
+    console.error('[warn] 出し直しても同じだったので、URL を外した本文で出します（サイトが Threads の取得を断っていないか確かめる）')
+  }
+  return publish(plainText)
+}
+
+// コンテナの取り込みが終わる（status が FINISHED）まで待つ。最初に30秒、その後10秒ごとに最大90秒まで
+async function waitFinished(api, token, id) {
+  await new Promise((r) => setTimeout(r, 30000))
+  for (let waited = 30000; waited < 90000; waited += 10000) {
+    const res = await fetch(`${api}/${id}?fields=status,error_message&access_token=${encodeURIComponent(token)}`)
+    const s = await res.json().catch(() => ({}))
+    if (!res.ok || s.status === 'FINISHED' || s.status === 'PUBLISHED') return
+    if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new Error(`Threadsの取り込み ${s.status}: ${s.error_message ?? ''}`)
+    await new Promise((r) => setTimeout(r, 10000))
+  }
 }

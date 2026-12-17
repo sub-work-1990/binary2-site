@@ -3,12 +3,15 @@
 import Base from '../../layouts/Base.astro'
 import PreSignup from '../../components/PreSignup.astro'
 import { LAB, type LabItem } from '../../lab'
+import { TOOLS } from '../../tools'
 import { u } from '../../site'
 
 export function getStaticPaths() {
   return LAB.map((item) => ({ params: { slug: item.slug }, props: { item } }))
 }
 const { item } = Astro.props as { item: LabItem }
+// このサービスを案内先にしている無料ツール（ツール → LP の逆向きの内部リンク）
+const freeTools = TOOLS.filter((t) => !t.closed && t.related?.href === `/lab/${item.slug}/`)
 ---
 <Base ogImage={`/og/lab-${item.slug}.png`} noindex={item.kind !== 'service' || !!item.closed} title={`${item.name}（準備中）`} description={`${item.tagline}。${item.audience}向けに準備中のサービスです。事前登録を受け付けています。`} breadcrumbs={[{ name: '準備中のサービス', path: '/lab/' }, { name: item.name, path: `/lab/${item.slug}/` }]}>
   <section class="hero lab-hero">
@@ -44,6 +47,9 @@ const { item } = Astro.props as { item: LabItem }
       </ul>
       <p class="price lab-plan">料金：{item.plan}</p>
       <p class="muted small">内容と料金は予定です。いただいたご意見や登録の数をもとに、作るかどうかと中身を決めます。</p>
+      {freeTools.length > 0 && <p class="small lab-free-tools">公開までのあいだ、無料で使えるツール：
+        {freeTools.map((t, i) => <>{i > 0 && '、'}<a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`lab_${item.slug}_tool_${t.slug}`}>{t.name}</a></>)}
+      </p>}
     </div>
   </section>
 

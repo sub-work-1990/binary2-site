@@ -15,3 +15,4 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/promo/check.mjs
+      - run: node --test scripts/promo/stats.test.mjs
