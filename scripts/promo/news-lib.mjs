@@ -89,7 +89,8 @@ export function parseEgovRss(xml) {
 // ---- jGrants の公開 API（一覧は { result: [...] }。受付終了日時などは ISO 8601） ----
 /** ISO 8601 の日時を日本時間の日付（YYYY-MM-DD）と時刻（H:MM）に */
 export function isoToJst(iso) {
-  const t = Date.parse(iso ?? '')
+  // e-Gov の dc:date は「2026-12-16T15:00:Z」（秒が空）の形なので、秒を補ってから読む
+  const t = Date.parse(String(iso ?? '').replace(/T(\d{2}):(\d{2}):Z$/, 'T$1:$2:00Z'))
   if (Number.isNaN(t)) return { date: null, time: null }
   const j = new Date(t + 9 * 3600 * 1000).toISOString()
   return { date: j.slice(0, 10), time: `${Number(j.slice(11, 13))}:${j.slice(14, 16)}` }
@@ -233,15 +234,28 @@ export function yen(n) {
 
 const cut = (s, n) => ([...s].length <= n ? s : [...s].slice(0, n - 1).join('') + '…')
 
-/** 締切の表示。公式の日付と時刻のまま（23:59 は時刻を省く。0:00・12:00・17:00 などは時刻も出す） */
+/** 締切の表示。公式の日付と時刻のまま（23:59 は時刻を省く。0:00・12:00・17:00 などは時刻も出す）。0:00 は「前の日まで」を添える */
 export function deadlineLabel(item) {
   const t = item.deadlineTime && item.deadlineTime !== '23:59' ? item.deadlineTime : ''
-  return `締切 ${mdw(item.deadlineDate ?? item.deadline)}${t}`
+  const label = `締切 ${mdw(item.deadlineDate ?? item.deadline)}${t}`
+  if (t !== '0:00' || !item.deadline) return label
+  const [, m, d] = item.deadline.split('-')
+  return `${label}（${Number(m)}/${Number(d)}まで）`
+}
+
+/** 問合せ先から電話番号を外して、部局名だけにする（e-Gov の「問合せ先」には電話番号が入っている） */
+export function orgName(org) {
+  return String(org ?? '')
+    .replace(/[（(][^（）()]*(?:\d{2,5}-\d|TEL|ＴＥＬ|電話|内線)[^（）()]*[）)]/gi, '')
+    .replace(/[（(]?(?:TEL|ＴＥＬ|電話)[）)]?[:：]?\s*[\d０-９-－ー]+.*$/i, '')
+    .replace(/\s*\d{2,5}-\d{1,4}-\d{3,4}.*$/, '')
+    .trim()
 }
 
 function facts(item) {
   if (item.source === 'pubcome') {
-    return [deadlineLabel(item), item.org && cut(item.org, 24), `案件番号 ${item.id}`].filter(Boolean).join('・')
+    const org = orgName(item.org)
+    return [deadlineLabel(item), org && cut(org, 24), `案件番号 ${item.id}`].filter(Boolean).join('・')
   }
   return [item.maxLimit && `上限 ${yen(item.maxLimit)}`, deadlineLabel(item), item.area && cut(item.area, 16)].filter(Boolean).join('・')
 }

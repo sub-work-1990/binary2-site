@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { xLength } from './lib.mjs'
-import { checkPost, checkSummary, composeNews, deadlineLabel, isoToJstDate, makeDeadline, mdw, parseEgovRss, parseJgrantsList, selectItems, shortTitle, withJgrantsDetail, yen } from './news-lib.mjs'
+import { checkPost, checkSummary, composeNews, deadlineLabel, orgName, isoToJstDate, makeDeadline, mdw, parseEgovRss, parseJgrantsList, selectItems, shortTitle, withJgrantsDetail, yen } from './news-lib.mjs'
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures/news')
 const egov = parseEgovRss(fs.readFileSync(path.join(dir, 'egov.xml'), 'utf8'))
@@ -22,8 +22,10 @@ test('e-Gov の RSS から案件番号・締切・所管を読む', () => {
   assert.equal(egov.length, 3)
   assert.deepEqual(
     { id: egov[0].id, key: egov[0].key, org: egov[0].org, noticeDate: egov[0].noticeDate, deadline: egov[0].deadline },
-    { id: '900000101', key: 'pubcome:900000101', org: '観光庁観光産業課', noticeDate: '2026-12-17', deadline: '2027-01-16' },
+    { id: '900000101', key: 'pubcome:900000101', org: '観光庁観光産業課（03-0000-0000）', noticeDate: '2026-12-17', deadline: '2027-01-16' },
   )
+  assert.equal(egov[1].deadline, '2027-01-14') // 本物と同じ「00:00」締切
+  assert.equal(egov[1].deadlineTime, '0:00')
   assert.match(egov[0].url, /^https:\/\/public-comment\.e-gov\.go\.jp\/.*id=900000101/)
 })
 
@@ -79,6 +81,7 @@ test('本文：X は URL なしで280以内、Threads は出典と準備中ペ�
   assert.ok(!/https?:\/\//.test(post.x))
   assert.match(post.x, /^【意見募集の新着】（サンプル）住宅宿泊事業法/)
   assert.match(post.x, /締切 1\/16（土）・観光庁観光産業課・案件番号 900000101/)
+  assert.ok(!/03-0000/.test(post.x))
   assert.match(post.x, /出典：e-Gov パブリック・コメント（メルーソフトが編集）$/)
   assert.ok(post.threads.includes(it.url))
   assert.match(post.threads, /https:\/\/meru-soft\.com\/lab\/pubcome-watch\/\?utm_source=threads&utm_medium=social&utm_campaign=pubcome&utm_content=news/)
@@ -117,7 +120,7 @@ const egovItem = (deadlineText, notice = '案の公示日：2026/12/17&lt;br/&gt
 test('締切 0:00 は前の日が最後の日。表示は公式の日時のまま、23:59 は時刻を省く', () => {
   const zero = egovItem('2027/01/14 0:00')
   assert.equal(zero.deadline, '2027-01-13')
-  assert.equal(deadlineLabel(zero), '締切 1/14（木）0:00')
+  assert.equal(deadlineLabel(zero), '締切 1/14（木）0:00（1/13まで）')
   assert.equal(deadlineLabel(egovItem('2027/01/22 12:00')), '締切 1/22（金）12:00')
   assert.equal(deadlineLabel(egovItem('2027/01/16 23:59')), '締切 1/16（土）')
   assert.deepEqual(makeDeadline(null), { deadline: null, deadlineDate: null, deadlineTime: null })
@@ -125,11 +128,22 @@ test('締切 0:00 は前の日が最後の日。表示は公式の日時のま�
   const [j] = parseJgrantsList({ result: [{ id: 'a', title: 't', acceptance_end_datetime: '2026-03-21T15:00Z' }] })
   assert.equal(j.deadlineDate, '2026-03-22')
   assert.equal(j.deadline, '2026-03-21')
-  assert.equal(deadlineLabel(j), '締切 3/22（日）0:00')
+  assert.equal(deadlineLabel(j), '締切 3/22（日）0:00（3/21まで）')
 })
 
-test('公示日の行が無いときは dc:date を日本時間の日付にする', () => {
+test('公示日の行が無いときは dc:date を日本時間の日付にする（本物の「T15:00:Z」の形も読む）', () => {
   assert.equal(egovItem('2027/01/16 23:59', '').noticeDate, '2026-12-17')
+  assert.equal(isoToJstDate('2026-12-16T15:00:Z'), '2026-12-17')
+})
+
+test('問合せ先の電話番号は外す', () => {
+  assert.equal(orgName('総務省自治行政局住民制度課（03-5253-5517）'), '総務省自治行政局住民制度課')
+  assert.equal(orgName('デジタル庁デジタル社会共通機能グループ（TEL）03-4477-6775'), 'デジタル庁デジタル社会共通機能グループ')
+  assert.equal(orgName('消費者庁食品表示課 電話：03-0000-0000'), '消費者庁食品表示課')
+  assert.equal(orgName('観光庁観光産業課'), '観光庁観光産業課')
+  const x = composeNews(config, egov[1]).x
+  assert.match(x, /締切 1\/15（金）0:00（1\/14まで）・消費者庁食品表示課・案件番号 900000102/)
+  assert.ok(!/03-/.test(x))
 })
 
 test('選び方の境目：締切は today+minDaysLeft まで含める・公示日は today−lookbackDays まで含める', () => {

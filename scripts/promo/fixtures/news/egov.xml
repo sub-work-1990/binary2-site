@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 確認用の架空のデータ（実在の案件ではない）。形は e-Gov パブリック・コメントの RSS（RSS 1.0 / RDF）に合わせている -->
+<!-- 確認用の架空のデータ（実在の案件ではない）。形は e-Gov パブリック・コメントの RSS（RSS 1.0 / RDF）に合わせている（問合せ先に電話番号、締切 00:00、dc:date の秒が空、は本物の RSS と同じ） -->
 <rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel rdf:about="https://public-comment.e-gov.go.jp/"><title>意見募集案件</title><link>https://public-comment.e-gov.go.jp/</link><description>x</description></channel>
 <item rdf:about="https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&amp;id=900000101&amp;Mode=0">
 <title>（サンプル）住宅宿泊事業法施行規則の一部を改正する省令案に関する意見募集について</title>
 <link>https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&amp;id=900000101&amp;Mode=0</link>
-<description>案の公示日：2026/12/17&lt;br/&gt;受付締切日時：2027/01/16 23:59&lt;br/&gt;カテゴリー：観光&lt;br/&gt;問合せ先：観光庁観光産業課</description>
-<dc:date>2026-12-16T15:00:00Z</dc:date>
+<description>案の公示日：2026/12/17&lt;br/&gt;受付締切日時：2027/01/16 23:59&lt;br/&gt;カテゴリー：観光&lt;br/&gt;問合せ先（所管省庁・部局名等）：観光庁観光産業課（03-0000-0000）</description>
+<dc:date>2026-12-16T15:00:Z</dc:date>
 </item>
 <item rdf:about="https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&amp;id=900000102&amp;Mode=0">
 <title>（サンプル）食品表示基準の一部を改正する内閣府令案に関する意見募集</title>
 <link>https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&amp;id=900000102&amp;Mode=0</link>
-<description>案の公示日：2026/12/16&lt;br/&gt;受付締切日時：2027/01/15 23:59&lt;br/&gt;カテゴリー：食品&lt;br/&gt;問合せ先：消費者庁食品表示課</description>
+<description>案の公示日：2026/12/16&lt;br/&gt;受付締切日時：2027/01/15 00:00&lt;br/&gt;カテゴリー：食品&lt;br/&gt;問合せ先（所管省庁・部局名等）：消費者庁食品表示課（TEL）03-0000-0000</description>
 </item>
 <item rdf:about="https://public-comment.e-gov.go.jp/servlet/Public?CLASSNAME=PCMMSTDETAIL&amp;id=900000103&amp;Mode=0">
 <title>（サンプル）古い案件（公示から日がたっている）</title>
