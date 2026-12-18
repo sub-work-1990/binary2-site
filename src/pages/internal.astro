@@ -1,0 +1,24 @@
+---
+// 身内（運営者・協力者）の端末を GA4 の計測から外すページ。開くだけで、このブラウザは以後計測しない（中身は components/Analytics.astro）
+// 検索には出さない（noindex・sitemap にも載せない）。端末・ブラウザごとに1回開く
+import Base from '../layouts/Base.astro'
+import { u } from '../site'
+---
+<Base title="この端末を計測から外す" noindex>
+  <section class="section">
+    <div class="container">
+      <h1>この端末を計測から外す</h1>
+      <p id="state" class="muted">確認しています…</p>
+      <p class="muted small">運営者・協力者が自分の閲覧をアクセス数に入れないためのページです。印はこのブラウザの中にだけ残るので、ほかの端末・ブラウザ（スマホ、SNS アプリの中のブラウザなど）でもそれぞれ一度開いてください。ブラウザのデータを消すと元に戻ります。</p>
+      <p>
+        <a href={u('/internal/?internal=1')} class="btn btn-primary">計測から外す</a>
+        <a href={u('/?internal=0')} class="btn btn-ghost">計測を戻す（トップへ）</a>
+      </p>
+    </div>
+  </section>
+  <script is:inline>
+    document.getElementById('state').textContent = window.b2Internal
+      ? 'このブラウザは計測から外れています。サイトを見ても GA4 の人数には入りません。'
+      : 'このブラウザは計測されています。'
+  </script>
+</Base>

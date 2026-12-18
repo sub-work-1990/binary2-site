@@ -24,6 +24,10 @@ npm run build    # dist/ に出力
    - `faq_open`：よくある質問の開閉（label＝質問文）
    - `outbound_click`：外部リンク
    計測したい要素を増やすときは `data-track="イベント名" data-label="ラベル"` を付けるだけ
+4. 身内の閲覧は計測しない（`src/components/Analytics.astro`）
+   - 運営者・協力者は、自分の端末・ブラウザごとに一度 https://meru-soft.com/internal/ を開く。以後そのブラウザでは GA4 に何も送らない（`?internal=0` で戻す）
+   - 自動で動かしたブラウザ（Claude のスクリーンショット・確認で使う Playwright など、`navigator.webdriver` が true）も送らない
+   - 計測しないブラウザでも `window.gtag` は空の関数として置くので、各部品の `gtag?.()` はそのままでよい
 
 ## 公開
 ### 本番：Cloudflare Workers（https://meru-soft.com/）
