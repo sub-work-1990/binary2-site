@@ -106,18 +106,18 @@ import ToolFrame from '../../components/ToolFrame.astro'
       `<tr><th>出す書類</th><td>${form}</td></tr>`,
       `<tr><th>出し方</th><td>${how}</td></tr>`,
     ]
-    if (!ins && limit.getTime() >= NEW_FORM) {
+    const t = today()
+    if (!ins && (limit.getTime() >= NEW_FORM || t.getTime() >= NEW_FORM)) {
       rows.push('<tr><th>様式</th><td>2027年4月1日からは新しい様式（R090401）を使うよう、厚生労働省のページで案内されています。紙で出すときは、その時点の様式を取り直してください。</td></tr>')
     }
 
-    const t = today()
     const left = Math.round((limit.getTime() - t.getTime()) / DAY)
     const verdict = left < 0
       ? `<p class="gt-ng">期限を${-left}日過ぎています。気づいた時点で、できるだけ早く出してください。</p><p class="muted small">届出を怠ったり、うその届出をしたりすると、30万円以下の罰金の対象になります。</p>`
       : left === 0
         ? '<p class="gt-ng">今日が期限です。</p>'
         : `<p class="gt-ok">期限まであと${left}日です。</p>`
-    out.innerHTML = `${verdict}<table>${rows.join('')}</table><p class="muted small">土日・祝日は考えていません。期限の日がハローワークの休みに当たるときは、前の開庁日までに出すと確実です。参考の計算です。個別の当てはめは管轄のハローワーク・都道府県労働局で確かめてください。</p>`
+    out.innerHTML = `${verdict}<table>${rows.join('')}</table><p class="muted small">土日・祝日は考えていません。期限の日がハローワークの休みに当たるときは翌開庁日に延びる扱いもありますが、前の開庁日までに出すと確実です。参考の計算です。個別の当てはめは管轄のハローワーク・都道府県労働局で確かめてください。</p>`
     ;(window as any).b2ToolUse?.()
   })
 </script>
