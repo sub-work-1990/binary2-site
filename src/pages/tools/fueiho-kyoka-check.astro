@@ -1,0 +1,130 @@
+---
+// ガールズバー・コンカフェの許可？届出？チェック。接し方（接待に当たる行為）・深夜の営業とお酒・遊興・設備の答えから、
+// 風俗営業（1号・2号・3号）の許可／特定遊興飲食店営業の許可／深夜酒類提供飲食店営業の届出／風営法の手続きなし の目安を出す
+// 当てはめは警察庁の解釈運用基準（令和8年7月1日）の第2の4（接待）・第10の2（遊興）・第11の7(2)ウ（主食）による
+import ToolFrame from '../../components/ToolFrame.astro'
+// 接待に当たる行為（解釈運用基準 第2の4 の (1)〜(6)）
+const SETTAI = [
+  { id: 'dansho', text: '特定の少数のお客様（1人・1組に限らず、数人の席も）の近くに付いて、続けて談笑の相手をする・飲み物を作って出す', ref: '第2の4(1)' },
+  { id: 'uta', text: '特定のお客様の近くで、歌を勧める・手拍子や拍手をする・一緒に歌う（デュエットなど）', ref: '第2の4(3)' },
+  { id: 'game', text: '特定のお客様と一緒にゲーム・遊び（ダーツ・トランプ・ミニゲームなど）をする', ref: '第2の4(5)' },
+  { id: 'dance', text: '特定のお客様と体を触れて踊る、または近くで続けて一緒に踊る', ref: '第2の4(4)' },
+  { id: 'show', text: '特定のお客様だけに、専用の部屋などでショーを見せる', ref: '第2の4(2)' },
+  { id: 'touch', text: '手を握る・体を寄せる、お客様の口元まで飲み物や食べ物を差し出す', ref: '第2の4(6)' },
+]
+// 遊興に当たる例（解釈運用基準 第10の2(2)）
+const YUKYO = [
+  '店にいるお客様みんなにショー・演芸を見せる、生演奏を聴かせる',
+  'お客様みんなにダンスをさせる',
+  'のど自慢などの競技に参加させる、お客様の歌を盛り上げてはやし立てる',
+  'スポーツの映像を見せて、応援に参加させる（映すだけなら当たらない）',
+]
+---
+<ToolFrame slug="fueiho-kyoka-check">
+  <fieldset class="fk-q">
+    <legend class="tool-label">1. スタッフがお客様にすること（当てはまるものすべて）</legend>
+    {SETTAI.map((s) => (
+      <label><input type="checkbox" class="fk-settai" value={s.id} data-ref={s.ref} data-text={s.text} /> {s.text}</label>
+    ))}
+    <p class="muted small">カウンターの中で注文に応じてお酒を出すだけ、お酌や水割りを作ってすぐ離れる、料理を運ぶ・片付ける、コートを預かる、は接待に当たらないとされています（第2の4(1)(6)）。</p>
+  </fieldset>
+
+  <fieldset class="fk-q">
+    <legend class="tool-label">2. 午前0時から午前6時（深夜）にも営業しますか</legend>
+    <label><input type="radio" name="night" value="yes" /> する（する日がある）</label>
+    <label><input type="radio" name="night" value="no" /> しない（0時前に閉める）</label>
+  </fieldset>
+
+  <fieldset class="fk-q">
+    <legend class="tool-label">3. 深夜（午前0時から午前6時）にお酒を出しますか（2で「する」のとき）</legend>
+    <label><input type="radio" name="sake" value="yes" /> 出す</label>
+    <label><input type="radio" name="sake" value="no" /> 出さない（お酒は0時前だけ）</label>
+  </fieldset>
+
+  <fieldset class="fk-q">
+    <legend class="tool-label">4. （2・3で「する」「出す」のとき）深夜も、いつも主食（ごはん・パン（菓子パンを除く）・めん・ピザ・お好み焼きなど）を出す店ですか</legend>
+    <label><input type="radio" name="shushoku" value="yes" /> はい、営業時間のほとんどで主食を出している（食堂・ラーメン店など）</label>
+    <label><input type="radio" name="shushoku" value="no" /> いいえ（お酒とおつまみが中心、締めに出すだけ、昼や平日だけ出す、など）</label>
+    <p class="muted small">京都府警察の案内では、平日だけ・昼だけ主食を出す店や、ほとんどの時間はお酒を出して最後にお茶漬けを出すだけの店は「いつも主食を出す店」に当たらないとされています。</p>
+  </fieldset>
+
+  <fieldset class="fk-q">
+    <legend class="tool-label">5. 深夜（午前0時から午前6時）に、店としてお客様を遊び興じさせることをしますか（当てはまるものすべて。0時前だけなら印を付けない）</legend>
+    {YUKYO.map((t) => <label><input type="checkbox" class="fk-yukyo" /> {t}</label>)}
+    <p class="muted small">カラオケをお客様だけで使ってもらう、求められたときにマイクを渡すだけ、飲み物を出すだけ、は遊興に当たらないとされています（第10の2(3)）。</p>
+  </fieldset>
+
+  <fieldset class="fk-q">
+    <legend class="tool-label">6. 店の設備（当てはまるものすべて）</legend>
+    <label><input type="checkbox" id="lux" /> 客席の明るさ（照度）が10ルクス以下</label>
+    <label><input type="checkbox" id="kukaku" /> 外から見通しにくく区切った客席（個室・ついたてで囲った席）で、広さが5平方メートル以下のものがある</label>
+  </fieldset>
+
+  <button type="button" class="btn btn-primary btn-sm" id="judge">判定する</button>
+  <div id="result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .fk-q { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; margin: 0 0 12px; }
+  .fk-q label { display: block; margin: 5px 0; }
+  .fk-q legend { padding: 0 4px; }
+</style>
+
+<script>
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const radio = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? ''
+
+  document.getElementById('judge')!.addEventListener('click', () => {
+    const out = document.getElementById('result')!
+    const settai = [...document.querySelectorAll<HTMLInputElement>('.fk-settai:checked')]
+    const yukyo = document.querySelectorAll('.fk-yukyo:checked').length > 0
+    const lux = (document.getElementById('lux') as HTMLInputElement).checked
+    const kukaku = (document.getElementById('kukaku') as HTMLInputElement).checked
+    const night = radio('night'), sake = radio('sake'), shushoku = radio('shushoku')
+
+    const missing: string[] = []
+    if (!night) missing.push('2（深夜の営業）')
+    if (night === 'yes' && !sake) missing.push('3（深夜のお酒）')
+    if (night === 'yes' && sake === 'yes' && !shushoku) missing.push('4（主食）')
+    if (missing.length) {
+      out.innerHTML = `<p class="tool-errors">質問 ${missing.join('・')} に答えてください。</p>`
+      return
+    }
+
+    // 結果：主なもの（main）と、あわせて気を付けること（cautions）
+    let main = ''
+    const cautions: string[] = []
+    if (settai.length) {
+      main = '<h2>風俗営業（1号：接待飲食等営業）の許可が要る目安です</h2>' +
+        '<p>次の答えが、警察庁の解釈運用基準で「接待」に当たる行為です。接待をしてお客様に飲食させる営業は、公安委員会（警察署の生活安全課が窓口）の許可が必要です。</p><ul>' +
+        settai.map((c) => `<li>${esc(c.dataset.text ?? '')}（${esc(c.dataset.ref ?? '')}）</li>`).join('') + '</ul>'
+      if (night === 'yes') cautions.push('<strong>許可を受けたお店は、午前0時から午前6時まで営業できません</strong>（神奈川県の例では、12月15日から1月10日までと、規則で定めた横浜市中区・川崎市川崎区は午前1時まで）。「深夜酒類提供飲食店の届出」をしても、深夜に接待はできません。<strong>同じ店で0時を境に接待をやめて営業を続けることは、営業の続きが完全に断たれる場合（お客様も接客のスタッフも全員帰す、会計を分ける、など）に限って認められます</strong>（解釈運用基準 第17の2）。時間外営業の違反になりやすいので、切り替えるなら必ず警察署に相談してください。')
+      if (lux || kukaku) cautions.push('設備（暗い客席・区切った狭い席）は、1号の許可の構造の基準にも関わります。申請の前に警察署に相談してください。')
+    } else if (lux || kukaku) {
+      const kinds = [lux ? '2号（低照度飲食店：客席の照度10ルクス以下）' : '', kukaku ? '3号（区画席飲食店：見通しにくい5平方メートル以下の客席）' : ''].filter(Boolean)
+      main = `<h2>風俗営業（${kinds.map((k) => k.slice(0, 2)).join('・')}）の許可が要る目安です</h2>` +
+        `<p>接待をしなくても、${kinds.map(esc).join('、')}として営む飲食店は風俗営業の許可が必要です。明るさを上げる・席の区切りをなくすと、当たらなくなります。</p>`
+      if (night === 'yes') cautions.push('風俗営業の許可を受けたお店は、午前0時から午前6時まで営業できません（地域や時期による例外あり）。同じ店で0時を境に別の営業に切り替えるには条件があります（解釈運用基準 第17の2）。')
+    } else if (night === 'yes' && sake === 'yes' && yukyo) {
+      main = '<h2>特定遊興飲食店営業の許可が要る目安です</h2>' +
+        '<p>深夜（午前0時から午前6時）にお酒を出しながら、店としてお客様を遊び興じさせる営業（ナイトクラブなど）は、特定遊興飲食店営業の許可が必要です（解釈運用基準 第10の2）。主食を出す店でも当たります。</p>'
+      cautions.push('特定遊興飲食店営業を開ける地域は都道府県の条例で絞られています（神奈川県では横浜市中区・川崎市川崎区のうち規則で定めた地域など）。まず営業所の場所が許される地域か確かめてください。深夜は遊興をやめて0時前だけにすれば、この許可には当たりません。')
+    } else if (night === 'yes' && sake === 'yes' && shushoku === 'no') {
+      main = '<h2>深夜酒類提供飲食店営業の届出が要る目安です</h2>' +
+        '<p>接待をしないで、午前0時から午前6時にお酒を出す飲食店（主食をいつも出す店を除く）は、営業を始める前に、公安委員会（警察署の生活安全課）へ届け出ます。</p>'
+      cautions.push('<strong>届出のお店は接待ができません</strong>。スタッフが特定のお客様と続けて談笑する・一緒に歌う・ゲームをするなどすると、無許可の風俗営業になりえます。')
+      cautions.push('京都府の例では、住居専用地域などで深夜にお酒を出す営業そのものができません（京都府警察の案内）。地域は都道府県の条例で決まっているので、営業所のある都道府県で確かめてください。')
+    } else {
+      main = '<h2>風営法の許可・届出は要らない目安です</h2><p>答えの範囲では、接待・深夜のお酒・遊興・暗い客席や区切った狭い席のどれにも当たりません。</p>'
+      if (night === 'yes' && sake === 'yes' && shushoku === 'yes') cautions.push('深夜にお酒を出していても、営業時間のほとんどで主食を出す店は深夜酒類提供飲食店の届出に当たりません。ただし、主食を出すのが昼だけ・平日だけになると当たります。')
+      if (night === 'no') cautions.push('ショーや生演奏などの遊興は、0時前だけなら特定遊興飲食店営業に当たりません。深夜にも続けるなら許可が要ります。')
+      cautions.push('接し方が変われば結果も変わります。スタッフが特定のお客様と続けて談笑するようになったら、もう一度確かめてください。')
+    }
+    cautions.push('どの場合も、食品衛生法の飲食店営業の許可（保健所）は別に必要です。')
+
+    out.innerHTML = main +
+      '<h3>あわせて気を付けること</h3><ul>' + cautions.map((c) => `<li>${c}</li>`).join('') + '</ul>' +
+      '<p class="muted small">2025年の改正で、無許可営業の罰則は5年以下の拘禁刑・1千万円以下の罰金（法人は3億円以下）に上がっています。結果は目安です。営業所を管轄する警察署の生活安全課に、図面や営業の仕方を見せて確かめてください。</p>'
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
