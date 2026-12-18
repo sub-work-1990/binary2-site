@@ -9,9 +9,10 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 // noindex：検索に出さないページ（準備中のアイデアのページ、宣伝をやめたツール、404）。canonical・og:url も出さない
 // ogImage は public/ からのパス（scripts/og/build.mjs が public/og/ に作る）
+// bare：別枠（/extra/、src/extra.ts）の孤立ページ用。サイトのメニューとフッターの列を出さず、運営者情報とプライバシーポリシーだけにする
 // breadcrumbs：パンくずの2段目から（トップは自動）。jsonLd：ページ固有の構造化データ（src/seo.ts）。どちらも noindex のページでは出さない
-interface Props { title?: string; description?: string; ogImage?: string; noindex?: boolean; breadcrumbs?: Crumb[]; jsonLd?: object[] }
-const { title, description = SITE.description, ogImage = '/og/site.png', noindex = false, breadcrumbs, jsonLd = [] } = Astro.props
+interface Props { title?: string; description?: string; ogImage?: string; noindex?: boolean; breadcrumbs?: Crumb[]; jsonLd?: object[]; bare?: boolean }
+const { title, description = SITE.description, ogImage = '/og/site.png', noindex = false, breadcrumbs, jsonLd = [], bare = false } = Astro.props
 const graph = noindex ? [] : [...siteGraph(), ...(breadcrumbs?.length ? [breadcrumbList(breadcrumbs)] : []), ...jsonLd]
 // 試作係が足したページは OGP 画像がまだ無いことがある。そのときはサイト共通の画像にする（scripts/og/build.mjs で作り足せる）
 const og = existsSync(join(process.cwd(), 'public', ogImage)) ? ogImage : '/og/site.png'
@@ -46,15 +47,20 @@ const year = new Date().getFullYear()
     <header class="site-header">
       <div class="container nav">
         <a href={u("/")} class="logo"><img src={u("/logo/mark.svg")} alt="" width="34" height="34" />{SITE.nameEn}</a>
-        <nav>
+        {!bare && <nav>
           <a href={u("/#services")}>サービス</a>
           <a href={u("/partner/")}>サービスを作りたい方へ</a>
           <a href={u("/#about")}>About</a>
           <a href={u("/#contact")} class="nav-cta" data-track="cta_click" data-label="header_contact">お問い合わせ</a>
-        </nav>
+        </nav>}
       </div>
     </header>
     <main><slot /></main>
+    {bare ? (
+    <footer class="site-footer">
+      <div class="container"><p class="muted small copy">運営：{SITE.nameEn} · <a href={u("/company/")}>運営者情報</a> · <a href={u("/privacy/")}>プライバシーポリシー</a> · © {year}</p></div>
+    </footer>
+    ) : (
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand">
@@ -90,5 +96,6 @@ const year = new Date().getFullYear()
       </div>
       <div class="container"><p class="muted small copy">© {year} {SITE.nameEn}</p></div>
     </footer>
+    )}
   </body>
 </html>

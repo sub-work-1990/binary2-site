@@ -137,6 +137,13 @@ if (di > 0) {
     const v = noindex(`tools/${item.slug}`)
     if (v !== null && v !== !!item.closed) fail(`tools/${item.slug}/`, item.closed ? 'closed なのに noindex がありません' : 'noindex になっています')
   }
+  // 別枠（/extra/、src/extra.ts）は孤立ページ：/extra/ の外のページから /extra/ へのリンクがあってはいけない（sitemap.xml は除く）
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]))
+  for (const f of walk(dist).filter((f) => f.endsWith('.html'))) {
+    const rel = path.relative(dist, f).split(path.sep).join('/')
+    if (rel.startsWith('extra/')) continue
+    if (/href="[^"]*\/extra\//.test(fs.readFileSync(f, 'utf8'))) fail(rel, '別枠（/extra/）へのリンクがあります。別枠の孤立ページへはサイト内からリンクしない')
+  }
 }
 
 if (errors.length) {
