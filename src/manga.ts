@@ -5,7 +5,7 @@
 // - 法令の正確な言い回しは、崩れやすい漫画の吹き出しではなく、まとめカードとこのページの本文に書く
 // - 登場人物はオリジナル。既存の作品・作家の名前や画風に触れない
 // - 根拠の1つ以上は公的機関のページ（scripts/check-prototypes.mjs が見る）
-// - 関係する無料ツールか準備中ページへ案内を1つ付ける（cta_click で数える）。ツールに案内するときは、題材のサービスへの service も付ける
+// - 関係する無料ツールか準備中ページへ案内を1つ付ける（cta_click で数える）。ツールに案内するときは、題材のサービス（/lab/）があるときだけ service も付ける
 export interface MangaItem {
   slug: string // URL（/manga/<slug>/）・画像の置き場（public/manga/<slug>/）・GA4 の label
   no: number // 話の番号（一覧の並びにも使う）
