@@ -1,0 +1,27 @@
+{
+  "$comment": "確認用の架空のデータ（実在の補助金ではない）。形は jGrants 公開 API の一覧（GET /exp/v1/public/subsidies）のサンプル応答に合わせている",
+  "metadata": { "type": "application/json", "resultset": { "count": 2 } },
+  "result": [
+    {
+      "id": "a0WSAMPLE000001",
+      "name": "S-0001",
+      "title": "（サンプル）令和9年度 小規模事業者の省エネ設備導入補助金",
+      "target_area_search": "全国",
+      "subsidy_max_limit": 5000000,
+      "acceptance_start_datetime": "2026-12-15T00:00:00.000Z",
+      "acceptance_end_datetime": "2027-02-26T08:00:00.000Z",
+      "target_number_of_employees": "20名以下",
+      "institution_name": "（サンプル）経済産業省"
+    },
+    {
+      "id": "a0WSAMPLE000002",
+      "name": "S-0002",
+      "title": "（サンプル）締切が近い補助金",
+      "target_area_search": "東京都",
+      "subsidy_max_limit": 0,
+      "acceptance_start_datetime": "2026-12-01T00:00:00.000Z",
+      "acceptance_end_datetime": "2026-12-19T08:00:00.000Z",
+      "target_number_of_employees": "従業員の制約なし"
+    }
+  ]
+}
