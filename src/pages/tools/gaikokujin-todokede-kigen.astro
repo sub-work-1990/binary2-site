@@ -1,0 +1,123 @@
+---
+// 外国人雇用状況の届出の期限計算。雇入れ・離職の日と雇用保険に入るかから、
+// 期限（被保険者：雇入れは翌月10日・離職は翌日から起算して10日以内／被保険者でない：雇入れ・離職とも翌月末日）と出す書類を出す
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="gaikokujin-todokede-kigen">
+  <div class="gt-grid">
+    <fieldset class="gt-box">
+      <legend>どちらの届出か</legend>
+      <label><input type="radio" name="gt-kind" value="hire" checked /> 雇い入れた</label>
+      <label><input type="radio" name="gt-kind" value="leave" /> 離職した（辞めた・契約が終わった）</label>
+    </fieldset>
+
+    <label class="tool-label" for="gt-date" id="gt-date-label">雇い入れた日</label>
+    <input type="date" id="gt-date" />
+
+    <fieldset class="gt-box">
+      <legend>雇用保険</legend>
+      <label><input type="radio" name="gt-ins" value="yes" checked /> 入る（週20時間以上・31日以上の雇用見込み）</label>
+      <label><input type="radio" name="gt-ins" value="no" /> 入らない（週20時間未満・短期間・昼間の学生など）</label>
+    </fieldset>
+
+    <label class="tool-label" for="gt-status">在留資格など</label>
+    <select id="gt-status">
+      <option value="normal">在留カードを持つ人（技術・人文知識・国際業務、特定技能、留学、家族滞在、永住者など）</option>
+      <option value="tokubetsu">特別永住者（特別永住者証明書を持つ人）</option>
+      <option value="gaiko">在留資格「外交」「公用」</option>
+    </select>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="gt-calc">期限を出す</button>
+  <div id="gt-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .gt-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+  .gt-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; }
+  .gt-box legend { font-weight: 600; padding: 0 0.25rem; }
+  :global(#gt-result .gt-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#gt-result .gt-ng) { color: #b3261e; font-weight: 600; }
+  :global(#gt-result table) { width: 100%; table-layout: fixed; }
+  :global(#gt-result td) { white-space: normal; overflow-wrap: anywhere; }
+  :global(#gt-result th) { width: 6.5em; white-space: nowrap; vertical-align: top; text-align: left; padding-right: 0.75rem; }
+</style>
+
+<script>
+  const DAY = 86400_000
+  const LEAVE_DAYS = 10 // 被保険者の離職：離職日の翌日から起算して10日以内
+  const HIRE_DAY = 10 // 被保険者の雇入れ：翌月10日まで
+  const NEW_FORM = Date.UTC(2027, 3, 1) // 令和9年4月1日から新様式（R090401）
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const parse = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00Z') : null)
+  const W = ['日', '月', '火', '水', '木', '金', '土']
+  const fmt = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`
+  const today = () => {
+    const n = new Date()
+    return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))
+  }
+
+  document.querySelectorAll<HTMLInputElement>('input[name="gt-kind"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      $('gt-date-label').textContent = el.value === 'leave' && el.checked ? '離職した日（最後に雇用されていた日）' : '雇い入れた日'
+    }),
+  )
+
+  $('gt-calc').addEventListener('click', () => {
+    const out = $('gt-result')
+    const d = parse($<HTMLInputElement>('gt-date').value)
+    if (!d) { out.innerHTML = '<p class="gt-ng">日付を入れてください。</p>'; return }
+    const leave = (document.querySelector('input[name="gt-kind"]:checked') as HTMLInputElement).value === 'leave'
+    const ins = (document.querySelector('input[name="gt-ins"]:checked') as HTMLInputElement).value === 'yes'
+    const status = $<HTMLSelectElement>('gt-status').value
+
+    if (status !== 'normal') {
+      const who = status === 'tokubetsu' ? '特別永住者' : '在留資格「外交」「公用」の人'
+      out.innerHTML = `<p class="gt-ok">${who}は、外国人雇用状況の届出の対象外です。</p>${status === 'tokubetsu' ? `<p>雇用保険に入る人なら、日本人と同じく雇用保険の資格${leave ? '喪失届' : '取得届'}は必要です（外国人の欄は書きません）。</p>` : ''}<p class="muted small">参考の判定です。迷うときは管轄のハローワークで確かめてください。</p>`
+      ;(window as any).b2ToolUse?.()
+      return
+    }
+
+    const y = d.getUTCFullYear(), m = d.getUTCMonth()
+    let limit: Date
+    let rule: string
+    let form: string
+    let how: string
+    if (ins) {
+      if (leave) {
+        limit = new Date(d.getTime() + LEAVE_DAYS * DAY)
+        rule = `離職日の翌日を1日目として${LEAVE_DAYS}日目まで（雇用保険の資格喪失届と同じ期限）`
+        form = '雇用保険被保険者資格喪失届（外国人の欄に国籍・地域、在留資格、在留期間などを書く）。離職証明書も一緒に出すことが多い'
+      } else {
+        limit = new Date(Date.UTC(y, m + 1, HIRE_DAY))
+        rule = `雇い入れた月の翌月${HIRE_DAY}日まで（雇用保険の資格取得届と同じ期限）`
+        form = '雇用保険被保険者資格取得届（外国人の欄に国籍・地域、在留資格、在留期間などを書く）'
+      }
+      how = '事業所を管轄するハローワークへ。電子申請は e-Gov から。資格取得届・喪失届を出せば、外国人雇用状況の届出をしたことになります'
+    } else {
+      limit = new Date(Date.UTC(y, m + 2, 0))
+      rule = `${leave ? '離職した' : '雇い入れた'}月の翌月の末日まで`
+      form = '外国人雇用状況届出書（様式第3号）'
+      how = 'ハローワークへ紙で出すか、外国人雇用状況届出システムで電子申請'
+    }
+
+    const rows = [
+      `<tr><th>届出の期限</th><td><strong>${fmt(limit)}</strong><br><span class="muted small">${rule}</span></td></tr>`,
+      `<tr><th>出す書類</th><td>${form}</td></tr>`,
+      `<tr><th>出し方</th><td>${how}</td></tr>`,
+    ]
+    const t = today()
+    if (!ins && (limit.getTime() >= NEW_FORM || t.getTime() >= NEW_FORM)) {
+      rows.push('<tr><th>様式</th><td>2027年4月1日からは新しい様式（R090401）を使うよう、厚生労働省のページで案内されています。紙で出すときは、その時点の様式を取り直してください。</td></tr>')
+    }
+
+    const left = Math.round((limit.getTime() - t.getTime()) / DAY)
+    const verdict = left < 0
+      ? `<p class="gt-ng">期限を${-left}日過ぎています。気づいた時点で、できるだけ早く出してください。</p><p class="muted small">届出を怠ったり、うその届出をしたりすると、30万円以下の罰金の対象になります。</p>`
+      : left === 0
+        ? '<p class="gt-ng">今日が期限です。</p>'
+        : `<p class="gt-ok">期限まであと${left}日です。</p>`
+    out.innerHTML = `${verdict}<table>${rows.join('')}</table><p class="muted small">土日・祝日は考えていません。期限の日がハローワークの休みに当たるときは翌開庁日に延びる扱いもありますが、前の開庁日までに出すと確実です。参考の計算です。個別の当てはめは管轄のハローワーク・都道府県労働局で確かめてください。</p>`
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
