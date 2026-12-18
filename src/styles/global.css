@@ -377,3 +377,11 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 /* 長い選択肢（ご用件など）で、スマホのフォームが画面の横にはみ出さないように */
 .contact-form label, .contact-form .field-row > *, .home-split > * { min-width: 0; }
 .contact-form select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+
+/* 読みもの：表と、そのまま写せる文例 */
+.guide-table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0 0 8px; }
+.guide-table th, .guide-table td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: #33495c; }
+.guide-table th { font-weight: 600; background: var(--bg-alt); }
+.guide-mail { white-space: pre-wrap; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: .88rem; line-height: 1.7; overflow-x: auto; margin: 0 0 12px; }
+.guide-cta a:not(.btn) { color: var(--accent); text-decoration: underline; }
+.guide-cta + p { margin-top: 16px; }
