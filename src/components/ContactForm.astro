@@ -1,11 +1,17 @@
 ---
 // サイト内お問い合わせフォーム（Formspree 経由で運営者のメールに届く。アドレスはページに出ない）
-import { SITE, u, contactHref } from '../site'
-interface Props { source: string; defaultTopic?: string }
-const { source, defaultTopic = 'サービスについて' } = Astro.props
+import { SITE, u, contactHref, IDEA_TOPIC } from '../site'
+// ideaFields：アイデアの持ち込み・共同事業の相談用に「関わり方」と「アイデアとの関わり」を足す（/ideas/）
+interface Props { source: string; defaultTopic?: string; ideaFields?: boolean }
+const { source, defaultTopic = 'サービスについて', ideaFields = false } = Astro.props
 const id = SITE.formspreeId
 const fallback = contactHref()
-const topics = ['サービスを作りたい（共同開発の相談）', 'サービスについて', 'その他']
+const topics = [IDEA_TOPIC, 'サービスを作りたい（共同開発の相談）', 'サービスについて', 'その他']
+const roles = ['まだ決めていない', '現場の知恵やアイデアを渡して、作るのは任せたい', '初期費用0円で、一緒に事業として作りたい', '開発を頼みたい（費用を払う）']
+const relations = ['その業界で働いている・お客さんを知っている', '自分が困っている当事者', '自分で事業を始めたい', 'その他']
+const placeholder = ideaFields
+  ? '例：だれが、どんな場面で困っているか／いまはどうやって片付けているか／お金を払いそうなのはだれか。まとまっていなくて大丈夫です。'
+  : 'アイデアの段階でも構いません。'
 ---
 {id ? (
   <form class="contact-form" action={`https://formspree.io/f/${id}`} method="POST" data-source={source}>
@@ -18,7 +24,17 @@ const topics = ['サービスを作りたい（共同開発の相談）', 'サ�
         {topics.map((t) => <option selected={t === defaultTopic}>{t}</option>)}
       </select>
     </label>
-    <label>内容<textarea name="message" required rows="6" maxlength="4000" placeholder="アイデアの段階でも構いません。"></textarea></label>
+    {ideaFields && (
+      <div class="field-row">
+        <label>関わり方の希望
+          <select name="role">{roles.map((r) => <option>{r}</option>)}</select>
+        </label>
+        <label>アイデアとの関わり
+          <select name="relation">{relations.map((r) => <option>{r}</option>)}</select>
+        </label>
+      </div>
+    )}
+    <label>内容<textarea name="message" required rows="6" maxlength="4000" placeholder={placeholder}></textarea></label>
     <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <input type="hidden" name="source" value={source} />
     <p class="muted small">送信内容はフォーム送信サービス Formspree（米国）を経由して届きます。<a href={u('/privacy/')}>プライバシーポリシー</a>に同意のうえ送信してください。</p>
@@ -45,7 +61,7 @@ const topics = ['サービスを作りたい（共同開発の相談）', 'サ�
         if (!res.ok) throw new Error(String(res.status))
         form.reset()
         status.textContent = '送信しました。内容を確認のうえ、ご返信します。'
-        ;(window as any).gtag?.('event', 'contact_submit', { label: String(data.get('topic')), page: location.pathname })
+        ;(window as any).gtag?.('event', 'contact_submit', { label: String(data.get('topic')), source: String(data.get('source')), page: location.pathname })
       } catch {
         status.textContent = '送信できませんでした。時間をおいて、もう一度お試しください。'
       } finally {

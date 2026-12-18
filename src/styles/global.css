@@ -362,3 +362,18 @@ button.btn-ghost { border: 1px solid #b9cdea; }
   .home-form-card { padding: 4px 18px 22px; }
 }
 .home-form-card .contact-form { max-width: none; }
+
+/* 共同事業・アイデアの持ち込みへの案内（CoCreateNote）と /ideas/ */
+.cocreate-note { margin: 32px 0 8px; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: #fff; }
+.cocreate-note .cocreate-title { margin: 0 0 6px; font-weight: 600; }
+.cocreate-note p.muted { margin: 0 0 10px; }
+.ideas-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.ideas-split h3 { margin: 0 0 10px; font-size: 1rem; }
+.ideas-themes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.ideas-themes li { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.ideas-themes strong { display: block; margin-bottom: 4px; }
+.ideas-themes a { color: var(--accent); }
+@media (max-width: 720px) { .ideas-split { grid-template-columns: 1fr; } }
+/* 長い選択肢（ご用件など）で、スマホのフォームが画面の横にはみ出さないように */
+.contact-form label, .contact-form .field-row > *, .home-split > * { min-width: 0; }
+.contact-form select { width: 100%; min-width: 0; text-overflow: ellipsis; }

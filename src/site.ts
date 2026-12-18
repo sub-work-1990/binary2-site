@@ -128,3 +128,6 @@ export const u = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') +
 // お問い合わせ先（フォーム → メール の順で使う。どちらも空なら null）
 export const contactHref = () =>
   SITE.contactFormUrl || (SITE.email ? `mailto:${SITE.email}` : null)
+
+// お問い合わせの「ご用件」のうち、アイデアの持ち込み・共同事業の相談（/ideas/ のフォームの既定。GA4 の contact_submit の label になる）
+export const IDEA_TOPIC = 'アイデアを一緒に形にしたい（持ち込み・共同事業）'

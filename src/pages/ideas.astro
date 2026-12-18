@@ -1,0 +1,197 @@
+---
+// アイデアの持ち込み・共同事業の相談ページ。/partner（開発を頼む方向けの料金と進め方）と分けて、
+// 「現場の困りごとを知っている人」「アイデアを一緒に事業にしたい人」からの相談を受ける入口にする。
+// 準備中のサービス・無料ツール・解説漫画の CoCreateNote から ?from=<ページ> 付きで来る（フォームの source に入れて数える）
+import Base from '../layouts/Base.astro'
+import ContactForm from '../components/ContactForm.astro'
+import { SITE, IDEA_TOPIC, u } from '../site'
+import { LAB } from '../lab'
+
+const fits = [
+  '仕事の現場で、毎回同じなのに気を抜けない作業がある',
+  '業界のお客さんが困っていることを、よく知っている',
+  '「こんな道具があれば」と思いつつ、作る手段がない',
+  '自分で小さな事業を始めたいが、開発を任せられる相手がいない',
+]
+
+// 組み方。B の条件は /partner と同じ（売上の10%、双方が合意した場合だけ）。C の分け方は数字を出さず相談で決める
+const ways = [
+  {
+    no: 'A',
+    title: '現場の知恵を持ち込む',
+    body: `困りごとや業界の決まりごとを教えていただき、${SITE.name}が作って運営します。試しに使っていただく、お客さんに声をかけていただくなど、関わり方とお礼の形は相談して決めます。`,
+  },
+  {
+    no: 'B',
+    title: '一緒に事業として作る',
+    body: '開発費はいただかず、公開後の売上の10%を、サービスが続くあいだいただく形です（初期費用0円）。サービスはあなたの事業として育てます。',
+    note: '長く売上が見込めるか、一緒に作りたいと思えるテーマかを伺い、双方が合意できた場合に限ります。',
+  },
+  {
+    no: 'C',
+    title: '開発を頼む',
+    body: '最初に作る範囲を決めて、固定の金額でお見積もりします。他社のお見積もりがあれば、そのうちいちばん低い金額で同じ内容をお受けします。',
+    href: '/partner/',
+  },
+]
+
+const roles = [
+  { title: 'あなたが持っているもの', items: ['現場でなにに困っているか', '業界の決まりごとや、言葉の使い方', 'お客さんになりそうな人とのつながり', '「これなら払う」という感覚'] },
+  { title: `${SITE.name}が受け持つこと`, items: ['最初に作る機能の絞り込み', '画面・データベース・AI の組み込みまでの開発', '決済・公開・特商法表記などの準備', '公開後のアクセス解析と改善、運用の手間を減らす仕組み'] },
+]
+
+const steps = [
+  { title: 'アイデアを送る', body: '下のフォームから。まとまっていなくて大丈夫です。' },
+  { title: 'メールで詳しく伺う', body: 'だれが困っていて、いまどう片付けているかを伺い、作るならどんな形かをご提案します。' },
+  { title: '組み方を決める', body: 'A〜C のどれにするか、最初に作る範囲とあわせて決めます。' },
+  { title: '小さく作って確かめる', body: 'まず小さく公開して、使われるかを確かめてから広げます。' },
+]
+
+const faqs = [
+  { q: 'まだアイデアがぼんやりしていても大丈夫ですか？', a: 'はい。「この作業が面倒」という一言からでも構いません。話しながら、作るものの形を一緒に決めます。' },
+  { q: '相談にお金はかかりますか？', a: 'かかりません。A と B は開発費もいただきません。C は、お見積もりに合意いただいてからの費用です。' },
+  { q: '送ったアイデアを勝手に使われませんか？', a: `ご相談の内容は、ご本人の了解なく公開したり、ほかの方に伝えたりしません。ただ、${SITE.name}がすでに同じようなものを考えている・作っていることがあります（準備中のサービスはこのサイトで公開しています）。その場合は最初にお伝えします。` },
+  { q: 'Web や AI の知識がなくても大丈夫ですか？', a: 'はい。作るところは受け持ちます。専門用語を使わずにご説明し、決めていただくことは選択肢の形でお伝えします。' },
+  { q: 'どんなアイデアでも一緒に作ってもらえますか？', a: `いいえ。長く使われそうか、${SITE.name}が面白いと思えて一緒に作りたいテーマかで判断します。合わない場合も、理由をお伝えしてご返信します。` },
+]
+
+// いま声を聞きたい分野：準備中のサービス（計測を終えたものは除く）
+const themes = LAB.filter((i) => !i.closed)
+---
+<Base title="アイデアを一緒に形にしたい方へ" description={`現場の困りごとや「こんな道具があれば」というアイデアを、${SITE.name}が小さなWebサービスにします。知恵の持ち込み、初期費用0円の共同事業、開発のご依頼から選べます。相談は無料です。`} breadcrumbs={[{ name: 'アイデアを一緒に形にしたい方へ', path: '/ideas/' }]}>
+  <section id="ideas-top" class="hero">
+    <div class="container">
+      <p class="eyebrow mono">Build together</p>
+      <h1>現場のアイデアを、<br />一緒にサービスに。</h1>
+      <p class="lead">
+        {SITE.name}は、法律やガイドラインで決まっている確認、書類づくり、外国語での案内など、現場の「ちょっと面倒」を小さなサービスにしています。
+        困りごとを知っている方と組めば、もっと役に立つものが作れます。作るのは{SITE.name}が受け持ちます。
+      </p>
+      <div class="hero-actions">
+        <a href="#ideas-contact" class="btn btn-primary" data-track="cta_click" data-label="ideas_hero">アイデアを送る</a>
+        <a href="#ideas-ways" class="btn btn-ghost" data-track="cta_click" data-label="ideas_hero_ways">組み方を見る</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="ideas-fit" class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow mono">01 — For you</p>
+        <h2>こんな方に</h2>
+      </div>
+      <ul class="line-list">{fits.map((f) => <li>{f}</li>)}</ul>
+    </div>
+  </section>
+
+  <section id="ideas-ways" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow mono">02 — How we work</p>
+        <h2>3つの組み方</h2>
+        <p class="muted">どれにするかは、お話を伺ってから一緒に決めます。</p>
+      </div>
+      <div class="plans">
+        {ways.map((w) => (
+          <div class:list={['plan', { featured: w.no === 'A' }]}>
+            <p class="plan-sub">{w.no}</p>
+            <h3>{w.title}</h3>
+            <p class="muted">{w.body}</p>
+            {w.note && <p class="plan-note">※{w.note}</p>}
+            {w.href && <p class="small"><a class="link-arrow" href={u(w.href)} data-track="cta_click" data-label="ideas_to_partner">料金と進め方を見る →</a></p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="ideas-roles" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow mono">03 — Roles</p>
+        <h2>役割の分け方</h2>
+      </div>
+      <div class="ideas-split">
+        {roles.map((r) => (
+          <div class="offer">
+            <h3>{r.title}</h3>
+            <ul class="line-list">{r.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {themes.length > 0 && (
+    <section id="ideas-themes" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow mono">04 — Now building</p>
+          <h2>いま、現場の声を聞きたい分野</h2>
+          <p class="muted">準備中のサービスです。この分野で働いている方の「ここが面倒」「これなら使う」を伺えると、作るものが良くなります。ここにない分野のアイデアも歓迎です。</p>
+        </div>
+        <ul class="ideas-themes">
+          {themes.map((t) => (
+            <li>
+              <strong>{t.audience}</strong>
+              <span class="muted small">{t.name}：{t.tagline}</span>
+              <span class="small"> <a href={u(`/lab/${t.slug}/`)} data-track="cta_click" data-label={`ideas_theme_${t.slug}`}>見る</a></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section id="ideas-flow" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow mono">05 — Flow</p>
+        <h2>進め方</h2>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li>
+            <span class="step-no mono">STEP {i + 1}</span>
+            <h3>{s.title}</h3>
+            <p class="muted">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="ideas-faq" class="section section-alt">
+    <div class="container narrow">
+      <div class="section-head">
+        <p class="eyebrow mono">06 — FAQ</p>
+        <h2>よくある質問</h2>
+      </div>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details data-track="faq_open" data-label={`ideas_${f.q}`}>
+            <summary>{f.q}</summary>
+            <p class="muted">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="ideas-contact" class="section">
+    <div class="container contact">
+      <p class="eyebrow mono">Contact</p>
+      <h2>アイデアを聞かせてください。</h2>
+      <p class="muted">ご相談は無料です。一言からでも構いません。</p>
+      <ContactForm source="ideas" defaultTopic={IDEA_TOPIC} ideaFields />
+    </div>
+  </section>
+  <script>
+    // どのページの案内から来たか（?from=lab_minpaku-guide など）を、フォームの source に足す
+    const from = new URLSearchParams(location.search).get('from')
+    if (from && /^[a-z0-9_-]{1,60}$/.test(from)) {
+      const input = document.querySelector<HTMLInputElement>('form.contact-form input[name="source"]')
+      if (input) input.value = `ideas:${from}`
+    }
+  </script>
+</Base>
