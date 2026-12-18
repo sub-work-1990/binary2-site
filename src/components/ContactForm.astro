@@ -1,12 +1,12 @@
 ---
 // サイト内お問い合わせフォーム（Formspree 経由で運営者のメールに届く。アドレスはページに出ない）
-import { SITE, u, contactHref, IDEA_TOPIC } from '../site'
+import { SITE, u, contactHref } from '../site'
+import { TOPICS as topics } from '../contact'
 // ideaFields：アイデアの持ち込み・共同事業の相談用に「関わり方」と「アイデアとの関わり」を足す（/ideas/）
 interface Props { source: string; defaultTopic?: string; ideaFields?: boolean }
 const { source, defaultTopic = 'サービスについて', ideaFields = false } = Astro.props
 const id = SITE.formspreeId
 const fallback = contactHref()
-const topics = [IDEA_TOPIC, 'サービスを作りたい（共同開発の相談）', 'サービスについて', 'その他']
 const roles = ['まだ決めていない', '現場の知恵やアイデアを渡して、作るのは任せたい', '初期費用0円で、一緒に事業として作りたい', '開発を頼みたい（費用を払う）']
 const relations = ['その業界で働いている・お客さんを知っている', '自分が困っている当事者', '自分で事業を始めたい', 'その他']
 const placeholder = ideaFields
