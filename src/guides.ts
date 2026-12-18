@@ -6,6 +6,7 @@
 export interface GuideLink {
   label: string // リンクの文言
   href: string // サイト内のパス（/tools/<slug>/・/lab/<slug>/ など。u() で BASE_PATH を付ける）
+  lead?: string // service のボタンの前に出す一文（読んだ人が次にやりたいこと）
 }
 
 export interface GuideItem {
@@ -32,10 +33,10 @@ export const GUIDES: GuideItem[] = [
   },
   {
     slug: 'toriteki-freelance-hatchu',
-    title: '取適法とフリーランス法、どちらが掛かる？発注メール1通で両方を満たす書き方',
-    description: '2026年1月に始まった取適法（旧下請法）と、フリーランス法。発注する側の資本金・従業員数と相手で、どちらが掛かるかの見分け方と、両方を満たす発注メールの例、支払期日の数え方をまとめました。',
+    title: '取適法とフリーランス法の違いと見分け方｜発注メール1通で両方を満たす書き方',
+    description: '2026年1月に始まった取適法（旧下請法）とフリーランス法の違い。発注する側の資本金・従業員数と相手でどちらが掛かるかの見分け方、発注書の記載事項の比べ表、両方を満たす発注メールの例、支払期日の数え方をまとめました。',
     publishedAt: '2026-12-18',
     tool: { label: 'フリーランス法の支払期日チェック（60日ルール）', href: '/tools/freelance-shiharai-kijitsu/' },
-    service: { label: '発注書チェック（準備中のサービス）', href: '/lab/hatchu-check/' },
+    service: { label: '発注書チェック（準備中のサービス）', href: '/lab/hatchu-check/', lead: '書いた発注文に書き漏れがないかをまとめて確かめたい方へ。' },
   },
 ]

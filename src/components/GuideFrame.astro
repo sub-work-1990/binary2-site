@@ -21,7 +21,7 @@ const others = GUIDES.filter((g) => g.slug !== item.slug)
           {item.tool && (
             <p><a href={u(item.tool.href)} data-track="cta_click" data-label={`guide_${item.slug}_tool`}>{item.tool.label}</a><span class="muted">（無料・登録なし）</span></p>
           )}
-          <p class="muted">書いた発注文に書き漏れがないかをまとめて確かめたい方へ。</p>
+          {item.service.lead && <p class="muted">{item.service.lead}</p>}
           <a href={u(item.service.href)} class="btn btn-primary btn-sm" data-track="cta_click" data-label={`guide_${item.slug}_service`}>{item.service.label}</a>
         </div>
       ) : (
