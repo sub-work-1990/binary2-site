@@ -26,7 +26,7 @@ const CONCEPT = [
       </p>
       <div class="hero-actions">
         <a href="#services" class="btn btn-light" data-track="cta_click" data-label="hero_services">サービスを見る</a>
-        <a href={u('/partner/')} class="btn btn-outline-light" data-track="cta_click" data-label="hero_partner">サービスを作りたい方へ</a>
+        <a href={u('/ideas/')} class="btn btn-outline-light" data-track="cta_click" data-label="hero_ideas">一緒に作りたい方へ</a>
       </div>
     </div>
     {latest && (
@@ -125,12 +125,16 @@ const CONCEPT = [
         <p>共同開発</p>
       </div>
       <div class="reveal">
-        <h3 class="home-catch">アイデアはあるけれど、<br />作り方がわからない方へ。</h3>
+        <h3 class="home-catch">現場のアイデアを、<br />一緒にサービスに。</h3>
         <p class="muted">
-          上のサービスと同じやり方で、あなたのアイデアを小さなWebサービスにします。
-          相見積もりのいちばん低い金額で、または初期費用0円（売上の分け合い）で。企画から開発、決済、公開、その後の改善まで、パートナーとして一緒に進めます。
+          困りごとを知っている方と組めば、もっと役に立つものが作れます。
+          現場の知恵の持ち込み、初期費用0円（売上の分け合い）での共同事業、相見積もりのいちばん低い金額での開発のご依頼から選べます。
+          企画から開発、決済、公開、その後の改善まで、作るところは受け持ちます。
         </p>
-        <a href={u('/partner/')} class="btn btn-primary" data-track="cta_click" data-label="home_partner">詳しく見る</a>
+        <div class="hero-actions">
+          <a href={u('/ideas/')} class="btn btn-primary" data-track="cta_click" data-label="home_ideas">アイデアを送る</a>
+          <a href={u('/partner/')} class="btn btn-ghost" data-track="cta_click" data-label="home_partner">開発のご依頼・料金</a>
+        </div>
       </div>
     </div>
   </section>

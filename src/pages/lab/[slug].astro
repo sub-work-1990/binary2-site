@@ -2,6 +2,7 @@
 // 準備中サービスの事前登録ページ（需要検証ダミー）。中身は src/lab.ts
 import Base from '../../layouts/Base.astro'
 import PreSignup from '../../components/PreSignup.astro'
+import CoCreateNote from '../../components/CoCreateNote.astro'
 import { LAB, type LabItem } from '../../lab'
 import { TOOLS } from '../../tools'
 import { u } from '../../site'
@@ -64,6 +65,7 @@ const freeTools = TOOLS.filter((t) => !t.closed && t.related?.href === `/lab/${i
 
   <section class="section lab-basis">
     <div class="container narrow">
+      <CoCreateNote from={`lab_${item.slug}`} />
       {item.basis.length > 0 && <p class="muted small">参考にした公的な情報：
         {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
       </p>}

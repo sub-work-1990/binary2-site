@@ -1,0 +1,15 @@
+---
+// 「この分野で働いている方へ」の小さな案内。準備中のサービス・無料ツール・解説漫画の下に置き、
+// その分野に詳しい人（現場の人・お客さんを知っている人）を、アイデアの持ち込み・共同事業の相談（/ideas/）へ案内する。
+// from は /ideas/?from=<from> に付き、フォームの source と GA4 の cta_click の label で、どのページから来たかを数える
+import { u, SITE } from '../site'
+interface Props { from: string }
+const { from } = Astro.props
+---
+<aside class="cocreate-note">
+  <p class="cocreate-title">この分野で働いている方へ</p>
+  <p class="muted small">
+    {SITE.name}は、現場の「ちょっと面倒」を小さなサービスにしています。毎回同じなのに気を抜けない作業や、「こんな道具があれば」というアイデアがあれば、聞かせてください。作るのは{SITE.name}が受け持ち、一緒に形にします。
+  </p>
+  <a href={u(`/ideas/?from=${encodeURIComponent(from)}`)} class="link-arrow small" data-track="cta_click" data-label={`${from}_ideas`}>アイデアを一緒に形にする →</a>
+</aside>

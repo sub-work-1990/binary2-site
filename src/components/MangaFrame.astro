@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro'
 import { MANGA, mangaImage, type MangaItem } from '../manga'
 import { SITE, u } from '../site'
 import { abs, ORG_ID } from '../seo'
+import CoCreateNote from './CoCreateNote.astro'
 interface Props { slug: string }
 const item = MANGA.find((m) => m.slug === Astro.props.slug) as MangaItem
 if (!item) throw new Error(`src/data/manga/${Astro.props.slug}.ts がありません`)
@@ -42,6 +43,7 @@ const article = {
       <p class="manga-related"><a href={relatedHref} class="btn btn-primary btn-sm" data-track="cta_click" data-label={`manga_${item.slug}_related`}>{item.related.label.replaceAll('{brand}', SITE.name)}</a></p>
       <p class="muted small">根拠：{item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}</p>
       <p class="muted small">この漫画と解説は一般的な説明で、個別の事案についての法的な助言ではありません。</p>
+      <CoCreateNote from={`manga_${item.slug}`} />
       {others.length > 0 && (
         <p class="muted small">ほかの解説漫画：{others.map((m, i) => <>{i > 0 && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`manga_${item.slug}_other_${m.slug}`}>{m.title}</a></>)}</p>
       )}

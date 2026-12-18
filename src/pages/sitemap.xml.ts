@@ -12,7 +12,7 @@ import { abs } from '../seo'
 
 export const GET: APIRoute = () => {
   const pages: { path: string; lastmod?: string }[] = [
-    ...['/', '/partner/', '/lab/', '/tools/', '/guides/', '/company/', '/privacy/'].map((path) => ({ path })),
+    ...['/', '/ideas/', '/partner/', '/lab/', '/tools/', '/guides/', '/company/', '/privacy/'].map((path) => ({ path })),
     ...LAB.filter((i) => i.kind === 'service' && !i.closed).map((i) => ({ path: `/lab/${i.slug}/`, lastmod: i.startedAt })),
     ...TOOLS.filter((t) => !t.closed).map((t) => ({ path: `/tools/${t.slug}/`, lastmod: t.startedAt })),
     ...GUIDES.map((g) => ({ path: `/guides/${g.slug}/`, lastmod: g.publishedAt })),

@@ -48,7 +48,7 @@ const year = new Date().getFullYear()
         <a href={u("/")} class="logo"><img src={u("/logo/mark.svg")} alt="" width="34" height="34" />{SITE.nameEn}</a>
         <nav>
           <a href={u("/#services")}>サービス</a>
-          <a href={u("/partner/")}>サービスを作りたい方へ</a>
+          <a href={u("/ideas/")} data-track="cta_click" data-label="header_ideas">一緒に作る</a>
           <a href={u("/#about")}>About</a>
           <a href={u("/#contact")} class="nav-cta" data-track="cta_click" data-label="header_contact">お問い合わせ</a>
         </nav>
@@ -73,6 +73,7 @@ const year = new Date().getFullYear()
         <nav class="footer-col" aria-label="ご相談・読みもの">
           <h3>Resources</h3>
           <ul>
+            <li><a href={u("/ideas/")}>アイデアを一緒に形にする</a></li>
             <li><a href={u("/partner/")}>サービスを作りたい方へ</a></li>
             <li><a href={u("/guides/")}>読みもの</a></li>
             <li><a href={u("/#contact")}>お問い合わせ</a></li>
