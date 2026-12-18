@@ -19,6 +19,7 @@
 | `promo/queue/manga-<slug>.json` | 解説漫画の画像付き投稿（下の「画像付きの投稿」） |
 | `promo/posted.json` | 投稿済みの記録（自動で更新） |
 | `promo/stats.json` | フォロワー・ビュー等の数字の記録（自動で更新。下の「数字の記録」） |
+| `promo/news-posted.json` | 新着の自動投稿で出した案件の記録（自動で更新。下の「新着の自動投稿」） |
 | `scripts/promo/` | 検査・投稿・投稿案作成・トークン延長のスクリプト |
 
 ## リンク
@@ -93,12 +94,26 @@ Settings → Secrets and variables → Actions で登録します。
 | Secret | `ANTHROPIC_API_KEY` | 投稿案を作るClaude APIのキー |
 | Secret | `PROMO_PAT` | X のリフレッシュトークンと Threads のトークンを保存し直すための Fine-grained token（このリポジトリの Secrets: Read and write だけ） |
 | Variable | `PROMO_ENABLED` | `true` で投稿開始（それまでは内容を表示するだけ） |
+| Variable | `NEWS_ENABLED` | `true` で新着の自動投稿を開始（下の「新着の自動投稿」。それまでは予約の実行をしない） |
 
 最後に Settings → Actions → General で「Allow GitHub Actions to create and approve pull requests」をオンにします。
 
 ### 4. 試す
 
 Actions →「SNS投稿（毎朝7:30 JST）」→ Run workflow で日付を入れると、その日の投稿をすぐ出せます。`PROMO_ENABLED` が `true` でなければ、投稿せずに内容を表示するだけです。
+
+## 新着の自動投稿（実験枠 ops#53）
+
+e-Gov パブリック・コメントの**意見募集の新着**を、毎日 12:10（日本時間）に X と Threads へ自動で出します（`scripts/promo/news.mjs`、`.github/workflows/promo-news.yml`）。毎週の投稿案と違い、人が PR で読む手順はありません。そのかわり、事実は元のデータのまま組み立て、決まった検査に通ったものだけを出します。
+
+- **本文**：見出し（【意見募集の新着】）・題名・AI の1文（誰に関係するか。無くても出す）・締切・所管・案件番号・出典（「出典：e-Gov パブリック・コメント（メルーソフトが編集）」。公共データ利用規約 PDL1.0 の出典と編集の表示）。
+  X は URL を付けません（URL 付きは1本0.2ドル）。Threads には e-Gov の案件ページと、準備中ページ（`/lab/pubcome-watch/`、`utm_content=news`）のリンクを付けます。
+- **締切**：公式の日時のまま出します（23:59 は時刻を省き、0:00・12:00・17:00 などは時刻も出す）。0:00 締切は前の日が最後の日として数え、「（前の日まで）」を添えます。所管は問合せ先から電話番号を外した部局名です。
+- **自動で弾くもの**：締切まで `minDaysLeft`（5）日未満、公示から `lookbackDays`（3）日より前、出典の URL が公式のホストでないもの、X の280字・Threads の500字に入らないもの。AI の1文は、40字超・URL やドメイン・使わない表現・元のデータに無い数字（算用数字・漢数字）・元のデータに無い言い切り（義務・禁止・罰則など）があれば外して出します。
+- **件数と費用**：1日に意見募集2件まで（`promo/config.json` の `news.perDay`）。X は1本0.015ドルで月およそ0.9ドル、AI の1文は1件1円前後で月70円ほど。
+- **補助金（jGrants）**：作ってありますが止めています（`news.sources.hojokin: false`）。jGrants API の利用条件の本文をまだ確かめられていないためです。確かめたら `true` にします。
+- **始め方**：まず Actions →「新着の自動投稿」→ Run workflow（「ドライラン」にチェックのまま）で、実際の新着から作った本文をログで確かめます。よければ Variables に `NEWS_ENABLED` = `true` を足します。止めたいときは `false` にします。X・Threads のキーは毎朝の投稿と同じものを使います。
+- **確かめる**：Slack に投稿と失敗が届きます。RSS の形が変わって締切が読めなくなったときも警告が出ます。
 
 ## 守ること
 
