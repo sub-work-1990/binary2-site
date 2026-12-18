@@ -7,14 +7,21 @@ name: 試作の検査と自動マージ
 #   - 変更がファイルの「追加」だけで、どれも src/data/tools/<slug>.ts・src/data/lab/<slug>.ts・src/pages/tools/<slug>.astro
 #     （既存のページ・共通部分・設定・ワークフローに触れる PR は人がマージする）
 #   - ビルドと品質チェックが通っている
+#   - 鍵 GEMINI_API_KEY が登録されているときは、外部レビュー（別の会社の AI）が今のコミットで重大な指摘なし、
+#     または指摘が当たらないと確かめて「外部レビュー：確認済み」が付いている
 # 止めたいときは Variable を false にするか消す。PR に「見送り」ラベルを付けてもマージしない
+#
+# 根拠リンクの検査（どの PR でも）：変わったファイルの外部リンクを開き、404・410 なら落とす（scripts/check-links.mjs）
+# 外部レビュー（claude/ ブランチの PR・鍵があるときだけ）：Gemini が「法令と一次情報」の観点で差分を読み、PR にコメントする
+#   （scripts/external-review.mjs。main の版を動かし、PR のコードは動かさない。1つの PR で3回まで。モデルは Variable EXTERNAL_REVIEW_MODEL）
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
 
+# ラベルの付け外しで、外部レビューの途中の実行を止めないよう、コードの実行とラベルの実行を分ける
 concurrency:
-  group: prototype-${{ github.event.pull_request.number }}
+  group: prototype-${{ github.event.pull_request.number }}-${{ (github.event.action == 'labeled' || github.event.action == 'unlabeled') && 'label' || 'code' }}
   cancel-in-progress: true
 
 jobs:
@@ -22,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,10 +41,52 @@ jobs:
         env:
           SITE_URL: https://meru-soft.com
       - run: node scripts/check-prototypes.mjs --dist dist
+      - name: 根拠リンクが今開けるか（変わったファイルだけ）
+        if: github.event.action != 'labeled' && github.event.action != 'unlabeled'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[] | select(.status != "removed") | .filename' > changed.txt
+          grep -E '^src/' changed.txt > targets.txt || true
+          if [ -s targets.txt ]; then xargs node scripts/check-links.mjs < targets.txt; else echo "見るファイルなし"; fi
+
+  external-review:
+    if: >-
+      github.event.action != 'labeled' && github.event.action != 'unlabeled' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'claude/') &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      # main（PR の土台）の版のスクリプトを動かす。PR のコードは動かさない（鍵を渡すため）
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 外部レビュー
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODEL: ${{ vars.EXTERNAL_REVIEW_MODEL }}
+          PRICE_IN: ${{ vars.EXTERNAL_REVIEW_PRICE_IN }}
+          PRICE_OUT: ${{ vars.EXTERNAL_REVIEW_PRICE_OUT }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -f scripts/external-review.mjs ]; then node scripts/external-review.mjs; else echo "main にまだスクリプトが無い"; fi
 
   auto-merge:
-    needs: check
+    needs: [check, external-review]
     if: >-
+      always() && needs.check.result == 'success' &&
       vars.AUTO_MERGE_PROTOTYPES == 'true' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       startsWith(github.event.pull_request.head.ref, 'claude/') &&
@@ -69,11 +119,27 @@ jobs:
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: マージ
+      - name: 外部レビューが今のコミットで通っているか（鍵が無ければ見ない）
+        id: ext
         if: steps.files.outputs.ok == 'true'
+        env:
+          HAS_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+          CONFIRMED: ${{ contains(github.event.pull_request.labels.*.name, '外部レビュー：確認済み') }}
         run: |
+          if [ "$HAS_KEY" != "true" ] || [ "$CONFIRMED" = "true" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          line=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '.[].body' | grep -o "<!-- result sha:[0-9a-f]* verdict:[a-z]* -->" | tail -1)
+          echo "外部レビュー: ${line:-なし}"
+          if [ "$line" = "<!-- result sha:$SHA verdict:ok -->" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
+            echo "外部レビューが今のコミットで通っていないので、自動マージしない（人がマージする）"; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+      - name: マージ
+        id: merge
+        if: steps.files.outputs.ok == 'true' && steps.ext.outputs.ok == 'true'
+        run: |
+          # コードの実行とラベルの実行が両方ここに来ることがあるので、マージ済みなら何もしない
+          if [ "$(gh api "repos/$REPO/pulls/$PR" --jq .merged)" = "true" ]; then echo "マージ済み"; exit 0; fi
           gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA"
+          echo "merged=true" >> "$GITHUB_OUTPUT"
       - name: 公開（GITHUB_TOKEN のマージでは push の公開が動かないので、ここで起動する）
-        if: steps.files.outputs.ok == 'true'
+        if: steps.merge.outputs.merged == 'true'
         run: |
           gh workflow run deploy-cloudflare.yml --repo "$REPO" --ref main
