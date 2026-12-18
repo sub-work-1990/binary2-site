@@ -1,0 +1,70 @@
+---
+// 別枠（コンセプト外の孤立ページ）：ショート動画に使えるフリーBGM。サイト内のどこからもリンクしない（src/extra.ts の決まり）
+// 音と MIDI は scripts/bgm/make-bgm.mjs が public/extra/bgm/ に作る。ダウンロード・再生は GA4 の extra_use（label = bgm:<id>:mp3|mid|play）
+import Base from '../../layouts/Base.astro'
+import { BGM, extraOf } from '../../extra'
+import { u } from '../../site'
+
+const item = extraOf('bgm')
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+---
+<Base title="ショート動画に使えるフリーBGM（商用OK・クレジット不要・MIDI付き）" description={item.description} bare noindex={!!item.closed}>
+  <section class="section bgm">
+    <div class="container narrow">
+      <p class="eyebrow mono">Free BGM</p>
+      <h1>ショート動画に使えるフリーBGM</h1>
+      <p class="lead">プログラムだけで作曲した、オリジナルの短いBGMです。商用・非商用を問わず無料で使えて、クレジットの表記もいりません。MIDI もダウンロードできるので、DAW で音色や長さを変えて使えます。</p>
+
+      <ul class="tracks">
+        {BGM.map((t) => (
+          <li class="track">
+            <div class="track-head">
+              <h2>{t.title}<span class="muted small"> {t.titleEn}</span></h2>
+              <p class="muted small">{t.bpm} BPM · {mmss(t.seconds)}</p>
+            </div>
+            <p>{t.mood}</p>
+            <p class="muted small">向いている使い方：{t.use}</p>
+            <audio controls preload="none" src={u(`/extra/bgm/${t.id}.mp3`)} data-id={t.id}></audio>
+            <div class="dl">
+              <a class="btn btn-primary btn-sm" href={u(`/extra/bgm/${t.id}.mp3`)} download={`${t.id}.mp3`} data-track="extra_use" data-label={`bgm:${t.id}:mp3`}>MP3 をダウンロード</a>
+              <a class="btn btn-ghost btn-sm" href={u(`/extra/bgm/${t.id}.mid`)} download={`${t.id}.mid`} data-track="extra_use" data-label={`bgm:${t.id}:mid`}>MIDI をダウンロード</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <h2 class="sub">使うときの条件</h2>
+      <ul class="rules">
+        <li>無料です。個人・会社、商用・非商用を問わず使えます。連絡もいりません。</li>
+        <li>動画・配信・スライド・ゲーム・アプリ・お店の BGM などに使えます。切る・つなぐ・ループする・音色を変えるなどの加工もできます。</li>
+        <li>クレジットの表記はいりません（書いていただけるなら「BGM：MeruSoft」）。</li>
+        <li>しないでください：音源や MIDI をそのまま、または素材集として再配布・販売すること。自分の曲として音楽配信や、動画サイトの著作権の管理の仕組み（YouTube の Content ID など）に登録すること。</li>
+        <li>無保証です。曲は予告なく差し替えたり、公開をやめたりすることがあります。</li>
+      </ul>
+
+      <h2 class="sub">作り方</h2>
+      <p>コード進行と音階をもとにプログラムが音符を選び、エレピ・ベース・ベル・ドラムの音色も計算で作っています。サンプル音源や既存の曲は使っていません。同じ設定からは毎回同じ曲ができます。</p>
+    </div>
+  </section>
+  <script is:inline>
+    document.querySelectorAll('audio[data-id]').forEach((a) => {
+      a.addEventListener('play', () => {
+        if (window.gtag) window.gtag('event', 'extra_use', { label: `bgm:${a.dataset.id}:play`, page: location.pathname })
+      }, { once: true })
+    })
+  </script>
+</Base>
+
+<style>
+  .bgm h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 8px 0 16px; word-break: auto-phrase; }
+  .tracks { list-style: none; padding: 0; margin: 40px 0; display: grid; gap: 20px; }
+  .track { border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; background: #fff; display: grid; gap: 10px; }
+  .track-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .track h2 { font-size: 1.25rem; margin: 0; }
+  .track p { margin: 0; }
+  .track audio { width: 100%; }
+  .dl { display: flex; flex-wrap: wrap; gap: 10px; }
+  .dl .btn { margin-top: 0; }
+  .sub { font-size: 1.2rem; margin: 40px 0 12px; }
+  .rules { padding-left: 1.2em; display: grid; gap: 8px; }
+</style>

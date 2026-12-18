@@ -1,6 +1,7 @@
-// 解説漫画を縦型のショート動画（1080×1920・9:16、約25秒、音なし）にする。Instagram のリール・Threads・YouTube ショート・TikTok 用。
+// 解説漫画を縦型のショート動画（1080×1920・9:16、約25秒）にする。音は無音か、自作の BGM（--bgm）。Instagram のリール・Threads・YouTube ショート・TikTok 用。
 // make-images.mjs のあとに、Claude が手元で1回動かす（CI では動かさない。Playwright と ffmpeg が要る）。
-//   node scripts/manga/make-video.mjs <slug> <ChatGPT で作った漫画の画像（PNG/JPEG）>
+//   node scripts/manga/make-video.mjs <slug> <ChatGPT で作った漫画の画像（PNG/JPEG）> [--bgm <曲のid>]
+// --bgm：scripts/bgm/make-bgm.mjs で作った public/extra/bgm/<id>.mp3 を、頭0.3秒で立ち上げ・最後1.5秒で消して付ける
 // 漫画の画像から白い余白（コマの間）を見つけてコマを切り出し、右上から読む順に1コマずつ見せ、最後にまとめカード（card.jpg）を出す。
 // 出力：public/manga/<slug>/short.mp4
 // - 題名と話の番号は src/data/manga/<slug>.ts（MangaItem）から読む。法令の言い回しは card.jpg（make-images.mjs が作る）に任せる
@@ -13,15 +14,19 @@ import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
-const [slug, src] = process.argv.slice(2)
-if (!slug || !src) {
-  console.error('使い方: node scripts/manga/make-video.mjs <slug> <漫画の画像>')
+const argv = process.argv.slice(2)
+const bgmAt = argv.indexOf('--bgm')
+const bgmId = bgmAt >= 0 ? argv.splice(bgmAt, 2)[1] : ''
+const [slug, src] = argv
+if (!slug || !src || (bgmAt >= 0 && !bgmId)) {
+  console.error('使い方: node scripts/manga/make-video.mjs <slug> <漫画の画像> [--bgm <曲のid>]')
   process.exit(1)
 }
+const bgmFile = bgmId ? path.join(ROOT, 'public/extra/bgm', `${bgmId}.mp3`) : ''
 const dataFile = path.join(ROOT, 'src/data/manga', `${slug}.ts`)
 const outDir = path.join(ROOT, 'public/manga', slug)
 const cardFile = path.join(outDir, 'card.jpg')
-for (const f of [dataFile, cardFile, src]) {
+for (const f of [dataFile, cardFile, src, ...(bgmFile ? [bgmFile] : [])]) {
   if (!fs.existsSync(f)) {
     console.error(`${f} がありません（先に MangaItem を書き、make-images.mjs で card.jpg を作る）`)
     process.exit(1)
@@ -169,7 +174,8 @@ await browser.close()
 const out = path.join(outDir, 'short.mp4')
 const args = ['-y', '-loglevel', 'error']
 for (const s of slides) args.push('-loop', '1', '-framerate', String(FPS), '-t', String(s.sec), '-i', s.file)
-args.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo')
+if (bgmFile) args.push('-i', bgmFile)
+else args.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo')
 const filters = []
 let prev = '[0:v]'
 let offset = 0
@@ -181,9 +187,13 @@ for (let k = 1; k < slides.length; k++) {
 }
 filters.push(`${prev}format=yuv420p[vout]`)
 const total = slides.reduce((a, s) => a + s.sec, 0) - FADE_SEC * (slides.length - 1)
+// BGM：絵の長さで切り、頭と最後をフェード。曲は -16 LUFS なので、少し下げて文字を読む邪魔をしない
+filters.push(bgmFile
+  ? `[${slides.length}:a]atrim=0:${total.toFixed(2)},afade=t=in:d=0.3,afade=t=out:st=${(total - 1.5).toFixed(2)}:d=1.5,volume=-3dB,aformat=sample_rates=48000:channel_layouts=stereo[aout]`
+  : `[${slides.length}:a]anull[aout]`)
 args.push(
   '-filter_complex', filters.join(';'),
-  '-map', '[vout]', '-map', `${slides.length}:a`,
+  '-map', '[vout]', '-map', '[aout]',
   '-t', total.toFixed(2),
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-g', String(FPS * 2),
   '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
@@ -193,4 +203,4 @@ args.push(
 execFileSync('ffmpeg', args, { stdio: 'inherit' })
 fs.rmSync(tmp, { recursive: true, force: true })
 const mb = (fs.statSync(out).size / 1024 / 1024).toFixed(1)
-console.log(`${path.relative(ROOT, out)}（コマ ${panels.length}・${total.toFixed(1)}秒・${mb}MB）`)
+console.log(`${path.relative(ROOT, out)}（コマ ${panels.length}・${total.toFixed(1)}秒・${mb}MB・${bgmId ? `BGM ${bgmId}` : '音なし'}）`)
