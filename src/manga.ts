@@ -5,7 +5,7 @@
 // - 法令の正確な言い回しは、崩れやすい漫画の吹き出しではなく、まとめカードとこのページの本文に書く
 // - 登場人物はオリジナル。既存の作品・作家の名前や画風に触れない
 // - 根拠の1つ以上は公的機関のページ（scripts/check-prototypes.mjs が見る）
-// - 関係する無料ツールか準備中ページへ案内を1つ付ける（cta_click で数える）
+// - 関係する無料ツールか準備中ページへ案内を1つ付ける（cta_click で数える）。ツールに案内するときは、題材のサービスへの service も付ける
 export interface MangaItem {
   slug: string // URL（/manga/<slug>/）・画像の置き場（public/manga/<slug>/）・GA4 の label
   no: number // 話の番号（一覧の並びにも使う）
@@ -14,6 +14,9 @@ export interface MangaItem {
   description: string // 検索結果・一覧に出す1〜2文
   transcript: string[] // 漫画のセリフを順に（画像の代わりのテキスト。読み上げ・検索用）
   related: { label: string; href: string } // 案内先（サイト内は '/tools/<slug>/' のように書く）
+  // 有料のサービス（準備中ページ）への2つ目の案内。related が無料ツールで、題材のサービスがあるときだけ付ける
+  // （SNS から来た人を、ツールを経ずにサービスの紹介ページへも運ぶ。lead はボタンの上の一文）
+  service?: { lead: string; label: string; href: string }
   basis: { label: string; url: string }[]
   // まとめカード（card.jpg）の中身。scripts/manga/make-images.mjs が読む。points は3つ前後、1つ60字くらいまで
   card: { heading: string; points: string[]; cta: string; source: string }

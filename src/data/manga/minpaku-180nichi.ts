@@ -20,6 +20,11 @@ export default {
     'ミオ「カウンターで数えましょう！」',
   ],
   related: { label: '泊めた日数と残りを数える（無料ツール）', href: '/tools/minpaku-180/' },
+  service: {
+    lead: '2か月ごとの定期報告を毎回手で数えている方へ。予約一覧を貼るだけで、報告の数字と年180日を集計するサービスを準備しています。',
+    label: '民泊の定期報告アシスト（準備中）を見る',
+    href: '/lab/minpaku-report/',
+  },
   basis: [
     { label: '埼玉県「住宅宿泊事業法の概要」（180日・正午から翌日正午を1日）', url: 'https://www.pref.saitama.lg.jp/a0806/minpaku/jutaku-shukuhaku01.html' },
     { label: '埼玉県「住宅宿泊事業の定期報告」', url: 'https://www.pref.saitama.lg.jp/a0806/minpaku/jutaku-shukuhaku12.html' },
