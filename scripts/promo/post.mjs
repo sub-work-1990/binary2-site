@@ -1,6 +1,7 @@
 // 今日（日本時間）の投稿をXとThreadsに出す。GitHub Actionsから毎朝実行。
 // PROMO_ENABLED=true のときだけ本当に投稿し、それ以外は内容を表示するだけ（ドライラン）。
 // images（public/ からのパス）がある投稿は画像付きで出す。X は画像をアップロードして添付、Threads はサイトに公開済みの画像の URL を渡す。
+// video（public/ からの .mp4）がある投稿は、Threads だけ動画で出す（失敗したら images か文字で出し直す）。X は動画を使わない。
 //   node scripts/promo/post.mjs            今日の分
 //   node scripts/promo/post.mjs 2026-12-08 日付を指定（確認用）
 import { composeText, loadConfig, loadPosted, loadQueue, savePosted, todayJst, validate } from './lib.mjs'
@@ -36,12 +37,14 @@ for (const post of todays) {
     }
     const text = composeText(config, post, platform)
     const images = post.images ?? []
+    const video = platform === 'threads' ? post.video : undefined
     if (!enabled) {
-      console.log(`[dry-run] ${platform} ${post.id}${images.length ? `（画像 ${images.join(' ')}）` : ''}\n${text}\n`)
+      const media = video ? `（動画 ${video}）` : images.length ? `（画像 ${images.join(' ')}）` : ''
+      console.log(`[dry-run] ${platform} ${post.id}${media}\n${text}\n`)
       continue
     }
     try {
-      const id = platform === 'x' ? await postToX(text, images) : await postToThreads(text, images, post.text)
+      const id = platform === 'x' ? await postToX(text, images) : await postToThreads(text, images, post.text, video)
       posted[post.id][platform] = { id, at: new Date().toISOString() }
       console.log(`[ok] ${platform} ${post.id} → ${id}`)
       const where = platform === 'x' ? `X https://x.com/i/web/status/${id}` : platform === 'threads' ? 'Threads' : platform

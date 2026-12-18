@@ -48,7 +48,8 @@ async function uploadToX(token, img) {
 // 文字だけの投稿は、本文の最初の URL を Threads がリンクのプレビューにする。プレビューを作れないと公開で
 // 「invalid link attachment」（subcode 4279047）になる（2026-12-17 に実際に起きた）。そのときは1回だけ待って出し直し、
 // それでもだめなら URL を外した本文（plainText）で出して、その日の投稿を落とさない
-export async function postToThreads(text, images = [], plainText = null) {
+// 動画（video。public/ からの .mp4）は VIDEO のコンテナ。取り込みに時間がかかるので長めに待ち、だめなら images（無ければ文字）で出し直す
+export async function postToThreads(text, images = [], plainText = null, video = undefined) {
   const token = process.env.THREADS_TOKEN
   if (!token) throw new Error('THREADS_TOKEN が未設定です')
   const api = 'https://graph.threads.net/v1.0'
@@ -58,8 +59,9 @@ export async function postToThreads(text, images = [], plainText = null) {
     if (!res.ok || !c.id) throw new Error(`Threads作成 ${res.status}: ${JSON.stringify(c)}`)
     return c.id
   }
-  const config = images.length ? loadConfig() : null // 画像の URL（サイトのアドレス）を作るときだけ使う
+  const config = images.length || video ? loadConfig() : null // 画像・動画の URL（サイトのアドレス）を作るときだけ使う
   const create = async (body) => {
+    if (video) return container({ media_type: 'VIDEO', video_url: imageUrl(config, video), text: body })
     if (images.length === 0) return container({ media_type: 'TEXT', text: body })
     if (images.length === 1) return container({ media_type: 'IMAGE', image_url: imageUrl(config, images[0]), text: body })
     const children = []
@@ -69,7 +71,7 @@ export async function postToThreads(text, images = [], plainText = null) {
   const publish = async (body) => {
     const id = await create(body)
     // 公式は平均30秒待ってから公開をすすめている。リンクのプレビューの取り込みにも時間がかかるので、文字だけでも待つ
-    await waitFinished(api, token, id)
+    await waitFinished(api, token, id, video ? 300000 : 90000)
     const pub = await fetch(`${api}/me/threads_publish`, {
       method: 'POST',
       body: new URLSearchParams({ creation_id: id, access_token: token }),
@@ -81,6 +83,14 @@ export async function postToThreads(text, images = [], plainText = null) {
       throw e
     }
     return p.id
+  }
+  if (video) {
+    try {
+      return await publish(text)
+    } catch (e) {
+      console.error(`[warn] Threads の動画の投稿に失敗したので、${images.length ? '画像' : '文字'}で出し直します: ${String(e.message).slice(0, 200)}`)
+      video = undefined
+    }
   }
   try {
     return await publish(text)
@@ -97,10 +107,10 @@ export async function postToThreads(text, images = [], plainText = null) {
   return publish(plainText)
 }
 
-// コンテナの取り込みが終わる（status が FINISHED）まで待つ。最初に30秒、その後10秒ごとに最大90秒まで
-async function waitFinished(api, token, id) {
+// コンテナの取り込みが終わる（status が FINISHED）まで待つ。最初に30秒、その後10秒ごとに最大 maxWait（既定90秒、動画は300秒）まで
+async function waitFinished(api, token, id, maxWait = 90000) {
   await new Promise((r) => setTimeout(r, 30000))
-  for (let waited = 30000; waited < 90000; waited += 10000) {
+  for (let waited = 30000; waited < maxWait; waited += 10000) {
     const res = await fetch(`${api}/${id}?fields=status,error_message&access_token=${encodeURIComponent(token)}`)
     const s = await res.json().catch(() => ({}))
     if (!res.ok || s.status === 'FINISHED' || s.status === 'PUBLISHED') return

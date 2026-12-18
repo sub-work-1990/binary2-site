@@ -14,7 +14,8 @@ export function loadConfig() {
 
 /**
  * キューは promo/queue/<週の初日>.json（毎週の投稿案）と promo/queue/manga-<slug>.json（解説漫画など、別に足す投稿）。
- * 各ファイルは { posts: [{ date, service, text, link, path?, images? }] }
+ * 各ファイルは { posts: [{ date, service, text, link, path?, images?, video? }] }
+ * video（public/ からの .mp4。例 /manga/<slug>/short.mp4）は Threads だけ動画で出す（X は images か文字のまま）
  * id は posted.json のキー。週のファイルは以前からの形（日付-サービス-順番）のまま、それ以外はファイル名も入れて重ならないようにする
  */
 export function loadQueue() {
@@ -171,6 +172,10 @@ export function validate(config, posts, today = todayJst()) {
           else if (p.date >= today && !fs.existsSync(imageFile(img))) errors.push(`${where}: images「${img}」のファイルが public/ にない`)
         }
       }
+    }
+    if (p.video !== undefined) {
+      if (typeof p.video !== 'string' || !/^\/([a-z0-9-]+\/)*[a-z0-9-]+\.mp4$/.test(p.video)) errors.push(`${where}: video「${p.video}」は public/ からの .mp4 のパスで書く（例 /manga/<slug>/short.mp4）`)
+      else if (p.date >= today && !fs.existsSync(imageFile(p.video))) errors.push(`${where}: video「${p.video}」のファイルが public/ にない`)
     }
     if (typeof p.text !== 'string') continue
     if (/https?:\/\//.test(p.text)) errors.push(`${where}: URLは本文に書かず link: true にする（UTMを自動で付けるため）`)
