@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
-import { SERVICES, SKILLS, TRACK, STRENGTHS, u } from '../site'
+import { SERVICES, SKILLS, RESULTS, STRENGTHS, SMALL_REQUESTS, u } from '../site'
 import ContactForm from '../components/ContactForm.astro'
 import { TOOLS } from '../tools'
 import { MANGA } from '../manga'
@@ -15,7 +15,7 @@ const CONCEPT = [
   { title: '現場の「ちょっと面倒」を減らす。', body: '法律やガイドラインで決まっている確認、書類づくり、外国語での案内。毎回同じなのに気を抜けない作業を、AIが読み取り、チェックし、言い換えます。' },
 ]
 ---
-<Base description="メルーソフト（MeruSoft）は、AIとWebで小さな業務課題を解くサービスをつくる個人の開発スタジオです。準備中のサービス、事業者向けの無料ツール、サービスを作りたい方との共同開発をご案内しています。">
+<Base description="メルーソフト（MeruSoft）は、AIとWebで小さな業務課題を解くサービスをつくる少人数の開発スタジオです。準備中のサービス、事業者向けの無料ツール、サービスを作りたい方との共同開発をご案内しています。">
   <section id="top" class="home-hero">
     <div class="container home-hero-inner">
       <p class="home-hero-eyebrow display">MeruSoft / indie software studio</p>
@@ -146,11 +146,11 @@ const CONCEPT = [
         <p>メルーソフトについて</p>
       </div>
       <div>
-        <h3 class="home-catch reveal">作るだけでなく、<br class="pc" />売上を立てて続けるところまで。</h3>
-        <p class="muted reveal">SIerとデータサイエンスの現場を経て、副業でSaaSを立ち上げ、運用してきました。</p>
+        <h3 class="home-catch reveal">手作業を、仕組みに。<br class="pc" />作って、運用して、続けるところまで。</h3>
+        <p class="muted reveal">いろいろな案件を経験してきた少人数のチームです。業務の自動化を得意とし、自分たちでもサービスを立ち上げて運用しています。</p>
         <ol class="home-track">
-          {TRACK.map((t) => (
-            <li class="reveal"><h4>{t.stage}</h4><p class="muted">{t.body}</p></li>
+          {RESULTS.map((t) => (
+            <li class="reveal"><h4>{t.title}</h4><p class="muted">{t.body}</p></li>
           ))}
         </ol>
         <div class="home-strengths">
@@ -166,6 +166,12 @@ const CONCEPT = [
               <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
             </div>
           ))}
+        </div>
+        <p class="home-note muted">メンバーは、業務システムの開発（SIer）やデータ分析の現場も経験しています。</p>
+        <div class="home-consult reveal">
+          <h4>小さなご依頼も、お気軽に</h4>
+          <ul>{SMALL_REQUESTS.map((r) => <li>{r}</li>)}</ul>
+          <a href="#contact" class="btn btn-primary" data-track="cta_click" data-label="home_about_consult">まずは無料で相談する</a>
         </div>
       </div>
     </div>

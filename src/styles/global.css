@@ -193,13 +193,13 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 @media (max-width: 600px) { .contact-form .field-row { grid-template-columns: 1fr; } }
 
 /* track record / strengths / plans */
-.track { list-style: none; padding: 0; margin: 0 0 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: t; }
+.track { list-style: none; padding: 0; margin: 0 0 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: t; }
 .track li { position: relative; padding: 28px 24px 0 0; border-top: 2px solid var(--line); }
 .track li::before { content: ""; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); }
 .track li:last-child { border-top-color: var(--sky); }
 .track h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
 .track p { margin: 0; font-size: .92rem; }
-.strengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.strengths { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
 .skills-4 { grid-template-columns: repeat(4, 1fr); }
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
 .plan { border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; background: #fff; display: flex; flex-direction: column; }
@@ -341,7 +341,11 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .home-track li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); }
 .home-track li:last-child { padding-bottom: 0; }
 .home-track li:last-child::before { background: var(--accent); }
-.home-strengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.home-strengths { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.home-note { font-size: .88rem; margin: 20px 0 0; }
+.home-consult { margin-top: 48px; padding: 28px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); background: #fff; }
+.home-consult h4 { font-size: 1.08rem; font-weight: 600; color: var(--navy); margin: 0 0 12px; }
+.home-consult ul { margin: 0 0 20px; padding-left: 1.2em; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 24px; font-size: .95rem; }
 .home-strengths > div { background: var(--bg-alt); border-radius: var(--radius); padding: 22px; }
 .home-sub { font-size: .95rem; color: var(--muted); font-weight: 600; letter-spacing: .04em; margin: 56px 0 16px; }
 #about .skill-group { border-top-color: var(--accent); }
@@ -366,7 +370,7 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 @media (max-width: 600px) {
   .home-hero { padding: 88px 0 40px; }
   .home-news { margin-top: 56px; flex-wrap: wrap; gap: 8px 12px; padding: 14px 16px; }
-  .home-tools-grid { grid-template-columns: 1fr; }
+  .home-tools-grid, .home-consult ul { grid-template-columns: 1fr; }
   .home-points li { grid-template-columns: 48px 1fr; }
   .home-form-card { padding: 4px 18px 22px; }
 }

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
-import { SITE, SERVICES, TRACK, STRENGTHS, u } from '../site'
+import { SITE, SERVICES, RESULTS, STRENGTHS, u } from '../site'
 import ContactForm from '../components/ContactForm.astro'
 import { GUIDES } from '../guides'
 
@@ -57,7 +57,7 @@ const steps = [
 
 const faqs = [
   { q: 'Webの知識がまったくなくても大丈夫ですか？', a: 'はい。専門用語を使わずにご説明し、決めていただくことは選択肢の形でお伝えします。' },
-  { q: '相見積もりの金額に合わせてもらえますか？', a: 'はい。他社のお見積もりをお見せいただければ、そのうちいちばん低い金額で、同じ内容をお受けします。営業担当や管理部門を持たず、一人で企画から運用まで担当しているためです。見積もりの範囲が同じかを確認し、お受けできない場合はその旨をお伝えします。' },
+  { q: '相見積もりの金額に合わせてもらえますか？', a: 'はい。他社のお見積もりをお見せいただければ、そのうちいちばん低い金額で、同じ内容をお受けします。少人数でAIを使って速く作り、大きな利益を求めていないためです。見積もりの範囲が同じかを確認し、お受けできない場合はその旨をお伝えします。' },
   { q: '初期費用0円とはどういう仕組みですか？', a: '開発費の代わりに、公開後の売上の10%を、サービスが続くあいだいただく形です。開発だけでなく、公開後の改善にも引き続き関わります。' },
   { q: '途中でレベニューシェアをやめることはできますか？', a: 'はい。一括でお支払いいただくことで、売上の受け取りを終えて手を引くことができます。金額は、それまでの売上と今後の見込みをもとにご相談して決めます。' },
   { q: '初期費用0円は、どんな相談でも受けてもらえますか？', a: `いいえ。長く売上が見込めるか、${SITE.name}が面白いと思えて一緒に作りたいテーマかで判断します。合わない場合は、通常プランでのお見積もりをご提案します。` },
@@ -137,7 +137,7 @@ const faqs = [
       <div class="section-head">
         <p class="eyebrow mono">04 — Works</p>
         <h2>メルーソフトが作ったサービス</h2>
-        <p class="muted">7つのサービスを、企画から開発、決済、LPまで一人で作りました。同じ進め方であなたのサービスも作れます。</p>
+        <p class="muted">7つのサービスを、企画から開発、決済、LPまで自分たちで作りました。同じ進め方であなたのサービスも作れます。</p>
       </div>
       <div class="mini-works">
         {SERVICES.map((s) => (
@@ -193,12 +193,12 @@ const faqs = [
     <div class="container">
       <div class="section-head">
         <p class="eyebrow mono">07 — Why MeruSoft</p>
-        <h2>サービスを運営してきた開発者だから</h2>
-        <p class="muted">SIerとデータサイエンスの現場を経て、副業でSaaSを立ち上げ、運用してきました。</p>
+        <h2>自分たちでもサービスを運営しているから</h2>
+        <p class="muted">いろいろな案件を経験してきた少人数のチームです。業務の自動化を得意とし、自分たちのサービスも運用しています。</p>
       </div>
       <ol class="track">
-        {TRACK.map((t) => (
-          <li><h3>{t.stage}</h3><p class="muted">{t.body}</p></li>
+        {RESULTS.map((t) => (
+          <li><h3>{t.title}</h3><p class="muted">{t.body}</p></li>
         ))}
       </ol>
       <div class="strengths">
