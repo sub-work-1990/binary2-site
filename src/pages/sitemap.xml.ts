@@ -14,7 +14,7 @@ import { abs } from '../seo'
 
 export const GET: APIRoute = () => {
   const pages: { path: string; lastmod?: string }[] = [
-    ...['/', '/ideas/', '/partner/', '/lab/', '/tools/', '/guides/', '/company/', '/privacy/'].map((path) => ({ path })),
+    ...['/', '/ideas/', '/partner/', '/lab/', '/tools/', '/guides/', '/templates/', '/company/', '/privacy/'].map((path) => ({ path })),
     // 業界別の窓口
     ...AREAS.map((a) => ({ path: `/${a.slug}/` })),
     ...LAB.filter((i) => i.kind === 'service' && !i.closed).map((i) => ({ path: `/lab/${i.slug}/`, lastmod: i.startedAt })),

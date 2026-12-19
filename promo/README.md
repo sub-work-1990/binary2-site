@@ -8,6 +8,8 @@
 2. 読んで問題なければマージします。直したい文は PR の Files changed から編集できます。
 3. あとは毎朝7:30（日本時間）にXとThreadsへ自動で投稿されます。
 
+同じ日に2本以上あるとき（毎週の投稿・漫画・告知が重なる日）は、続けて出さずに `postGapMinutes`（10）分ずつ間をあけます。
+
 マージしなかった週は投稿されません。止めたいときは、リポジトリの Variables で `PROMO_ENABLED` を `false` にします。
 
 ## ファイル
@@ -17,6 +19,7 @@
 | `promo/config.json` | サービスごとの対象者・紹介文・話題、使わない表現、リンク付き投稿の上限 |
 | `promo/queue/<月曜の日付>.json` | その週の投稿。`date`・`service`・`text`・`link`（Xにリンクを付けるか）・`path`（任意。リンク先のページ）・`images`（任意。画像） |
 | `promo/queue/manga-<slug>.json` | 解説漫画の画像付き投稿（下の「画像付きの投稿」） |
+| `promo/queue/booth-templates.json` | BOOTH の Excel テンプレートの告知（決まった文。`service` は `templates`、リンク先は `/templates/`） |
 | `promo/posted.json` | 投稿済みの記録（自動で更新） |
 | `promo/stats.json` | フォロワー・ビュー等の数字の記録（自動で更新。下の「数字の記録」） |
 | `promo/news-posted.json` | 新着の自動投稿で出した案件の記録（自動で更新。下の「新着の自動投稿」） |
@@ -27,7 +30,7 @@
 投稿の末尾には、サイト（meru-soft.com）へのリンクが自動で付きます。本文にURLは書きません。
 
 - **Threads**：無料なので毎回付けます（本文で「詳しく」と案内していなければ「詳しくは」を添えます）。
-- **X**：URL付き投稿が1本0.2ドルのため、`link: true` の投稿だけ。週 `xLinkPostsPerWeek`（2）本までです。週の中で一番サイトに合う投稿を `link: true` にします。
+- **X**：URL付き投稿が1本0.2ドルのため、`link: true` の投稿だけ。週 `xLinkPostsPerWeek`（2）本までで、**全部のファイルを合わせて**数えます。週の中で一番サイトに合う投稿を `link: true` にします。告知など別のファイルで `link: true` を使った週は、金曜の投稿案はその分を引いた本数だけ `link: true` にします。
 - **リンク先**：投稿に `path`（例 `/tools/roudou-joken-meiji/`）があれば `https://meru-soft.com` + path、なければ `config.json` のサービスの `url`。話題に合う無料ツール（`/tools/<slug>/`）や準備中ページ（`/lab/<slug>/`）に向けると、読んだ人がそのまま使えます。path は `/` で始まり `/` で終わる形で書き、サイトに無いページだと検査で落ちます。投稿案のPRで、話題に合う path を書き足してください。
 - **計測**：リンクには `utm_source=x|threads`、`utm_medium=social`、`utm_campaign=<サービスID>` が付き、GA4で投稿からの流入を見られます（path を変えても campaign はサービスID）。
 

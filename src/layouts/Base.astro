@@ -75,6 +75,7 @@ const year = new Date().getFullYear()
             <li><a href={u("/lab/")}>準備中のサービス</a></li>
             <li><a href={u("/tools/")}>無料ツール</a></li>
             <li><a href={u("/manga/")}>解説漫画</a></li>
+            <li><a href={u("/templates/")}>Excel テンプレート</a></li>
             {AREAS.map((a) => <li><a href={u(`/${a.slug}/`)} data-track="cta_click" data-label={`footer_area_${a.slug}`}>{a.name}</a></li>)}
           </ul>
         </nav>

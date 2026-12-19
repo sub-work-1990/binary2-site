@@ -27,7 +27,10 @@ const offset = Math.round(new Date(`${monday}T00:00:00Z`).getTime() / (7 * 86400
 const plan = dates.map((date, i) => ({ date, service: serviceIds[(i + offset) % serviceIds.length] }))
 
 // X のリンク（link: true）は url のあるサービスだけ、週の上限まで。Threads は lib.mjs が毎回リンクを付ける
-let linkBudget = config.xLinkPostsPerWeek
+// 別のファイル（告知・漫画など promo/queue/<名前>.json）でその週に使っている分は先に引く。作り直す週のファイル自身は数えない
+const weeklyFile = `${monday}.json`
+const usedElsewhere = loadQueue().filter((p) => p.link && p.file !== weeklyFile && dates.includes(p.date)).length
+let linkBudget = Math.max(0, config.xLinkPostsPerWeek - usedElsewhere)
 for (const p of plan) {
   p.link = Boolean(config.services[p.service].url) && linkBudget > 0
   if (p.link) linkBudget--

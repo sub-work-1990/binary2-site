@@ -28,8 +28,17 @@ if (!todays.length) {
 
 let failed = 0
 const report = [] // Slack に知らせる行
+// 同じ日に2本以上あるとき（毎週の投稿＋漫画＋告知など）は、続けて出さずに postGapMinutes ずつ間をあける。
+// 間に止まっても出した分が二重にならないよう、投稿のたびに posted.json に書く
+const gapMs = (config.postGapMinutes ?? 0) * 60_000
+let postedSomething = false
 for (const post of todays) {
   posted[post.id] ??= {}
+  const pending = config.platforms.some((pl) => !posted[post.id][pl])
+  if (enabled && pending && postedSomething && gapMs > 0) {
+    console.log(`${config.postGapMinutes}分待ってから次の投稿を出します`)
+    await new Promise((r) => setTimeout(r, gapMs))
+  }
   for (const platform of config.platforms) {
     if (posted[post.id][platform]) {
       console.log(`[skip] ${post.id} ${platform}: 投稿済み`)
@@ -46,6 +55,8 @@ for (const post of todays) {
     try {
       const id = platform === 'x' ? await postToX(text, images) : await postToThreads(text, images, post.text, video)
       posted[post.id][platform] = { id, at: new Date().toISOString() }
+      savePosted(posted)
+      postedSomething = true
       console.log(`[ok] ${platform} ${post.id} → ${id}`)
       const where = platform === 'x' ? `X https://x.com/i/web/status/${id}` : platform === 'threads' ? 'Threads' : platform
       report.push(`${where}：${text.split('\n')[0].slice(0, 60)}…`)

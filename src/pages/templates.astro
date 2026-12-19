@@ -1,0 +1,112 @@
+---
+// Excel テンプレート（BOOTH で有料販売している管理表）の紹介。説明は tools の templates/<名前>/product-page.md に合わせる。
+// 購入・ダウンロードは BOOTH（外部）。このページはリンクを置くだけで、外へ fetch しない。画像は public/templates/ に置いた表紙。
+// BOOTH へのリンクには utm を付け、GA4 では cta_click（label = templates_<名前>_booth）で数える。
+// 日程・罰則の数字は根拠の URL と確かめた日を添える。受付の締切の時刻は国交省のページに書かれていないので書かない（2026-12-20 確認）
+import Base from '../layouts/Base.astro'
+import { u } from '../site'
+
+const CHECKED_AT = '2026年12月20日'
+const booth = (item: string, campaign: string) =>
+  `https://meru-soft.booth.pm/items/${item}?utm_source=meru-soft&utm_medium=referral&utm_campaign=${campaign}&utm_content=templates`
+
+const items = [
+  {
+    id: 'nyusatsu-shikaku',
+    name: '入札参加資格の更新・提出書類管理表',
+    lead: '国・県・市など、発注機関ごとにばらばらな入札参加資格の有効期間・定期受付の日程・提出書類を、1つのファイルで管理する表です。',
+    worries: [
+      '国・県・市の入札参加資格を、担当者の記憶とカレンダーで回している',
+      '定期受付の締切や、その前の「パスワード発行の申請」に気づくのが遅れた',
+      '「到達日から3か月以内」の証明書を早く取りすぎて、取り直しになった',
+      '本店を移したのに、どの発注機関に変更届を出したか分からなくなった',
+    ],
+    features: [
+      '発注機関ごとに有効期間と次の定期受付の日程を入れると、「事前手続き」「受付前」「受付中」「締切後」「至急（30日以内）」「期限切れ」などを色で表示',
+      '「次にやること」を1行で表示（例：事前手続き（ID・パスワードの発行など）を2026/12/28までに済ませる）',
+      '提出書類ごとに「到達日から○か月以内」「○年○月○日以降の発行」の条件に合うかを判定（使える／取り直し／未取得）',
+      '商号・代表者・所在地などを変えた日を入れると、変更届を出していない発注機関を表示',
+      '期限の近いものを日付の順に並べた「次にやること」シートと、根拠と出典のシートつき',
+    ],
+    contents: '7シート（はじめに／次にやること／資格一覧（50機関）／提出書類（100行）／会社の情報／設定／根拠と出典）。Excel で動作を確認しています（Googleスプレッドシートでも開けますが、表示や計算の一部が異なる場合があります）。',
+    forWhom: '国・県・市など複数の発注機関の入札参加資格を持っている（取りたい）中小企業・個人事業主。物品・役務、建設工事、測量・建設コンサルタント等の資格を、総務・経理の1〜2人で回している会社。',
+    booth: booth('9434295', 'nyusatsu-shikaku'),
+    image: '/templates/nyusatsu-shikaku.jpg',
+    imageAlt: '入札参加資格の更新・提出書類管理表の表紙',
+  },
+  {
+    id: 'zairyu-kanri',
+    name: '外国人スタッフの在留期限・届出管理表',
+    lead: '外国人スタッフの在留期限と、ハローワークへの外国人雇用状況の届出の期限を、1枚で見張る表です。',
+    worries: [
+      '在留カードの期限を、気づいたら本人まかせにしている',
+      'ハローワークへの「外国人雇用状況の届出」の期限を毎回調べ直している',
+      'スタッフが増えて、誰がいつ更新なのか頭に入らなくなってきた',
+    ],
+    features: [
+      '在留期間の満了日を入れると、残り日数と「至急（30日以内）」「申請の時期（90日以内）」「申請中」「期限切れ」を色で表示',
+      '「次にやること」を1行で表示（例：更新申請の準備を本人と確認／退職の届出 2026/12/10まで）',
+      '入社・退職のハローワークへの届出の期限を、雇用保険の加入・非加入から計算',
+      '更新申請中の人は「申請中」と表示し、特例期間（満了日から2か月）を過ぎたら「要確認」に切り替え',
+      '留学・家族滞在の人の資格外活動許可の確認漏れをお知らせ。届出・罰則の早見表つき（出典URLを記載）',
+    ],
+    contents: '4シート（はじめに／スタッフ一覧（100人分）／設定／手続きの早見表）。Googleスプレッドシートでもそのまま使えます（ファイルをGoogleドライブで開くだけ）。',
+    forWhom: '外国人スタッフを数名〜数十名雇っている飲食店・介護施設・工場・ホテル・小売店。人事担当がいない、または兼任の事業所。',
+    booth: booth('9444185', 'zairyu-kanri'),
+    image: '/templates/zairyu-kanri.jpg',
+    imageAlt: '外国人スタッフの在留期限・届出管理表の表紙',
+  },
+]
+---
+<Base title="Excel テンプレート（入札参加資格・在留期限の管理表）" description="入札参加資格の更新・提出書類と、外国人スタッフの在留期限・届出の期限を管理する Excel の表です。各980円・マクロなし。BOOTH で販売しています。" breadcrumbs={[{ name: 'Excel テンプレート', path: '/templates/' }]}>
+  <section class="section page">
+    <div class="container narrow">
+      <p class="eyebrow mono">Templates</p>
+      <h1 class="page-title">Excel テンプレート</h1>
+      <p class="lead">期限と書類の見落としを防ぐための、管理表の Excel ファイルです。どちらも980円（ダウンロード商品・マクロなし）で、BOOTH（pixiv のショップ）で販売しています。購入とダウンロードは BOOTH のページで行います。</p>
+      <p class="muted small">表は社内の管理を助けるためのもので、申請の代行や法的な助言は行いません。受付の期間・提出書類・届出の決まりは変わることがあるので、入力の前に各発注機関・提出先の最新の案内で確かめてください。内容は2026年12月時点の公的資料にもとづきます。更新版を出したときは同じ BOOTH のページで配布します（購入済みの方は再ダウンロードできます）。</p>
+
+      {items.map((it) => (
+        <article id={it.id} class="card template-card">
+          <h2>{it.name}</h2>
+          <img src={u(it.image)} alt={it.imageAlt} width="600" height="600" loading="lazy" class="template-cover" />
+          <p>{it.lead}</p>
+          <h3>こんなことはありませんか</h3>
+          <ul>{it.worries.map((w) => <li>{w}</li>)}</ul>
+          <h3>できること</h3>
+          <ul>{it.features.map((f) => <li>{f}</li>)}</ul>
+          <p class="small"><strong>中身：</strong>{it.contents}</p>
+          <p class="small"><strong>こんな方に：</strong>{it.forWhom}</p>
+          {it.id === 'nyusatsu-shikaku' && (
+            <p class="small">いま近い日程の例：国土交通省の建設工事・測量・建設コンサルタント等業務の競争参加資格（令和9・10年度）の定期受付は、インターネット一元受付が令和9年1月15日まで。その前に、令和8年12月28日までにパスワード発行の申請を終えておく必要があり、前回の定期受付のパスワードは使えません（物品・役務は対象外で、別の窓口です）。（{CHECKED_AT}に<a href="https://www.mlit.go.jp/chotatsu/shikakushinsa/index.html" rel="noopener">国土交通省「競争参加資格審査」</a>で確認。締切の時刻などは同じページで確かめてください）</p>
+          )}
+          {it.id === 'zairyu-kanri' && (
+            <p class="small">在留期限が切れたまま働いてもらうと、会社が不法就労助長罪（入管法第73条の2）に問われるおそれがあります。法定刑は今は3年以下の拘禁刑または300万円以下の罰金（併科あり）で、2027年4月1日から5年以下の拘禁刑または500万円以下の罰金（併科あり）に引き上げられます。（{CHECKED_AT}に<a href="https://laws.e-gov.go.jp/law/326CO0000000319" rel="noopener">e-Gov 法令検索「出入国管理及び難民認定法」</a>で確認）</p>
+          )}
+          <p class="template-actions">
+            <a href={it.booth} rel="noopener" class="btn btn-primary" data-track="cta_click" data-label={`templates_${it.id}_booth`}>BOOTH で見る（980円）</a>
+          </p>
+          {it.id === 'nyusatsu-shikaku' && (
+            <p class="muted small">あわせて：<a href={u('/guides/nyusatsu-sagashikata/')} data-track="cta_click" data-label="templates_nyusatsu-shikaku_guide">入札情報の探し方（読みもの）</a> ／ 新着の入札を毎朝AIが採点してメールで届ける<a href={u('/lab/nyusatsu-alert/')} data-track="cta_click" data-label="templates_nyusatsu-shikaku_lab">入札アラートAI（準備中のサービス）</a></p>
+          )}
+          {it.id === 'zairyu-kanri' && (
+            <p class="muted small">あわせて：<a href={u('/tools/zairyu-koushin-kigen/')} data-track="cta_click" data-label="templates_zairyu-kanri_tool_zairyu">在留期間更新の申請はいつから？（無料ツール）</a> ／ <a href={u('/tools/gaikokujin-todokede-kigen/')} data-track="cta_click" data-label="templates_zairyu-kanri_tool_todokede">外国人雇用状況の届出の期限計算（無料ツール）</a> ／ 在留期限を前もってメールで知らせる<a href={u('/lab/zairyu-reminder/')} data-track="cta_click" data-label="templates_zairyu-kanri_lab">在留期限リマインダー（準備中のサービス）</a></p>
+          )}
+        </article>
+      ))}
+
+      <p class="muted small">デジタル商品のため、購入後の返品・キャンセルはお受けしていません（ファイルに不具合があるときはご連絡ください）。購入者の事業所内で自由に使用・改変できます。再配布・転売はご遠慮ください。期限が土日祝日にあたる場合の扱いは、各発注機関・提出先にご確認ください。</p>
+      <p class="muted small"><a href={u('/tools/')}>無料ツールの一覧</a> ／ <a href={u('/guides/')}>読みもの</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .template-card { margin: 0 0 32px; }
+  .template-card h2 { font-size: 1.4rem; margin: 0 0 16px; }
+  .template-card h3 { font-size: 1rem; margin: 20px 0 8px; }
+  .template-card ul { padding-left: 1.2em; margin: 0; }
+  .template-card li { margin: 4px 0; }
+  .template-cover { display: block; width: min(320px, 100%); height: auto; border: 1px solid var(--line); border-radius: 8px; margin: 0 0 16px; }
+  .template-actions { margin: 20px 0 8px; }
+</style>
