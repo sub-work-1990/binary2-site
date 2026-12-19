@@ -1,0 +1,32 @@
+// 業界別の窓口ページ（/<slug>/。src/pages/[area].astro）。その業界の人が業界の言葉で探して、準備中のサービス・無料ツール・
+// 解説漫画・相談窓口に1か所で行き着けるようにする。小さな会社のサイトが広告なしで問い合わせを得ている形
+// （1業界・買える物・相談窓口）を、いまのドメインの中で作るためのもの。
+// - どの窓口に並ぶかは slug の頭で決める（prefixes。例：minpaku で始まる LP・ツール・漫画は民泊の窓口に並ぶ）。
+//   新しく作る LP・ツール・漫画は、業界の頭をそろえて slug を付ける
+// - 法令の中身は窓口に書き足さず、根拠つきで確かめてある各ページ（漫画の説明文・ツール・LP）から引く
+// - 相談フォームの source は area_<slug>（GA4 の contact_submit で数える）
+export interface Area {
+  slug: string // 窓口ページの URL（/<slug>/）
+  name: string // 業界の呼び名（パンくず・フッター・各ページからの案内に出す。例：民泊の方へ）
+  prefixes: string[] // この頭で始まる slug（またはちょうど同じ slug）が窓口に並ぶ
+  title: string // <title>
+  description: string // 検索結果に出す説明
+  eyebrow: string // 見出しの上の英字
+  heading: string // h1（改行は \n）
+  lead: string // h1 の下の文。{brand} は屋号に置き換わる
+  consultHeading: string // 相談の節の見出し
+  consultLead: string // 相談の節の書き出し（「たとえば：」まで）
+  examples: string[] // 作れる仕組みの例
+  experts: string // 代行・法律の判断の相談先（FAQ に入る）
+  faqs: { q: string; a: string }[] // 業界ごとの FAQ（相談の費用・金額・代行の3つはページが足す）
+  order: number // フッターでの並び
+}
+
+// 1業界ごとに src/data/areas/<slug>.ts に置く（export default { ... } satisfies Area）
+const modules = import.meta.glob<{ default: Area }>('./data/areas/*.ts', { eager: true })
+export const AREAS: Area[] = Object.values(modules)
+  .map((m) => m.default)
+  .sort((a, b) => a.order - b.order)
+
+export const areaOf = (slug: string): Area | undefined =>
+  AREAS.find((a) => a.prefixes.some((p) => slug === p || slug.startsWith(`${p}-`)))

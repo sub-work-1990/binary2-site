@@ -384,6 +384,8 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .cocreate-note { margin: 32px 0 8px; padding: 18px 20px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: #fff; }
 .cocreate-note .cocreate-title { margin: 0 0 6px; font-weight: 600; }
 .cocreate-note p.muted { margin: 0 0 10px; }
+.cocreate-note .cocreate-area { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); }
+.home-areas { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 28px 0 0; }
 .ideas-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .ideas-split h3 { margin: 0 0 10px; font-size: 1rem; }
 .ideas-themes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
@@ -402,3 +404,4 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .guide-mail { white-space: pre-wrap; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: .88rem; line-height: 1.7; overflow-x: auto; margin: 0 0 12px; }
 .guide-cta a:not(.btn) { color: var(--accent); text-decoration: underline; }
 .guide-cta + p { margin-top: 16px; }
+.area-steps { margin: 36px 0 10px; font-size: 1.05rem; }

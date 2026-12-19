@@ -75,7 +75,7 @@ const hasArt = existsSync(join(process.cwd(), 'public', art))
 
   <section class="section lab-basis">
     <div class="container narrow">
-      <CoCreateNote from={`lab_${item.slug}`} />
+      <CoCreateNote from={`lab_${item.slug}`} slug={item.slug} />
       {item.basis.length > 0 && <p class="muted small">参考にした公的な情報：
         {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
       </p>}

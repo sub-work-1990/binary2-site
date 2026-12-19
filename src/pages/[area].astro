@@ -1,0 +1,146 @@
+---
+// 業界別の窓口ページ（/<slug>/）。中身は src/data/areas/<slug>.ts、仕組みは src/areas.ts。
+// その業界の準備中のサービス・無料ツール・解説漫画をまとめ、「業務に合わせた仕組みの相談」の窓口を置く。
+// 並ぶものは slug の頭（prefixes）で自動で決まる。法令の中身はここに書き足さず、各ページの説明文から引く
+import Base from '../layouts/Base.astro'
+import ContactForm from '../components/ContactForm.astro'
+import { SITE, u } from '../site'
+import { SYSTEM_TOPIC } from '../contact'
+import { LAB } from '../lab'
+import { TOOLS } from '../tools'
+import { MANGA } from '../manga'
+import { AREAS, areaOf, type Area } from '../areas'
+
+export function getStaticPaths() {
+  return AREAS.map((area) => ({ params: { area: area.slug }, props: { area } }))
+}
+const { area } = Astro.props as { area: Area }
+const inArea = (slug: string) => areaOf(slug)?.slug === area.slug
+const services = LAB.filter((i) => !i.closed && inArea(i.slug))
+const tools = TOOLS.filter((t) => !t.closed && inArea(t.slug))
+// 漫画は話の番号の小さい順（基本の話から読めるように）
+const manga = MANGA.filter((m) => inArea(m.slug)).sort((a, b) => a.no - b.no)
+const brand = (s: string) => s.replaceAll('{brand}', SITE.name)
+const key = `area_${area.slug}`
+
+const steps = [
+  { title: '下のフォームから送る', body: 'いまのやり方と、面倒なところを一言で。まとまっていなくて大丈夫です。' },
+  { title: 'メールで詳しく伺う', body: '人数や拠点の数、使っている表計算やシステム、だれが作業しているかを伺います。' },
+  { title: '作る範囲と金額を決める', body: '最初に作る範囲を決めて、固定の金額でお見積もりします。準備中のサービスで足りるときは、そちらをご案内します。' },
+]
+
+const faqs = [
+  { q: '相談にお金はかかりますか？', a: 'かかりません。お見積もりに合意いただいてから費用が発生します。' },
+  { q: '金額の目安は？', a: '作る範囲で変わるので、固定の目安は出していません。他社のお見積もりがあれば、そのうちいちばん低い金額で同じ内容をお受けします（進め方は「サービスを作りたい方へ」のページにあります）。' },
+  { q: '届出の代行や、法律の判断もお願いできますか？', a: `いいえ。${SITE.name}が作るのは、作業を楽にする道具です。届出の代行や個別の法律の判断は、${area.experts}にご相談ください。` },
+  ...area.faqs,
+]
+const [line1, line2] = area.heading.split('\n')
+---
+<Base title={area.title} description={area.description} breadcrumbs={[{ name: area.name, path: `/${area.slug}/` }]}>
+  <section id="area-top" class="hero">
+    <div class="container narrow">
+      <p class="eyebrow mono">{area.eyebrow}</p>
+      <h1>{line1}{line2 && <><br class="pc" />{line2}</>}</h1>
+      <p class="lead">{brand(area.lead)}</p>
+      <div class="hero-actions">
+        {tools[0] && <a href={u(`/tools/${tools[0].slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_tool`}>無料ツールを使う</a>}
+        <a href="#area-contact" class:list={['btn', tools[0] ? 'btn-ghost' : 'btn-primary']} data-track="cta_click" data-label={`${key}_hero_contact`}>仕組みを相談する</a>
+      </div>
+    </div>
+  </section>
+
+  {services.length > 0 && (
+    <section id="area-services" class="section">
+      <div class="container narrow">
+        <p class="eyebrow mono">01 — Services</p>
+        <h2>準備中のサービス</h2>
+        <p class="muted">まだご利用いただけません。事前登録いただくと、公開のときにお知らせします。</p>
+        <ul class="line-list lab-list">
+          {services.map((i) => (
+            <li>
+              <a href={u(`/lab/${i.slug}/`)} data-track="cta_click" data-label={`${key}_lab_${i.slug}`}>
+                <strong>{i.name}</strong><span class="badge">準備中</span>
+              </a>
+              <p class="muted small">{i.tagline}（{i.plan}）</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {tools.length > 0 && (
+    <section id="area-tools" class="section section-alt">
+      <div class="container narrow">
+        <p class="eyebrow mono">02 — Free tools</p>
+        <h2>無料ツール</h2>
+        <p class="muted">登録は要らず、入力した内容はどこにも送りません。</p>
+        <ul class="line-list lab-list">
+          {tools.map((t) => (
+            <li>
+              <a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`${key}_tool_${t.slug}`}><strong>{t.name}</strong></a>
+              <p class="muted small">{t.tagline}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {manga.length > 0 && (
+    <section id="area-manga" class="section">
+      <div class="container narrow">
+        <p class="eyebrow mono">03 — Basics</p>
+        <h2>知っておきたい決まり（解説漫画）</h2>
+        <p class="muted">8コマの漫画と、根拠のページつきの解説でまとめています。</p>
+        <ul class="line-list manga-list">
+          {manga.map((m) => (
+            <li>
+              <a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`${key}_manga_${m.slug}`}><strong>{m.topic}</strong></a>
+              <p class="muted small">{m.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section id="area-consult" class="section section-alt">
+    <div class="container narrow">
+      <p class="eyebrow mono">04 — Consulting</p>
+      <h2>{area.consultHeading}</h2>
+      <p class="muted">{area.consultLead}</p>
+      <ul class="line-list">{area.examples.map((e) => <li>{e}</li>)}</ul>
+      <h3 class="area-steps">ご相談の流れ</h3>
+      <ol class="line-list">
+        {steps.map((s, i) => <li><strong>{i + 1}. {s.title}</strong><span class="muted small"> {s.body}</span></li>)}
+      </ol>
+      <p class="small"><a class="link-arrow" href={u('/partner/')} data-track="cta_click" data-label={`${key}_partner`}>進め方と料金の決め方を見る →</a></p>
+    </div>
+  </section>
+
+  <section id="area-faq" class="section">
+    <div class="container narrow">
+      <p class="eyebrow mono">05 — FAQ</p>
+      <h2>よくあるご質問</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details data-track="faq_open" data-label={`${key}_${f.q}`}>
+            <summary>{f.q}</summary>
+            <p class="muted">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="area-contact" class="section section-alt">
+    <div class="container narrow">
+      <p class="eyebrow mono">06 — Contact</p>
+      <h2>ご相談はこちら</h2>
+      <p class="muted">返信はメールでお送りします。</p>
+      <ContactForm source={key} defaultTopic={SYSTEM_TOPIC} />
+    </div>
+  </section>
+</Base>

@@ -50,7 +50,7 @@ const article = {
       )}
       <p class="muted small">根拠：{item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}</p>
       <p class="muted small">この漫画と解説は一般的な説明で、個別の事案についての法的な助言ではありません。</p>
-      <CoCreateNote from={`manga_${item.slug}`} />
+      <CoCreateNote from={`manga_${item.slug}`} slug={item.slug} />
       {others.length > 0 && (
         <p class="muted small">ほかの解説漫画：{others.map((m, i) => <>{i > 0 && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`manga_${item.slug}_other_${m.slug}`}>{m.title}</a></>)}</p>
       )}
