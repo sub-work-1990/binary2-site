@@ -18,16 +18,24 @@ const description = `${item.tagline}。${item.audience}向けの無料ツール�
 // 同じ題材のページどうしで内部リンクの固まりを作り、検索から来た人を同じ案内先（有料のサービス）へ寄せるため
 const toolHref = `/tools/${item.slug}/`
 const area = areaOf(item.slug)
-const rank = (t: ToolItem) => (item.related && t.related?.href === item.related.href ? 0 : area && areaOf(t.slug) === area ? 1 : 2)
+// 「同じ案内先」は題材のサービスの紹介ページ（/lab/<slug>/）のときだけ。一覧（/lab/）や /partner/ は題材が違っても同じになるため
+const relHref = item.related?.href
+const relLp = relHref && /^\/lab\/[^/]+\/$/.test(relHref) ? relHref : undefined
+const rank = (t: ToolItem) => (relLp && t.related?.href === relLp ? 0 : area && areaOf(t.slug) === area ? 1 : 2)
 const others = TOOLS.filter((t) => !t.closed && t.slug !== item.slug)
   .map((t, i) => ({ t, r: rank(t), i }))
   .sort((a, b) => a.r - b.r || a.i - b.i)
   .slice(0, 5)
   .map((x) => x.t)
 // このツールを題材にした記事・漫画と、同じ案内先の記事・漫画（ツール → 記事・漫画の内部リンク。使った人が詳しく読める）
-const relHref = item.related?.href
-const guides = GUIDES.filter((g) => g.tool?.href === toolHref || (relHref?.startsWith('/lab/') && g.service?.href === relHref))
-const mangas = MANGA.filter((m) => m.related.href === toolHref || (relHref?.startsWith('/lab/') && (m.related.href === relHref || m.service?.href === relHref)))
+// このツールそのものを題材にしたものを先に並べる
+const direct = (x: boolean) => (x ? 0 : 1)
+const guides = GUIDES.filter((g) => g.tool?.href === toolHref || (relLp && g.service?.href === relLp))
+  .sort((a, b) => direct(a.tool?.href === toolHref) - direct(b.tool?.href === toolHref))
+const mangas = MANGA.filter((m) => m.related.href === toolHref || (relLp && (m.related.href === relLp || m.service?.href === relLp)))
+  .sort((a, b) => direct(a.related.href === toolHref) - direct(b.related.href === toolHref))
+// 題名がかぎかっこで始まる漫画は、外側のかぎかっこを付けない（「「35歳まで」は書ける？」にしない）
+const mangaLabel = (t: string) => (t.startsWith('「') ? `漫画 ${t}` : `漫画「${t}」`)
 // 構造化データ：無料（0円）のWebアプリ。評価（aggregateRating）は無いので入れない
 const app = {
   '@type': 'WebApplication',
@@ -64,7 +72,7 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       )}
       {(guides.length > 0 || mangas.length > 0) && <p class="small tool-reading">くわしく読む：
         {guides.map((g, i) => <>{i > 0 && '、'}<a href={u(`/guides/${g.slug}/`)} data-track="cta_click" data-label={`tool_${item.slug}_guide_${g.slug}`}>{g.title}</a></>)}
-        {mangas.map((m, i) => <>{(guides.length > 0 || i > 0) && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`tool_${item.slug}_manga_${m.slug}`}>漫画「{m.title}」</a></>)}
+        {mangas.map((m, i) => <>{(guides.length > 0 || i > 0) && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`tool_${item.slug}_manga_${m.slug}`}>{mangaLabel(m.title)}</a></>)}
       </p>}
       <CoCreateNote from={`tool_${item.slug}`} slug={item.slug} />
       <p class="muted small tool-basis">根拠：
