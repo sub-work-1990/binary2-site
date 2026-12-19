@@ -249,7 +249,7 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .lab-features { margin-top: 20px; }
 .lab-plan { margin: 28px 0 4px; font-weight: 600; }
 .lab-free-tools { margin-top: 16px; }
-.lab-free-tools a { color: var(--accent); text-decoration: underline; }
+.lab-free-tools a, .lab-reading a { color: var(--accent); text-decoration: underline; }
 .lab-basis { padding: 40px 0 64px; }
 .lab-basis a, .lab-list a { color: var(--accent); }
 .lab-list li a { display: flex; align-items: center; gap: 10px; }
@@ -267,6 +267,8 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .tool-result th:nth-child(2), .tool-result td:nth-child(2) { white-space: nowrap; }
 .tool-errors { color: #b42318; font-size: .9rem; }
 .tool-related { margin: 8px 0 20px; }
+.tool-reading { margin: 0 0 20px; }
+.tool-reading a { color: var(--accent); text-decoration: underline; }
 .tool-basis a { color: var(--accent); }
 .tool-notes-title { font-size: 1.05rem; margin: 28px 0 8px; }
 .tool-notes { margin-bottom: 20px; }
