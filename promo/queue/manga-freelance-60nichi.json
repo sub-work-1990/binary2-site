@@ -2,12 +2,15 @@
   "manga": "freelance-60nichi",
   "posts": [
     {
-      "date": "2027-01-30",
+      "date": "2026-12-31",
       "service": "manga",
       "text": "フリーランスへの報酬は、納品を受けた日から60日以内に払うのが決まり（フリーランス法）。請求書の日からではありません。「3か月後払い」は超えてしまいます。漫画でまとめました。",
       "link": false,
       "path": "/manga/freelance-60nichi/",
-      "images": ["/manga/freelance-60nichi/manga.jpg", "/manga/freelance-60nichi/card.jpg"],
+      "images": [
+        "/manga/freelance-60nichi/manga.jpg",
+        "/manga/freelance-60nichi/card.jpg"
+      ],
       "video": "/manga/freelance-60nichi/short.mp4"
     }
   ]

@@ -2,12 +2,15 @@
   "manga": "minpaku-hyoshiki",
   "posts": [
     {
-      "date": "2027-01-23",
+      "date": "2026-12-29",
       "service": "manga",
       "text": "届出の民泊は、家ごとに標識を掲げるのが決まり。門や玄関の地上1.2〜1.8mくらいの見やすい所に、営業中はずっと。マンションは共用の入口にも。漫画でまとめました。",
       "link": false,
       "path": "/manga/minpaku-hyoshiki/",
-      "images": ["/manga/minpaku-hyoshiki/manga.jpg", "/manga/minpaku-hyoshiki/card.jpg"],
+      "images": [
+        "/manga/minpaku-hyoshiki/manga.jpg",
+        "/manga/minpaku-hyoshiki/card.jpg"
+      ],
       "video": "/manga/minpaku-hyoshiki/short.mp4"
     }
   ]

@@ -2,12 +2,15 @@
   "manga": "gaikokujin-todokede",
   "posts": [
     {
-      "date": "2027-01-27",
+      "date": "2026-12-30",
       "service": "manga",
       "text": "外国人を雇ったら、ハローワークへの届出も必要です。雇用保険に入る人は雇入れの翌月10日まで、入らない人は翌月末日まで。辞めたときも届け出ます。怠ると30万円以下の罰金。漫画でまとめました。",
       "link": false,
       "path": "/manga/gaikokujin-todokede/",
-      "images": ["/manga/gaikokujin-todokede/manga.jpg", "/manga/gaikokujin-todokede/card.jpg"],
+      "images": [
+        "/manga/gaikokujin-todokede/manga.jpg",
+        "/manga/gaikokujin-todokede/card.jpg"
+      ],
       "video": "/manga/gaikokujin-todokede/short.mp4"
     }
   ]
