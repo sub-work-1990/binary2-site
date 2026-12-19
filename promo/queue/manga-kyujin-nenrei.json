@@ -1,0 +1,14 @@
+{
+  "manga": "kyujin-nenrei",
+  "posts": [
+    {
+      "date": "2027-01-06",
+      "service": "manga",
+      "text": "求人票に「35歳まで」は原則書けません。年齢制限は例外の6つだけで、上限を付けるときは理由を示すのが決まり。「年齢不問」と書いて面接で年齢で落とすのもNG。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/kyujin-nenrei/",
+      "images": ["/manga/kyujin-nenrei/manga.jpg", "/manga/kyujin-nenrei/card.jpg"],
+      "video": "/manga/kyujin-nenrei/short.mp4"
+    }
+  ]
+}

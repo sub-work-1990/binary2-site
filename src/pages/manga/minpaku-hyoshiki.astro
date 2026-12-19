@@ -1,0 +1,19 @@
+---
+// 解説漫画 第13話：民泊の標識。データは src/data/manga/minpaku-hyoshiki.ts
+// 本文は台本 /mnt/project-files/manga/episodes/013-minpaku-hyoshiki/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="minpaku-hyoshiki">
+  <p>住宅宿泊事業法で届け出た民泊は、その家が届出住宅であることを示す標識を掲げます。近所の人が、どこが民泊で、何かあったときにどこへ連絡すればよいかを分かるようにするためです。</p>
+  <h3>掲げ方</h3>
+  <ul>
+    <li>届け出た<strong>住宅ごとに</strong>、公衆の見やすい場所に掲げます</li>
+    <li>門扉や玄関など、地上<strong>およそ1.2m以上1.8m以下</strong>の気づきやすい位置に</li>
+    <li>雨風に耐えるよう、ラミネートなどをしておきます</li>
+    <li>事業をしている間は<strong>ずっと</strong>掲げておきます</li>
+    <li>マンションなどの共同住宅では、部屋の入口に加えて、共用のエントランスなどにも簡単な標識を掲げます</li>
+  </ul>
+  <p>標識の様式は、家主が住んでいるか、管理業者に任せているかで違います。届出をした自治体のページで様式を確かめてください。</p>
+  <p>民泊のほかの決まり（年180日・宿泊者名簿・外国語の案内）は、<a href={u('/manga/')}>漫画の一覧</a>からどうぞ。泊めた日数は無料の「<a href={u('/tools/minpaku-180/')}>民泊の年180日カウンター</a>」で数えられます。</p>
+</MangaFrame>

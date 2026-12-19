@@ -1,0 +1,14 @@
+{
+  "manga": "snack-ryokin",
+  "posts": [
+    {
+      "date": "2027-01-20",
+      "service": "manga",
+      "text": "接待のあるスナックやキャバクラは、料金表に請求する料金を全部載せるのが決まり（風営法第17条）。指名料・サービス料・カード手数料も。2025年6月からは料金のうその説明も禁止に。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/snack-ryokin/",
+      "images": ["/manga/snack-ryokin/manga.jpg", "/manga/snack-ryokin/card.jpg"],
+      "video": "/manga/snack-ryokin/short.mp4"
+    }
+  ]
+}

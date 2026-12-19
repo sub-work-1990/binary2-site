@@ -1,0 +1,20 @@
+---
+// 解説漫画 第9話：外国人雇用状況の届出。データは src/data/manga/gaikokujin-todokede.ts
+// 本文は台本 /mnt/project-files/manga/episodes/009-gaikokujin-todokede/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="gaikokujin-todokede">
+  <p>外国人を雇う会社は、在留カードの確認とは別に、ハローワークへの届出が必要です。パート・アルバイトでも対象です。</p>
+  <h3>届け出るとき</h3>
+  <p>外国人を<strong>雇い入れたとき</strong>と<strong>離職したとき</strong>の両方です。特別永住者と、在留資格「外交」「公用」の人は対象外です。</p>
+  <h3>期限と出し方</h3>
+  <table>
+    <tr><th></th><th>雇い入れたとき</th><th>離職したとき</th><th>出し方</th></tr>
+    <tr><td>雇用保険に入る人</td><td>翌月10日まで</td><td>翌日から数えて10日以内</td><td>雇用保険の資格取得届・喪失届に書く（e-Gov からも出せる）</td></tr>
+    <tr><td>雇用保険に入らない人</td><td>翌月末日まで</td><td>翌月末日まで</td><td>外国人雇用状況届出書（様式第3号）を紙で出すか、外国人雇用状況届出システムから</td></tr>
+  </table>
+  <h3>罰則と新しい様式</h3>
+  <p>届出を怠ったり、うその届出をしたりすると30万円以下の罰金の対象です。2027年4月1日からは新しい様式を使います（厚生労働省のページに掲載）。</p>
+  <p>雇い入れた日・離職した日を入れると届出の期限を日付で出す無料の「<a href={u('/tools/gaikokujin-todokede-kigen/')}>外国人雇用状況の届出の期限計算</a>」を用意しています。在留期限の管理も、雇い入れの時点から一緒に始めておくと安心です。</p>
+</MangaFrame>
