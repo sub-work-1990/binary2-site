@@ -1,0 +1,169 @@
+---
+// 固定残業代の求人票チェック。基本給・割増の基礎に入る手当・固定残業代の額と時間数・所定労働時間から、
+// ①1時間あたりの賃金（月給÷1か月平均所定労働時間）②固定残業代が「時間数×単価×1.25（60時間を超える分は1.5）」に足りるか
+// ③最低賃金を下回らないか、を計算し、若者雇用促進法の指針の3項目を求人票に書く文にする（ブラウザの中だけ）
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="kotei-zangyou-kyujin">
+  <div class="kz-grid">
+    <fieldset class="kz-box">
+      <legend>毎月の賃金</legend>
+      <label>基本給（固定残業代を除く）<input type="number" id="kz-base" min="1" step="1" inputmode="numeric" placeholder="例 240000" /> 円</label>
+      <label>割増の計算に入る手当（役職手当・資格手当など。家族・通勤・住宅手当は、人数・距離・家賃で額が変わるものだけ入れない。全員一律の額なら入れる）<input type="number" id="kz-allow" min="0" step="1" inputmode="numeric" value="0" /> 円</label>
+      <label>精皆勤手当（割増の計算には入り、最低賃金と比べる額には入らない）<input type="number" id="kz-seikin" min="0" step="1" inputmode="numeric" value="0" /> 円</label>
+    </fieldset>
+
+    <fieldset class="kz-box">
+      <legend>固定残業代（時間外労働の分）</legend>
+      <label>手当の名前 <input type="text" id="kz-name" maxlength="20" value="固定残業手当" /></label>
+      <label>金額 <input type="number" id="kz-fixed" min="1" step="1" inputmode="numeric" placeholder="例 37500" /> 円</label>
+      <label>何時間分か <input type="number" id="kz-hours" min="0.5" max="200" step="0.5" inputmode="decimal" placeholder="例 20" /> 時間</label>
+    </fieldset>
+
+    <fieldset class="kz-box">
+      <legend>所定労働時間</legend>
+      <label>1日の所定労働時間 <input type="number" id="kz-daily" min="0.5" max="24" step="0.25" inputmode="decimal" value="8" /> 時間</label>
+      <label>年間休日 <input type="number" id="kz-holidays" min="0" max="364" step="1" inputmode="numeric" value="120" /> 日</label>
+      <label>1か月平均所定労働時間が決まっていればこちら（入れると上の2つより優先）<input type="number" id="kz-monthly" min="1" max="300" step="0.01" inputmode="decimal" placeholder="例 160" /> 時間</label>
+    </fieldset>
+
+    <fieldset class="kz-box">
+      <legend>最低賃金</legend>
+      <label>働く場所の都道府県の最低賃金（時間額）<input type="number" id="kz-minwage" min="1" step="1" inputmode="numeric" placeholder="例 1100" /> 円</label>
+      <p class="muted small">都道府県ごとに毎年改定されます。根拠の「地域別最低賃金の全国一覧」で今の額と発効日を確かめてください。空欄なら最低賃金の確かめは省きます。</p>
+    </fieldset>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="kz-calc">確かめる</button>
+  <div id="kz-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .kz-grid { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+  .kz-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; min-width: 0; }
+  .kz-box legend { font-weight: 600; padding: 0 0.25rem; }
+  .kz-box label { display: block; }
+  .kz-box input[type="number"] { width: 8em; max-width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+  .kz-box input[type="text"] { width: 12em; max-width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+  :global(#kz-result .kz-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#kz-result .kz-ng) { color: #b3261e; font-weight: 600; }
+  :global(#kz-result table) { width: 100%; table-layout: fixed; }
+  :global(#kz-result td), :global(#kz-result th) { white-space: normal; overflow-wrap: anywhere; }
+  :global(#kz-result textarea) { width: 100%; box-sizing: border-box; min-height: 7.5em; font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+
+<script>
+  // 割増率（労働基準法37条）：時間外は2割5分以上、1か月60時間を超える時間外は5割以上（中小企業も2023年4月から）
+  const RATE = 1.25
+  const RATE_OVER60 = 1.5
+  const OVER60 = 60
+  // 時間外労働の上限（労働基準法36条4項）：原則 月45時間
+  const LIMIT_MONTH = 45
+  // 週40時間（労働基準法32条）を1か月の平均にした時間：40 × 365 ÷ 7 ÷ 12
+  const LEGAL_MONTHLY = (40 * 365) / 7 / 12
+  const LEGAL_DAILY = 8
+  const DAYS_YEAR = 365
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim()
+  const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`
+  // 1時間あたりの賃金は銭（小数2桁）まで出す（最低賃金とちょうど比べられるように）
+  const yenHour = (n: number) => `${(Math.round(n * 100) / 100).toLocaleString('ja-JP', { maximumFractionDigits: 2 })}円`
+  const hours = (n: number) => `${(Math.floor(n * 10) / 10).toLocaleString('ja-JP')}時間`
+  const toNum = (s: string) => (s === '' ? NaN : Number(s))
+
+  document.getElementById('kz-calc')!.addEventListener('click', () => {
+    const base = toNum(val('kz-base'))
+    const allow = val('kz-allow') === '' ? 0 : toNum(val('kz-allow'))
+    const seikin = val('kz-seikin') === '' ? 0 : toNum(val('kz-seikin'))
+    const fixed = toNum(val('kz-fixed'))
+    const h = toNum(val('kz-hours'))
+    const daily = toNum(val('kz-daily'))
+    const holidays = toNum(val('kz-holidays'))
+    const monthlyIn = val('kz-monthly')
+    const minWage = val('kz-minwage') === '' ? null : toNum(val('kz-minwage'))
+    const name = val('kz-name') || '固定残業手当'
+
+    const errors: string[] = []
+    if (!(base > 0) || !Number.isInteger(base)) errors.push('基本給は1円以上の整数で入れてください')
+    if (!(allow >= 0) || !Number.isInteger(allow)) errors.push('手当は0円以上の整数で入れてください')
+    if (!(seikin >= 0) || !Number.isInteger(seikin)) errors.push('精皆勤手当は0円以上の整数で入れてください')
+    if (!(fixed > 0) || !Number.isInteger(fixed)) errors.push('固定残業代の金額は1円以上の整数で入れてください')
+    if (!(h > 0) || h > 200) errors.push('固定残業代の時間数は0より大きく200時間以下で入れてください')
+    let monthly = NaN
+    let monthlyFrom = ''
+    if (monthlyIn !== '') {
+      monthly = toNum(monthlyIn)
+      if (!(monthly > 0) || monthly > 300) errors.push('1か月平均所定労働時間は0より大きく300時間以下で入れてください')
+      monthlyFrom = '入力した値'
+    } else {
+      if (!(daily > 0) || daily > 24) errors.push('1日の所定労働時間は0より大きく24時間以下で入れてください')
+      if (!(holidays >= 0) || holidays > 364 || !Number.isInteger(holidays)) errors.push('年間休日は0〜364日の整数で入れてください')
+      monthly = ((DAYS_YEAR - holidays) * daily) / 12
+      monthlyFrom = `（365日 − 年間休日 ${holidays}日）× ${daily}時間 ÷ 12`
+    }
+    if (minWage !== null && !(minWage > 0)) errors.push('最低賃金は1円以上で入れてください（分からなければ空欄に）')
+    const out = document.getElementById('kz-result')!
+    if (errors.length) {
+      out.innerHTML = `<ul class="tool-errors">${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`
+      return
+    }
+
+    // 1時間あたりの賃金（月給 ÷ 1か月平均所定労働時間。労働基準法施行規則19条）
+    const unit = (base + allow + seikin) / monthly
+    // 最低賃金と比べる時間あたりの額（固定残業代・精皆勤手当・通勤手当・家族手当を除く。最低賃金法4条3項・施行規則1条）
+    const unitMw = (base + allow) / monthly
+    // 固定の時間数に必要な最低の額（60時間を超える部分は1.5倍）。1円未満は切り上げて比べる（安全側）
+    // 浮動小数の誤差（1080.0000001 など）で1円ずれないよう、銭の単位でそろえてから切り上げる
+    const cent = (n: number) => Math.round(n * 100) / 100
+    const need = Math.ceil(cent(unit * RATE * Math.min(h, OVER60) + unit * RATE_OVER60 * Math.max(h - OVER60, 0)))
+    const enough = fixed >= need
+    // 固定残業代の額で実際にまかなえる時間数
+    const at60 = unit * RATE * OVER60
+    const covered = cent(fixed <= at60 ? fixed / (unit * RATE) : OVER60 + (fixed - at60) / (unit * RATE_OVER60))
+
+    const rows: [string, string][] = [
+      ['1か月平均所定労働時間', `${(Math.round(monthly * 100) / 100).toLocaleString('ja-JP')}時間（${monthlyFrom}）`],
+      ['1時間あたりの賃金（割増の計算用）', `${yenHour(unit)}（(基本給 ${yen(base)}${allow ? ` ＋ 手当 ${yen(allow)}` : ''}${seikin ? ` ＋ 精皆勤手当 ${yen(seikin)}` : ''}) ÷ ${(Math.round(monthly * 100) / 100).toLocaleString('ja-JP')}時間）`],
+      [`${h}時間分に必要な最低の額`, h > OVER60
+        ? `${yen(need)}（60時間 × 単価 × 1.25 ＋ ${h - OVER60}時間 × 単価 × 1.5）`
+        : `${yen(need)}（${h}時間 × 単価 × 1.25）`],
+      ['固定残業代の額でまかなえる時間', `${hours(covered)}`],
+    ]
+
+    let html = enough
+      ? `<p class="kz-ok">計算上、${esc(name)} ${yen(fixed)} は ${h}時間分の割増賃金に足りています（必要な最低の額 ${yen(need)}）。</p>`
+      : `<p class="kz-ng">${esc(name)} ${yen(fixed)} は ${h}時間分の割増賃金に ${yen(need - fixed)} 足りません（必要な最低の額 ${yen(need)}）。額を上げるか、時間数を ${hours(covered)} 以下にして書く必要があります。</p>`
+
+    let mwOk = true
+    if (minWage !== null) {
+      // 丸めずに比べる（浮動小数の誤差だけ許す）。表示は銭まで
+      mwOk = unitMw >= minWage - 1e-9
+      html += mwOk
+        ? `<p class="kz-ok">基本給と手当（精皆勤手当を除く）を時間あたりにした ${yenHour(unitMw)} は、入力した最低賃金 ${yen(minWage)} 以上です。</p>`
+        : `<p class="kz-ng">基本給と手当（精皆勤手当を除く）を時間あたりにした ${yenHour(unitMw)} は、入力した最低賃金 ${yen(minWage)} を下回ります。固定残業代・精皆勤手当は最低賃金と比べる額に入らないので、基本給（または対象の手当）を上げる必要があります。</p>`
+    }
+
+    html += '<h2>計算の内訳</h2><table><tr><th>項目</th><th>値</th></tr>' + rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('') + '</table>'
+
+    const cautions: string[] = []
+    if (h > LIMIT_MONTH) cautions.push(`時間数が${LIMIT_MONTH}時間を超えています。時間外労働の上限は原則として月${LIMIT_MONTH}時間です（臨時的な特別の事情があり、特別条項付きの36協定を結んだ場合を除く）。上限を超える残業を前提にしているように見えるため、時間数の見直しを考えてください。`)
+    if (h > OVER60) cautions.push('60時間を超える部分は5割以上の割増で計算しています。')
+    if (monthlyIn === '' && daily > LEGAL_DAILY) cautions.push(`1日の所定労働時間が${LEGAL_DAILY}時間を超えています。変形労働時間制でなければ、${LEGAL_DAILY}時間を超える部分は所定の時間ではなく時間外労働になります。`)
+    if (monthly > LEGAL_MONTHLY + 0.005) cautions.push(`1か月平均所定労働時間が、週40時間を平均にした約${(Math.floor(LEGAL_MONTHLY * 10) / 10).toLocaleString('ja-JP')}時間を超えています。変形労働時間制などでなければ、所定労働時間の決め方を確かめてください。`)
+    if (cautions.length) html += '<h2>気をつけること</h2><ul>' + cautions.map((c) => `<li>${esc(c)}</li>`).join('') + '</ul>'
+
+    // 求人票に書く3項目（若者雇用促進法に基づく指針 第二の一（一）ハ（ハ）の記載例の形）
+    const text = [
+      `基本給 ${yen(base)}（${name}を除く額）`,
+      `${name} ${yen(fixed)}（時間外労働の有無にかかわらず、${h}時間分の時間外手当として支給）`,
+      `${h}時間を超える時間外労働分についての割増賃金は追加で支給（休日労働・深夜労働の割増賃金も別に支給）`,
+    ].join('\n')
+    html += '<h2>求人票に書く3項目（文の例）</h2>'
+    if (!enough || !mwOk) html += '<p class="kz-ng">上の不足を直してから使ってください。このままの数字で載せると、求人票と実際の条件の食い違いや未払いにつながります。</p>'
+    html += `<textarea readonly aria-label="求人票に書く文の例">${esc(text)}</textarea>`
+    html += '<p class="muted small">厚生労働省の記載例（①基本給 ②固定残業代の時間数と金額 ③超えた分の追加払い）の形です。深夜・休日の分も固定残業代に含めるときは、その時間数と金額も分けて書きます。ほかの手当に固定残業代を含めるときは、固定残業代の部分を分けて書きます。</p>'
+
+    out.innerHTML = html
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
