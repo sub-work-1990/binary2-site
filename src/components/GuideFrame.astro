@@ -1,5 +1,5 @@
 ---
-// 読みものの外枠：見出し・本文（<slot />）・相談への案内。中身は src/pages/guides/<slug>.astro
+// 読みものの外枠：見出し・本文（<slot />）・案内（service があればミニツールとサービス、無ければ /partner の相談）。中身は src/pages/guides/<slug>.astro
 import Base from '../layouts/Base.astro'
 import { GUIDES, type GuideItem } from '../guides'
 import { SITE, u } from '../site'
@@ -15,11 +15,22 @@ const others = GUIDES.filter((g) => g.slug !== item.slug)
       <h1 class="page-title">{item.title}</h1>
       <p class="muted small guide-meta">{SITE.name} ・ {item.publishedAt.replaceAll('-', '/')}</p>
       <slot />
-      <div class="guide-cta">
-        <p><strong>アイデアを、動くサービスにしませんか。</strong></p>
-        <p class="muted">{SITE.name}は、自分でもSaaSを立ち上げ、運営している開発者です。他社のお見積もりのうちいちばん低い金額で、または初期費用0円（公開後の売上の10%）で、企画から公開・改善まで一緒に進めます。</p>
-        <a href={u('/partner/')} class="btn btn-primary btn-sm" data-track="cta_click" data-label={`guide_${item.slug}_partner`}>相談の流れと料金を見る</a>
-      </div>
+      {item.service ? (
+        <div class="guide-cta">
+          <p><strong>自分の場合で確かめる</strong></p>
+          {item.tool && (
+            <p><a href={u(item.tool.href)} data-track="cta_click" data-label={`guide_${item.slug}_tool`}>{item.tool.label}</a><span class="muted">（無料・登録なし）</span></p>
+          )}
+          {item.service.lead && <p class="muted">{item.service.lead}</p>}
+          <a href={u(item.service.href)} class="btn btn-primary btn-sm" data-track="cta_click" data-label={`guide_${item.slug}_service`}>{item.service.label}</a>
+        </div>
+      ) : (
+        <div class="guide-cta">
+          <p><strong>アイデアを、動くサービスにしませんか。</strong></p>
+          <p class="muted">{SITE.name}は、自分でもSaaSを立ち上げ、運営している開発者です。他社のお見積もりのうちいちばん低い金額で、または初期費用0円（公開後の売上の10%）で、企画から公開・改善まで一緒に進めます。</p>
+          <a href={u('/partner/')} class="btn btn-primary btn-sm" data-track="cta_click" data-label={`guide_${item.slug}_partner`}>相談の流れと料金を見る</a>
+        </div>
+      )}
       <p class="muted small">ほかの読みもの：{others.map((g, i) => <>{i > 0 && '、'}<a href={u(`/guides/${g.slug}/`)}>{g.title}</a></>)} ／ <a href={u('/guides/')}>一覧</a></p>
     </article>
   </section>
