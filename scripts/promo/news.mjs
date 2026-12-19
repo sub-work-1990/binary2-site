@@ -11,7 +11,9 @@ import { EGOV_RSS, JGRANTS_API, SOURCES, checkPost, checkSummary, composeNews, p
 import { postToThreads, postToX } from './platforms.mjs'
 import { sendSlack } from '../slack/send.mjs'
 
-const MODEL = 'claude-opus-5-5' // 他の AI の処理と同じモデル（勝手に安いものに替えない）
+// 1文の要約なので Haiku 5.5（2026-12-19 オーナー決定：単純は Haiku・複雑でも Sonnet・Opus は原則使わない。ops の strategy/budget.md）。
+// Haiku 5.5 にはサーバー側のフォールバックが無い（モデルを並べると 400）ので付けない。断られたら stop_reason が refusal で返る
+const MODEL = 'claude-haiku-5-5'
 const POSTED_FILE = path.join(PROMO_DIR, 'news-posted.json')
 const UA = 'meru-soft-news/1.0 (+https://meru-soft.com/)'
 
@@ -171,8 +173,6 @@ async function makeSummarizer() {
       max_tokens: 2000,
       system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
       output_config: { format: betaZodOutputFormat(Schema), effort: 'low' },
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
       messages: [
         {
           role: 'user',
