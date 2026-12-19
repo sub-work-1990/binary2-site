@@ -4,6 +4,7 @@ import { SERVICES, SKILLS, RESULTS, STRENGTHS, SMALL_REQUESTS, u } from '../site
 import ContactForm from '../components/ContactForm.astro'
 import { TOOLS } from '../tools'
 import { MANGA } from '../manga'
+import { AREAS } from '../areas'
 // 試作は毎日増えるので、トップには先頭の6件だけ（残りは一覧へ）
 const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
 // ヒーローの下の「新着」：いちばん新しい解説漫画（無ければ出さない）
@@ -90,6 +91,12 @@ const CONCEPT = [
           </article>
         ))}
       </div>
+      {AREAS.length > 0 && (
+        <p class="home-areas small reveal">
+          <span class="muted">業界別にまとめて見る：</span>
+          {AREAS.map((a) => <a href={u(`/${a.slug}/`)} class="link-arrow" data-track="cta_click" data-label={`home_area_${a.slug}`}>{a.name} →</a>)}
+        </p>
+      )}
     </div>
   </section>
 
