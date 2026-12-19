@@ -1,0 +1,305 @@
+---
+// 別枠（コンセプト外の孤立ページ）：馬券の点数・合成オッズ計算機。サイト内のどこからもリンクしない（src/extra.ts の決まり）
+// 予想はしない。組み合わせの数とオッズからの配分を数えるだけ。計算は src/extra-baken.ts（テストは scripts/extra/baken.test.mjs）
+// 計測：GA4 の extra_use（label = baken:count｜baken:split｜baken:send）
+import Base from '../../layouts/Base.astro'
+import { extraOf } from '../../extra'
+import { BETS, RATES, box, type BetType } from '../../extra-baken'
+
+const item = extraOf('baken')
+const BOX_TYPES: BetType[] = ['umaren', 'umatan', 'sanrenpuku', 'sanrentan']
+const BOX_N = [2, 3, 4, 5, 6, 7, 8, 10, 12, 18]
+const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
+const boxCount = (t: BetType, n: number) => (n < BETS[t].size ? '—' : box(t, range(n)).length.toLocaleString())
+const JRA_BAKEN = 'https://www.jra.go.jp/kouza/baken/index.html'
+const JRA_IZON = 'https://www.jra.go.jp/news/other/izon.html'
+---
+<Base title="馬券の点数・合成オッズ計算機（ボックス・ながし・フォーメーション／均等買い・トリガミ判定）" description={item.description} bare noindex={!!item.closed}>
+  <section class="section baken">
+    <div class="container narrow">
+      <p class="eyebrow mono">Baken Calculator</p>
+      <h1>馬券の点数・合成オッズ計算機</h1>
+      <p class="lead">ボックス・ながし・フォーメーションの点数と合計金額を数えます。オッズを入れると、どれが当たっても払戻がそろう金額の配分（均等買い）と、合成オッズ・トリガミの買い目も出します。予想はしません。登録なし・入力はこの画面の中だけで計算します。</p>
+
+      <div class="calc" id="count">
+        <h2>1. 点数と合計金額</h2>
+        <div class="row">
+          <label>券種
+            <select id="type">
+              {(Object.keys(BETS) as BetType[]).map((t) => <option value={t} selected={t === 'sanrentan'}>{BETS[t].name}</option>)}
+            </select>
+          </label>
+          <label>買い方
+            <select id="mode">
+              <option value="box">ボックス</option>
+              <option value="nagashi">ながし</option>
+              <option value="formation">フォーメーション</option>
+            </select>
+          </label>
+          <label>頭数
+            <select id="field">
+              {range(17).slice(4).map((n) => <option value={n + 1} selected={n + 1 === 18}>{n + 1}頭</option>)}
+            </select>
+          </label>
+          <label>1点の金額
+            <span class="yen"><input id="unit" type="number" min="100" step="100" value="100" inputmode="numeric" />円</span>
+          </label>
+        </div>
+        <div id="picker"></div>
+        <div id="count-result" class="result" aria-live="polite"></div>
+      </div>
+
+      <div class="calc" id="split">
+        <h2>2. 均等買いの配分（合成オッズ・トリガミ）</h2>
+        <p class="muted small">1行に1点、「買い目 オッズ」の形で入れます（オッズだけでも可）。上の計算から「買い目をここへ送る」を押すと、買い目が入ります。</p>
+        <textarea id="odds" rows="7" placeholder={'3-5 12.4\n3-8 25.1\n5-8 48.0'}></textarea>
+        <div class="row">
+          <label>予算
+            <span class="yen"><input id="budget" type="number" min="100" step="100" value="3000" inputmode="numeric" />円</span>
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="split-btn">配分を計算</button>
+        </div>
+        <div id="split-result" class="result" aria-live="polite"></div>
+      </div>
+
+      <h2 class="sub">ボックスの点数の早見表</h2>
+      <div class="scroll">
+        <table class="tbl">
+          <tr><th>頭数</th>{BOX_TYPES.map((t) => <th>{BETS[t].name}</th>)}</tr>
+          {BOX_N.map((n) => <tr><td>{n}頭</td>{BOX_TYPES.map((t) => <td>{boxCount(t, n)}点</td>)}</tr>)}
+        </table>
+      </div>
+      <p class="muted small">ワイドは馬連と同じ点数です。式は、馬連 n×(n−1)÷2、馬単 n×(n−1)、3連複 n×(n−1)×(n−2)÷6、3連単 n×(n−1)×(n−2)。</p>
+
+      <h2 class="sub">ながし・フォーメーションの数え方</h2>
+      <ul class="notes">
+        <li><strong>ながし</strong>：軸の馬を決め、相手の馬との組み合わせを買います。馬連は相手の数がそのまま点数、3連複の軸1頭は相手から2頭を選ぶ数（相手5頭なら10点）、3連単の軸1頭（着順を決める）は相手から2頭を並べる数（相手5頭なら20点）です。</li>
+        <li><strong>マルチ</strong>（馬単・3連単）：軸を含む組み合わせを、すべての着順で買います。3連単の軸1頭マルチは3倍、軸2頭マルチは6倍の点数になります。</li>
+        <li><strong>フォーメーション</strong>：1着（1頭目）・2着・3着の候補をそれぞれ選びます。同じ馬が2回入る組み合わせは数えず、3連複・馬連・ワイドでは並びが違うだけの組を1点にまとめます。</li>
+      </ul>
+
+      <h2 class="sub">合成オッズと均等買いの考え方</h2>
+      <p>何点か買うとき、どれが当たっても同じ払戻になるように金額を分けると、全体を1点のオッズとして見られます。これが合成オッズで、1 ÷（1 ÷ オッズの合計）で出ます。たとえば 5倍 と 10倍 の2点なら 3.33倍 です。</p>
+      <p>合成オッズが 1倍 を下回る買い方は、どれが当たっても予算より払戻が少なくなります（いわゆるトリガミ）。また、この買い方で損をしないには、どれかが当たる確率が「1 ÷ 合成オッズ」より高い必要があります（3.33倍なら30%）。計算機の「損をしない的中率」はこの数字です。馬券は100円単位なので、実際の配分では少しずれます。</p>
+
+      <h2 class="sub">券種ごとの払戻率（JRA）</h2>
+      <table class="tbl">
+        <tr><th>券種</th><th>払戻率</th><th>100円あたり、平均で戻る額</th></tr>
+        {RATES.map((r) => <tr><td>{r.name}</td><td>{r.rate}%</td><td>{r.rate}円</td></tr>)}
+      </table>
+      <p class="muted small">売れた金額のうち、この割合が当たった人に分けられます（残りは控除）。出典：JRA「<a href={JRA_BAKEN} rel="noopener">馬券の種類</a>」（平成26年6月7日以降の設定払戻率）。地方競馬は主催者の案内を見てください。</p>
+
+      <h2 class="sub">注意</h2>
+      <ul class="notes">
+        <li>この計算機は組み合わせの数と金額を数えるだけで、レースの予想や「勝てる買い方」を示すものではありません。</li>
+        <li>オッズは締め切りまで変わります。配分は、買う直前のオッズで計算し直してください。払戻金は確定したオッズで決まります。</li>
+        <li>20歳未満の方は馬券を買えません（競馬法第28条）。のめり込みが心配なときは、JRA の「<a href={JRA_IZON} rel="noopener">勝馬投票券の購入にのめり込んでしまう等の不安のある方へ</a>」に相談窓口があります。</li>
+        <li>入力した買い目やオッズはどこにも送りません。</li>
+      </ul>
+    </div>
+  </section>
+
+  <script>
+    import { BETS, box, nagashi, formation, split, parseOddsLines, comboLabel, type BetType } from '../../extra-baken'
+
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+    const typeSel = $<HTMLSelectElement>('type')
+    const modeSel = $<HTMLSelectElement>('mode')
+    const fieldSel = $<HTMLSelectElement>('field')
+    const unitIn = $<HTMLInputElement>('unit')
+    const picker = $<HTMLDivElement>('picker')
+    const countOut = $<HTMLDivElement>('count-result')
+    const SHOW_MAX = 300
+    const track = (label: string) => (window as any).gtag?.('event', 'extra_use', { label: `baken:${label}`, page: location.pathname })
+    let tracked = false
+    let lastCombos: string[] = []
+
+    const yen = (n: number) => `${n.toLocaleString()}円`
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+    // 選んだ番号を、作り直しても残す（行の名前ごと）
+    const picked = new Map<string, Set<number>>()
+    const nums = () => (BETS[typeSel.value as BetType].waku ? 8 : +fieldSel.value)
+
+    function grid(key: string, title: string) {
+      const set = picked.get(key) ?? new Set<number>()
+      picked.set(key, set)
+      const n = nums()
+      const cells = Array.from({ length: n }, (_, i) => i + 1)
+        .map((v) => `<label class="num"><input type="checkbox" data-key="${key}" value="${v}"${set.has(v) ? ' checked' : ''}><span>${v}</span></label>`)
+        .join('')
+      return `<fieldset class="grid"><legend>${title}</legend><div class="nums">${cells}</div></fieldset>`
+    }
+
+    function axisSelect(key: string, title: string, optional: boolean) {
+      const cur = picked.get(key)?.values().next().value
+      const n = nums()
+      const opts = (optional ? ['<option value="">なし</option>'] : [])
+        .concat(Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${cur === i + 1 ? ' selected' : ''}>${i + 1}</option>`))
+        .join('')
+      return `<label class="axis">${title}<select data-axis="${key}">${opts}</select></label>`
+    }
+
+    function render() {
+      const t = typeSel.value as BetType
+      const bet = BETS[t]
+      const mode = modeSel.value
+      const unitName = bet.waku ? '枠' : '馬'
+      fieldSel.disabled = !!bet.waku
+      let html = ''
+      if (mode === 'box') {
+        html = grid('box', `ボックスにする${unitName}番`)
+      } else if (mode === 'nagashi') {
+        html += '<div class="row">' + axisSelect('axis1', `軸の${unitName}番`, false)
+        if (bet.size === 3) html += axisSelect('axis2', `2頭目の軸（軸2頭ながし）`, true)
+        if (bet.ordered) {
+          html += `<label class="axis">軸の着順<select id="pos">${posOptions(t)}</select></label>`
+        }
+        html += '</div>' + grid('partners', `相手の${unitName}番`)
+      } else {
+        const names = bet.ordered ? ['1着', '2着', '3着'] : ['1頭目', '2頭目', '3頭目']
+        for (let i = 0; i < bet.size; i++) html += grid(`f${i}`, `${names[i]}の候補`)
+      }
+      if (bet.waku) html += `<label class="check"><input type="checkbox" id="zorome"${zorome ? ' checked' : ''}> ゾロ目（同じ枠どうし）も入れる</label><p class="muted small">ゾロ目は、その枠に2頭以上いるときだけ買えます。</p>`
+      picker.innerHTML = html
+      count()
+    }
+
+    let zorome = false
+    let pos = 'p1'
+    function posOptions(t: BetType) {
+      const list = BETS[t].size === 2
+        ? [['p1', '1着に固定'], ['p2', '2着に固定'], ['multi', 'マルチ（1着・2着の両方）']]
+        : [['p1', '軸を1着（軸2頭なら2頭目は2着）'], ['p2', '軸を2着（軸2頭なら2頭目は3着）'], ['p3', '軸を3着（軸2頭なら2頭目は1着）'], ['multi', 'マルチ（すべての着順）']]
+      return list.map(([v, l]) => `<option value="${v}"${pos === v ? ' selected' : ''}>${l}</option>`).join('')
+    }
+
+    function positionsFor(p: string, axes: number, size: number): number[] {
+      // 軸1頭目の着順と、2頭目の着順（1頭目の次、3着の次は1着）
+      const first = +p.slice(1)
+      return axes === 1 ? [first] : [first, (first % size) + 1]
+    }
+
+    function combos(): { list: number[][]; error?: string } {
+      const t = typeSel.value as BetType
+      const bet = BETS[t]
+      const max = nums()
+      const get = (k: string) => [...(picked.get(k) ?? [])].filter((v) => v <= max)
+      try {
+        if (modeSel.value === 'box') return { list: box(t, get('box'), zorome) }
+        if (modeSel.value === 'nagashi') {
+          const axes = ['axis1', 'axis2'].map((k) => get(k)[0]).filter((v): v is number => !!v)
+          if (!axes.length) return { list: [] }
+          return { list: nagashi(t, axes, get('partners'), { multi: pos === 'multi', positions: pos === 'multi' ? undefined : positionsFor(pos, axes.length, bet.size), zorome }) }
+        }
+        return { list: formation(t, Array.from({ length: bet.size }, (_, i) => get(`f${i}`)), zorome) }
+      } catch (e) {
+        return { list: [], error: (e as Error).message }
+      }
+    }
+
+    function count() {
+      const t = typeSel.value as BetType
+      const { list, error } = combos()
+      const unit = Math.max(100, Math.floor((+unitIn.value || 100) / 100) * 100)
+      lastCombos = list.map((c) => comboLabel(t, c))
+      if (error) { countOut.innerHTML = `<p class="err">${esc(error)}</p>`; return }
+      if (!list.length) { countOut.innerHTML = '<p class="muted">番号を選ぶと、点数と合計金額が出ます。</p>'; return }
+      const shown = lastCombos.slice(0, SHOW_MAX).map((s) => `<li>${s}</li>`).join('')
+      countOut.innerHTML = `<p class="big"><strong>${list.length.toLocaleString()}点</strong>　合計 <strong>${yen(list.length * unit)}</strong><span class="muted small">（1点 ${yen(unit)}）</span></p>`
+        + `<details${list.length <= 60 ? ' open' : ''}><summary>買い目の一覧（${BETS[t].name}）</summary><ul class="combos">${shown}</ul>${list.length > SHOW_MAX ? `<p class="muted small">ほか ${(list.length - SHOW_MAX).toLocaleString()}点</p>` : ''}</details>`
+        + `<button type="button" class="btn btn-ghost btn-sm" id="send">買い目を均等買いの計算へ送る</button>`
+      if (!tracked) { tracked = true; track('count') }
+    }
+
+    picker.addEventListener('change', (e) => {
+      const el = e.target as HTMLInputElement | HTMLSelectElement
+      if (el instanceof HTMLInputElement && el.dataset.key) {
+        const set = picked.get(el.dataset.key)!
+        if (el.checked) set.add(+el.value)
+        else set.delete(+el.value)
+      } else if (el instanceof HTMLSelectElement && el.dataset.axis) {
+        picked.set(el.dataset.axis, new Set(el.value ? [+el.value] : []))
+      } else if (el.id === 'pos') {
+        pos = el.value
+      } else if (el.id === 'zorome') {
+        zorome = (el as HTMLInputElement).checked
+      }
+      count()
+    })
+    for (const el of [typeSel, modeSel, fieldSel]) el.addEventListener('change', () => { if (el === typeSel) pos = 'p1'; render() })
+    unitIn.addEventListener('input', count)
+
+    countOut.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).id !== 'send') return
+      const ta = $<HTMLTextAreaElement>('odds')
+      ta.value = lastCombos.slice(0, 100).map((c) => `${c} `).join('\n')
+      if (lastCombos.length > 100) ta.value += '\n'
+      track('send')
+      $<HTMLDivElement>('split-result').innerHTML = `<p class="muted">それぞれの行の後ろにオッズを入れて「配分を計算」を押してください。${lastCombos.length > 100 ? '（送るのは先頭の100点まで）' : ''}</p>`
+      ta.focus()
+      ta.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+
+    $<HTMLButtonElement>('split-btn').addEventListener('click', () => {
+      const out = $<HTMLDivElement>('split-result')
+      const { items, errors } = parseOddsLines($<HTMLTextAreaElement>('odds').value)
+      const budget = Math.floor(+$<HTMLInputElement>('budget').value || 0)
+      let html = errors.length ? `<ul class="err">${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''
+      if (!items.length) { out.innerHTML = html || '<p class="muted">オッズを入れてください。</p>'; return }
+      try {
+        const r = split(items.map((i) => i.odds), budget)
+        const rows = items.map((it, i) => {
+          const gain = r.payouts[i] - r.total
+          return `<tr${gain < 0 ? ' class="minus"' : ''}><td>${esc(it.label)}</td><td>${it.odds.toFixed(1)}</td><td>${yen(r.stakes[i])}</td><td>${yen(r.payouts[i])}</td><td>${gain >= 0 ? '+' : '−'}${yen(Math.abs(gain))}${gain < 0 ? ' トリガミ' : ''}</td></tr>`
+        }).join('')
+        const breakEven = (r.total / r.minPayout) * 100
+        html += `<p class="big">合成オッズ <strong>${r.synthetic.toFixed(2)}倍</strong>　使う金額 <strong>${yen(r.total)}</strong>${budget > r.total ? `<span class="muted small">（残り ${yen(budget - r.total)}）</span>` : ''}</p>`
+          + `<p>どれが当たっても払戻は <strong>${yen(r.minPayout)}</strong> 以上。損をしない的中率は <strong>${breakEven >= 100 ? '100%以上（どれが当たっても損）' : `${breakEven.toFixed(1)}%`}</strong> です。</p>`
+          + `<div class="scroll"><table class="tbl"><tr><th>買い目</th><th>オッズ</th><th>金額</th><th>払戻</th><th>収支</th></tr>${rows}</table></div>`
+          + `<p class="muted small">払戻は 100円あたり オッズ×100円（10円単位）で計算しています。金額は100円単位で、いちばん少ない払戻ができるだけ多くなるように分けています。</p>`
+        track('split')
+      } catch (e) {
+        html += `<p class="err">${esc((e as Error).message)}</p>`
+      }
+      out.innerHTML = html
+    })
+
+    render()
+  </script>
+</Base>
+
+<style>
+  .baken h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 8px 0 16px; word-break: auto-phrase; }
+  .calc { margin: 32px 0; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-alt); }
+  .calc h2 { font-size: 1.2rem; margin: 0 0 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; margin: 8px 0 14px; }
+  .row label, .axis { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+  select, input[type='number'], textarea { font: inherit; padding: 8px 10px; border: 1px solid #c9d7ea; border-radius: 6px; background: #fff; color: var(--text); }
+  input[type='number'] { width: 7em; }
+  textarea { width: 100%; font-family: var(--mono); box-sizing: border-box; }
+  .yen { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+  .row .btn { margin-top: 0; }
+  :global(.grid) { border: 0; padding: 0; margin: 0 0 14px; }
+  :global(.grid legend) { font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+  :global(.nums) { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+  :global(.num) { position: relative; }
+  :global(.num input) { position: absolute; opacity: 0; inset: 0; }
+  :global(.num span) { display: block; text-align: center; padding: 8px 0; border: 1px solid #c9d7ea; border-radius: 6px; background: #fff; font-family: var(--mono); cursor: pointer; }
+  :global(.num input:checked + span) { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :global(.num input:focus-visible + span) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :global(.check) { display: block; margin: 6px 0; font-size: .9rem; }
+  .result { margin-top: 10px; }
+  :global(.result .big) { font-size: 1.05rem; margin: 8px 0; }
+  :global(.result .big strong) { font-size: 1.35rem; color: var(--accent); }
+  :global(.combos) { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: .85rem; }
+  :global(.combos li) { padding: 2px 8px; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+  :global(.err) { color: #b42318; font-size: .9rem; }
+  :global(.tbl) { width: 100%; border-collapse: collapse; font-size: .9rem; background: #fff; }
+  :global(.tbl th), :global(.tbl td) { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  :global(.tbl tr.minus td) { color: #b42318; }
+  .scroll { overflow-x: auto; }
+  .sub { font-size: 1.2rem; margin: 40px 0 12px; }
+  .notes { padding-left: 1.2em; display: grid; gap: 8px; }
+  .baken a { color: var(--accent); }
+</style>
