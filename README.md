@@ -69,12 +69,9 @@ Claude の予約タスク「作る係」「試作係」が、毎晩あわせて2
 
 **自動マージ**（`.github/workflows/prototype.yml`、初期はオフ）：Variable `AUTO_MERGE_PROTOTYPES` を `true` にすると、試作係の PR（タイトル「feat: 試作 」・ブランチ `claude/`・上の3種類のファイルの追加だけ）が
 ビルドと品質チェックを通ったら squash でマージし、公開（`deploy-cloudflare.yml`）まで行います。既存のファイルに触れる PR、「見送り」ラベルの付いた PR は人がマージします。
-鍵 `GEMINI_API_KEY` があるときは、下の外部レビューが今のコミットで重大な指摘なし（または「外部レビュー：確認済み」ラベル）であることも条件です。
 
 **根拠リンクの検査**（`scripts/check-links.mjs`）：PR で変わったファイルの外部リンクを実際に開き、404・410 なら検査を落とします（403・5xx・時間切れは「要確認」と表示だけ）。
 毎週月曜には全ページを点検し（`.github/workflows/links.yml`）、切れていれば Issue（ラベル `リンク切れ`）を立てます。手元では `node scripts/check-links.mjs <ファイル>`（プロキシ越しの環境では届かないサイトが「要確認」になります）。
 
-**外部レビュー**（`scripts/external-review.mjs`、鍵 `GEMINI_API_KEY` を登録したときだけ動く）：`claude/` ブランチの PR が開いたときと push のたびに、別の会社の AI（Gemini。Google 検索で今の法令を確かめる）が
-「法令と一次情報」の観点で差分を読み、PR にコメントします（1つの PR で3回まで）。重大な指摘があると `外部レビュー：要確認` が付き、自動マージしません。
-指摘が当たっていれば直して push、当たらなければ根拠を書いて `外部レビュー：確認済み` を付けます。モデルは Variable `EXTERNAL_REVIEW_MODEL`（既定 `gemini-4-hydrogen`）、
-費用の目安の単価は `EXTERNAL_REVIEW_PRICE_IN`・`EXTERNAL_REVIEW_PRICE_OUT`（100万トークンあたりのドル）。
+**別の会社の AI**：オーナーの ChatGPT の Codex が週1回、戦略とサービスをまとめて見ます（ops の `review/codex/README.md`）。利用枠が小さいので PR ごとの自動レビューはしません（chatgpt.com/settings/code-review の Automatic review はオフのまま）。
+特定の PR を見てほしいときだけ、オーナーがその PR に `@codex review` とコメントします。そのとき Codex は `AGENTS.md` の `## Code Review Rules` を読みます。
