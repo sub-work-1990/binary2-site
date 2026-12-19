@@ -2,7 +2,7 @@
 // 低入札価格調査基準価格・最低制限価格の計算（中央公契連モデル、令和4年4月1日以降の公告の工事）。
 // 式：直接工事費×0.97＋共通仮設費×0.90＋現場管理費×0.90＋一般管理費等×0.68（各費目の算入額は1円未満切り捨て）。
 // 予定価格（税抜き＝入札書比較予定価格）の75%未満なら75%、92%超なら92%に当てはめる。税込みは税抜き×1.10。
-// 端数：選んだ単位で、式の額と上限は切り捨て、下限は切り上げ（胎内市の決まりの形。単位は発注機関ごとに違う）
+// 端数（最初は1円単位）：選んだ単位で、式の額と上限は切り捨て、下限は切り上げ（胎内市の決まりの形。単位は発注機関ごとに違う）
 import ToolFrame from '../../components/ToolFrame.astro'
 const ITEMS = [
   { key: 'direct', label: '直接工事費', rate: 0.97 },
@@ -12,7 +12,7 @@ const ITEMS = [
 ]
 ---
 <ToolFrame slug="teinyusatsu-kijun">
-  <p class="muted small">設計書（金抜き設計書・積算の内訳）の金額を、消費税を含まない額で入れてください。予定価格を空にすると、4つの合計（工事価格）を予定価格として計算します。</p>
+  <p class="muted small">設計書（金抜き設計書・積算の内訳）の金額を、消費税を含まない額で入れてください。予定価格は、入札公告に出ていれば税抜きの額を入れてください（丸めてあって内訳の合計と違うことがあります）。空にすると、4つの合計（工事価格）を予定価格として計算します。</p>
   <div class="tk-grid">
     {ITEMS.map((it) => (
       <>
@@ -24,8 +24,8 @@ const ITEMS = [
     <input type="number" min="0" step="1" inputmode="numeric" id="tk-yotei" />
     <label class="tool-label" for="tk-round">端数の扱い（発注機関の決まりに合わせる）</label>
     <select id="tk-round">
-      <option value="1">1円単位（丸めない）</option>
-      <option value="1000" selected>千円未満（式の額と上限は切り捨て・下限は切り上げ）</option>
+      <option value="1" selected>1円単位（丸めない）</option>
+      <option value="1000">千円未満（式の額と上限は切り捨て・下限は切り上げ。例：新潟県胎内市）</option>
       <option value="10000">1万円未満（式の額と上限は切り捨て・下限は切り上げ）</option>
     </select>
   </div>
