@@ -1,0 +1,111 @@
+---
+// 低入札価格調査基準価格・最低制限価格の計算（中央公契連モデル、令和4年4月1日以降の公告の工事）。
+// 式：直接工事費×0.97＋共通仮設費×0.90＋現場管理費×0.90＋一般管理費等×0.68（各費目の算入額は1円未満切り捨て）。
+// 予定価格（税抜き＝入札書比較予定価格）の75%未満なら75%、92%超なら92%に当てはめる。税込みは税抜き×1.10。
+// 端数（最初は1円単位）：選んだ単位で、式の額と上限は切り捨て、下限は切り上げ（胎内市の決まりの形。単位は発注機関ごとに違う）
+import ToolFrame from '../../components/ToolFrame.astro'
+const ITEMS = [
+  { key: 'direct', label: '直接工事費', rate: 0.97 },
+  { key: 'temp', label: '共通仮設費', rate: 0.9 },
+  { key: 'site', label: '現場管理費', rate: 0.9 },
+  { key: 'general', label: '一般管理費等', rate: 0.68 },
+]
+---
+<ToolFrame slug="teinyusatsu-kijun">
+  <p class="muted small">設計書（金抜き設計書・積算の内訳）の金額を、消費税を含まない額で入れてください。予定価格は、入札公告に出ていれば税抜きの額を入れてください（丸めてあって内訳の合計と違うことがあります）。空にすると、4つの合計（工事価格）を予定価格として計算します。</p>
+  <div class="tk-grid">
+    {ITEMS.map((it) => (
+      <>
+        <label class="tool-label" for={`tk-${it.key}`}>{it.label}（税抜き・円）<span class="muted small">×{it.rate.toFixed(2)}</span></label>
+        <input type="number" min="0" step="1" inputmode="numeric" id={`tk-${it.key}`} />
+      </>
+    ))}
+    <label class="tool-label" for="tk-yotei">予定価格（税抜き・円。空なら4つの合計）</label>
+    <input type="number" min="0" step="1" inputmode="numeric" id="tk-yotei" />
+    <label class="tool-label" for="tk-round">端数の扱い（発注機関の決まりに合わせる）</label>
+    <select id="tk-round">
+      <option value="1" selected>1円単位（丸めない）</option>
+      <option value="1000">千円未満（式の額と上限は切り捨て・下限は切り上げ。例：新潟県胎内市）</option>
+      <option value="10000">1万円未満（式の額と上限は切り捨て・下限は切り上げ）</option>
+    </select>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="tk-calc">計算する</button>
+  <div id="tk-result" class="tool-result" aria-live="polite"></div>
+  <script type="application/json" id="tk-data" set:html={JSON.stringify({ ITEMS })} />
+</ToolFrame>
+
+<style>
+  .tk-grid { display: grid; gap: 6px; margin-bottom: 16px; }
+  .tk-grid input, .tk-grid select { width: 100%; max-width: 18em; font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; margin-bottom: 8px; }
+</style>
+
+<script>
+  const LOWER = 0.75
+  const UPPER = 0.92
+  const TAX = 1.1
+  const { ITEMS } = JSON.parse(document.getElementById('tk-data')!.textContent!) as { ITEMS: { key: string; label: string; rate: number }[] }
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
+  const pct = (n: number) => `${(Math.floor(n * 10000) / 100).toFixed(2)}%`
+  // 浮動小数の誤差（0.97×100 など）を避けるため、係数は100倍の整数で掛けて割る
+  const mulFloor = (amount: number, rate: number) => Math.floor((amount * Math.round(rate * 100)) / 100)
+  const floorTo = (n: number, unit: number) => Math.floor(n / unit) * unit
+  const ceilTo = (n: number, unit: number) => Math.ceil(n / unit) * unit
+  const read = (id: string): number | null | 'bad' => {
+    const s = $<HTMLInputElement>(id).value.trim()
+    if (s === '') return null
+    const v = Number(s)
+    return Number.isInteger(v) && v >= 0 ? v : 'bad'
+  }
+
+  $('tk-calc').addEventListener('click', () => {
+    const errors: string[] = []
+    const amounts = ITEMS.map((it) => {
+      const v = read(`tk-${it.key}`)
+      if (v === 'bad') errors.push(`${it.label}は0以上の整数（円）で入れてください`)
+      return v === 'bad' ? null : v
+    })
+    if (amounts.every((v) => v === null) && !errors.length) errors.push('内訳の金額を入れてください（無い費目は空のままで構いません）')
+    const yoteiIn = read('tk-yotei')
+    if (yoteiIn === 'bad') errors.push('予定価格は0以上の整数（円）で入れてください')
+    const sum = amounts.reduce<number>((a, v) => a + (v ?? 0), 0)
+    const yotei = typeof yoteiIn === 'number' ? yoteiIn : sum
+    if (!errors.length && yotei <= 0) errors.push('予定価格（または内訳の合計）が0円です')
+    if (errors.length) {
+      $('tk-result').innerHTML = `<ul class="tool-errors">${errors.map((e) => `<li>${e}</li>`).join('')}</ul>`
+      return
+    }
+    const unit = Number($<HTMLSelectElement>('tk-round').value)
+    const parts = ITEMS.map((it, i) => ({ ...it, amount: amounts[i] ?? 0, counted: mulFloor(amounts[i] ?? 0, it.rate) }))
+    const raw = parts.reduce((a, p) => a + p.counted, 0)
+    const formula = floorTo(raw, unit)
+    const upper = floorTo(yotei * UPPER, unit)
+    const lower = ceilTo(yotei * LOWER, unit)
+    // 範囲の判定は式の額と予定価格の比で行う（胎内市の α＝A÷入札書比較予定価格）
+    const ratio = formula / yotei
+    let base = formula
+    let where = '式の額は予定価格の75〜92%の範囲の中なので、式の額のまま'
+    if (ratio > UPPER) { base = upper; where = '式の額が予定価格の92%を上回るので、上限（予定価格の92%）' }
+    else if (ratio < LOWER) { base = lower; where = '式の額が予定価格の75%を下回るので、下限（予定価格の75%）' }
+    const withTax = Math.floor(base * TAX)
+
+    const unitName = unit === 1000 ? '千円' : '1万円'
+    const row = (label: string, value: string, sub = '') => `<tr><td>${label}${sub ? `<br><span class="muted small">${sub}</span>` : ''}</td><td>${value}</td></tr>`
+    let html = '<h2>結果</h2><table>'
+    html += row('調査基準価格・最低制限価格（税抜き）', `<strong>${yen(base)}</strong>`, '入札書に書く額（税抜き）と比べる額')
+    html += row('税込み', yen(withTax), '税抜き×1.10')
+    html += row('予定価格（税抜き）に対する割合', pct(base / yotei))
+    html += '</table>'
+    html += `<p>${where}にしました。</p>`
+    html += '<h2>計算の中身</h2><table>'
+    for (const p of parts) html += row(p.label, yen(p.counted), `${yen(p.amount)}×${p.rate.toFixed(2)}（1円未満切り捨て）`)
+    html += row('式の額（合計）', yen(formula), unit > 1 ? `${yen(raw)}の${unitName}未満を切り捨て` : '丸めなし')
+    html += row('予定価格（税抜き）', yen(yotei), typeof yoteiIn === 'number' ? (yoteiIn !== sum ? `入れた額（内訳の合計は${yen(sum)}）` : '入れた額') : '内訳の合計')
+    html += row('範囲の上限（92%）', yen(upper), `予定価格×0.92（${unit > 1 ? unitName : '1円'}未満切り捨て）`)
+    html += row('範囲の下限（75%）', yen(lower), `予定価格×0.75（${unit > 1 ? unitName : '1円'}未満切り上げ）`)
+    html += '</table>'
+    html += '<p class="muted small">国の式（中央公契連モデル、令和4年4月1日以降の公告の工事）による参考の計算です。係数・範囲・端数を独自に決めている発注機関や、入札額の平均から基準を出す発注機関では結果が合いません。入札公告・入札説明書で確かめてください。</p>'
+    $('tk-result').innerHTML = html
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
