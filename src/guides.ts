@@ -46,4 +46,27 @@ export const GUIDES: GuideItem[] = [
     publishedAt: '2026-12-19',
     service: { label: 'ハウスガイド（準備中のサービス）', href: '/lab/minpaku-guide/', lead: 'ハウスルールを日本語で書くだけで、英語・中国語・韓国語の案内ページと部屋に貼るシートを作りたい方へ。' },
   },
+  {
+    slug: 'minpaku-teiki-houkoku',
+    title: '民泊の定期報告のやり方｜偶数月15日の締切と4項目の数え方（例つき）',
+    description: '住宅宿泊事業法の定期報告（2か月ごと）の締切カレンダー、宿泊日数・宿泊者数・延べ宿泊者数・国籍別の数え方の例、0件の報告、予約サイトの一覧から数えるときにずれやすいところ、出す前のチェックリストをまとめました。',
+    publishedAt: '2026-12-19',
+    tool: { label: '民泊の年180日カウンター', href: '/tools/minpaku-180/' },
+    service: { label: '民泊の定期報告アシスト（準備中のサービス）', href: '/lab/minpaku-report/', lead: '予約一覧を貼るだけで、定期報告の数字と年180日をまとめて集計したい方へ。' },
+  },
+  {
+    slug: 'nyusatsu-sagashikata',
+    title: '国・自治体の入札情報の探し方｜官公需情報ポータルサイトの使い方と見落とさないコツ',
+    description: '中小企業・個人事業主が国や自治体の入札に参加するまでの流れ、全省庁統一資格と自治体の資格、官公需情報ポータルサイト・調達ポータルの使い分け、毎日の探し方、公告で最初に見るところをまとめました。',
+    publishedAt: '2026-12-19',
+    service: { label: '入札アラートAI（準備中のサービス）', href: '/lab/nyusatsu-alert/', lead: '自社に合う入札案件を、毎朝メールで受け取りたい方へ。' },
+  },
+  {
+    slug: 'kotei-zangyou-kyujin-kakikata',
+    title: '固定残業代の求人票の書き方｜明示3項目の例文と割増・最低賃金の計算例',
+    description: '固定残業代（みなし残業）付きで求人を出すときに指針が求める明示の3項目、そのまま直して使える書き方の例、自社の数字で割増と最低賃金を確かめる計算例、出す前のチェックリストをまとめました。',
+    publishedAt: '2026-12-19',
+    tool: { label: '固定残業代の求人票チェック', href: '/tools/kotei-zangyou-kyujin/' },
+    service: { label: '求人票チェック（準備中のサービス）', href: '/lab/kyujin-check/', lead: '求人票全体の書き漏れや問題のある表現を、まとめて確かめたい方へ。' },
+  },
 ]
