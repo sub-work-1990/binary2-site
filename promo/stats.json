@@ -24,6 +24,31 @@
         "followers": 0,
         "profile_views_24h": 5
       }
+    },
+    "2026-12-19": {
+      "x": {
+        "status": "ok",
+        "posts_tracked": 4,
+        "views": 6,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "followers": 0,
+        "following": 0,
+        "total_posts": 4
+      },
+      "threads": {
+        "status": "ok",
+        "posts_tracked": 4,
+        "views": 5,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "followers": 0,
+        "profile_views_24h": 5
+      }
     }
   },
   "posts": {
@@ -43,6 +68,22 @@
         "replies": 0,
         "reposts": 0,
         "quotes": 0
+      },
+      "2134098675672531152": {
+        "at": "2026-12-19T01:29:08.000Z",
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "2134098971656180174": {
+        "at": "2026-12-19T01:30:19.000Z",
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
       }
     },
     "threads": {
@@ -56,6 +97,22 @@
       },
       "18103439243440437": {
         "at": "2026-12-18T01:38:28+0000",
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "18131472100917783": {
+        "at": "2026-12-19T01:30:15+0000",
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "18088290815355125": {
+        "at": "2026-12-19T01:30:50+0000",
         "views": 0,
         "likes": 0,
         "replies": 0,
