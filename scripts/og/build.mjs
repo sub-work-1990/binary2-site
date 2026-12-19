@@ -31,7 +31,9 @@ if (!CHROME) { console.error('chrome-headless-shell が見つかりません（n
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const MARK = `file://${join(ROOT, 'public/logo/mark.svg')}`
 // big：右側にロゴを大きく置く（サイト全体の画像だけ）
-const html = ({ badge, title, sub, big }) => `<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
+// art：挿絵（public/art/<file>.webp。ChatGPT で作った切り絵風、右側に題材・左は余白）があれば右に敷き、地を生成りにする
+const artOf = (file) => { const p = join(ROOT, 'public/art', `${file}.webp`); return existsSync(p) ? `file://${p}` : null }
+const html = ({ badge, title, sub, big, art }) => `<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
   * { margin: 0; box-sizing: border-box; }
   body { width: 1200px; height: 630px; font-family: 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif; color: #10233f; position: relative;
     background: radial-gradient(circle at 88% 12%, #d3e3fb 0, #f3f7fd 45%, #ffffff 100%); padding: 72px 88px; display: flex; flex-direction: column; }
@@ -44,7 +46,12 @@ const html = ({ badge, title, sub, big }) => `<!doctype html><html lang="ja"><he
   h1 { word-break: auto-phrase; font-size: ${title.length > 12 ? 68 : 84}px; font-weight: 800; line-height: 1.2; }
   p { font-size: 34px; color: #566a82; margin-top: 24px; line-height: 1.5; text-wrap: balance; word-break: auto-phrase; }
   .foot { font-size: 24px; color: #566a82; }
-</style></head><body>
+  body.art { background: #f6f1e7; }
+  .art-img { position: absolute; right: 0; top: 0; width: 945px; height: 630px; }
+  body.art .brand, body.art .main, body.art .foot { position: relative; max-width: 600px; }
+  body.art h1 { font-size: ${title.length > 7 ? 60 : 76}px; }
+  body.art p { font-size: 30px; }
+</style></head><body${art ? ' class="art"' : ''}>${art ? `<img class="art-img" src="${art}" alt="">` : ''}
   <div class="brand"><img src="${MARK}" alt="">MeruSoft</div>${big ? `<img class="big" src="${MARK}" alt="">` : ''}
   <div class="main">${badge ? `<span class="badge">${esc(badge)}</span>` : ''}<h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
   <div class="foot">meru-soft.com</div>
@@ -61,7 +68,7 @@ const tmp = mkdtempSync(join(tmpdir(), 'og-'))
 try {
   for (const it of items) {
     const src = join(tmp, `${it.file}.html`)
-    writeFileSync(src, html(it))
+    writeFileSync(src, html({ ...it, art: artOf(it.file) }))
     const png = join(OUT, `${it.file}.png`)
     execFileSync(CHROME, ['--disable-gpu', '--hide-scrollbars', '--no-sandbox', `--screenshot=${png}`, '--window-size=1200,630', `file://${src}`], { stdio: 'ignore' })
     if (!existsSync(png)) throw new Error(`作れませんでした：${it.file}`)
