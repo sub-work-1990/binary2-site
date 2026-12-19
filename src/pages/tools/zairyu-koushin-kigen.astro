@@ -1,0 +1,138 @@
+---
+// 在留期間更新の申請時期と特例期間の計算。在留期限（満了日）から、
+// 申請できるおおむねの始まり（6か月以上の在留期間は満了のおおむね3か月前）と、
+// 満了日までに申請したときの特例期間の終わり（入管法21条4項・20条6項：処分の日か満了日から2月を経過する日の早いほう。
+// 期間は民法140条・143条で数える：満了日が月末なら2か月後の月末、2か月後に同じ日が無ければその月の末日）を出す
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="zairyu-koushin-kigen">
+  <div class="zk-grid">
+    <label class="tool-label" for="zk-date">在留期限（在留カードの「在留期間（満了日）」の日付）</label>
+    <input type="date" id="zk-date" />
+
+    <label class="tool-label" for="zk-len">いまの在留期間の長さ</label>
+    <select id="zk-len">
+      <option value="long">6か月以上（1年・3年・5年など）</option>
+      <option value="short">30日を超えて6か月未満（3か月など）</option>
+      <option value="30">30日以下</option>
+    </select>
+
+    <fieldset class="zk-box">
+      <legend>更新の申請</legend>
+      <label><input type="radio" name="zk-app" value="no" checked /> まだしていない</label>
+      <label><input type="radio" name="zk-app" value="yes" /> 申請した</label>
+      <div id="zk-appwrap" class="zk-sub" hidden>
+        <label class="tool-label" for="zk-appdate">申請した日</label>
+        <input type="date" id="zk-appdate" />
+      </div>
+    </fieldset>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="zk-calc">日付を出す</button>
+  <div id="zk-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .zk-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+  .zk-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; }
+  .zk-sub { display: grid; gap: 0.5rem; }
+  .zk-sub[hidden] { display: none; }
+  .zk-box legend { font-weight: 600; padding: 0 0.25rem; }
+  :global(#zk-result .zk-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#zk-result .zk-ng) { color: #b3261e; font-weight: 600; }
+  :global(#zk-result table) { width: 100%; table-layout: fixed; }
+  :global(#zk-result td) { white-space: normal; overflow-wrap: anywhere; }
+  :global(#zk-result th) { width: 7.5em; white-space: normal; vertical-align: top; text-align: left; padding-right: 0.75rem; }
+</style>
+
+<script>
+  const DAY = 86400_000
+  const APPLY_MONTHS = 3 // 6か月以上の在留期間：満了のおおむね3か月前から申請できる
+  const TOKUREI_MONTHS = 2 // 特例期間：満了日から2月を経過する日まで
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const parse = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00Z') : null)
+  const W = ['日', '月', '火', '水', '木', '金', '土']
+  const fmt = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`
+  const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  const today = () => {
+    const n = new Date()
+    return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))
+  }
+  // n か月ずらした同じ日（無ければその月の末日）
+  const shift = (d: Date, n: number) => {
+    const y = d.getUTCFullYear(), m = d.getUTCMonth() + n
+    return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), lastDay(y, m))))
+  }
+  // 特例期間の終わり：満了日の翌日から起算して2か月（民法140条・143条）。
+  // 満了日が月末なら翌日は月の初日なので、2か月後の月の末日で終わる。それ以外は2か月後の同じ日（無ければ末日）
+  const tokureiEnd = (d: Date) => {
+    const y = d.getUTCFullYear(), m = d.getUTCMonth()
+    if (d.getUTCDate() === lastDay(y, m)) return new Date(Date.UTC(y, m + TOKUREI_MONTHS + 1, 0))
+    return shift(d, TOKUREI_MONTHS)
+  }
+  const days = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY)
+
+  document.querySelectorAll<HTMLInputElement>('input[name="zk-app"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const on = (document.querySelector('input[name="zk-app"]:checked') as HTMLInputElement).value === 'yes'
+      $('zk-appwrap').hidden = !on
+    }),
+  )
+
+  $('zk-calc').addEventListener('click', () => {
+    const out = $('zk-result')
+    const d = parse($<HTMLInputElement>('zk-date').value)
+    if (!d) { out.innerHTML = '<p class="zk-ng">在留期限の日付を入れてください。</p>'; return }
+    const len = $<HTMLSelectElement>('zk-len').value
+    const applied = (document.querySelector('input[name="zk-app"]:checked') as HTMLInputElement).value === 'yes'
+    const a = applied ? parse($<HTMLInputElement>('zk-appdate').value) : null
+    if (applied && !a) { out.innerHTML = '<p class="zk-ng">申請した日を入れてください。</p>'; return }
+    const t = today()
+    if (a && a.getTime() > t.getTime()) { out.innerHTML = '<p class="zk-ng">申請した日が今日より後になっています。まだ申請していないときは「まだしていない」を選んでください。</p>'; return }
+
+    const end = tokureiEnd(d)
+    const start = shift(d, -APPLY_MONTHS)
+    const rows: string[] = []
+    const msgs: string[] = []
+    const consult = '管轄の地方出入国在留管理官署（入管）に、在留カード・パスポートと、申請していればその控えを持って、早めに相談してください。'
+
+    rows.push(`<tr><th>在留期限</th><td><strong>${fmt(d)}</strong>（今日から${days(t, d) >= 0 ? `あと${days(t, d)}日` : `${-days(t, d)}日過ぎ`}）</td></tr>`)
+    rows.push(len === 'long'
+      ? `<tr><th>申請できる時期</th><td><strong>${fmt(start)}ごろから</strong>満了日まで<br><span class="muted small">満了日のおおむね${APPLY_MONTHS}か月前から。入院・長期の出張など特別な事情があれば、それより前でも受け付けられることがあります</span></td></tr>`
+      : `<tr><th>申請できる時期</th><td>満了日（${fmt(d)}）まで<br><span class="muted small">6か月未満の在留期間の人がいつから出せるかは、管轄の地方出入国在留管理官署で確かめてください</span></td></tr>`)
+
+    if (len === '30') {
+      rows.push('<tr><th>特例期間</th><td>在留期間が30日以下の人は、特例期間の対象になりません。満了日までに結果が出ないときの扱いは、管轄の地方出入国在留管理官署で確かめてください。</td></tr>')
+    } else {
+      rows.push(`<tr><th>特例期間の終わり</th><td><strong>${fmt(end)}</strong>まで（満了日までに申請した場合）<br><span class="muted small">それより前に結果が出れば、その日までです。そのあいだは前の在留資格の範囲で働けます</span></td></tr>`)
+    }
+
+    if (!applied) {
+      if (days(t, d) < 0) {
+        msgs.push(`<p class="zk-ng">在留期限を${-days(t, d)}日過ぎています。満了日までに更新を申請していない場合、特例期間には当たりません。</p><p>${consult}</p>`)
+      } else if (len === 'long' && t.getTime() < start.getTime()) {
+        msgs.push(`<p class="zk-ok">申請できる時期まで、あと${days(t, start)}日です。</p>`)
+      } else if (len === 'long') {
+        msgs.push(`<p class="zk-ok">いま申請できる時期です。満了日まで、あと${days(t, d)}日です。</p>`)
+      } else {
+        msgs.push(`<p class="zk-ok">満了日まで、あと${days(t, d)}日です。いつから出せるかは管轄の地方出入国在留管理官署で確かめてください。</p>`)
+      }
+    } else if (a) {
+      if (a.getTime() > d.getTime()) {
+        msgs.push(`<p class="zk-ng">申請した日が満了日より後です。満了日を過ぎてからの申請は、特例期間には当たりません。</p><p>${consult}</p>`)
+      } else if (len === '30') {
+        msgs.push('<p>満了日までに申請していますが、在留期間が30日以下なので特例期間はありません。</p>')
+      } else {
+        if (len === 'long' && a.getTime() < start.getTime()) {
+          msgs.push(`<p class="muted small">申請した日がおおむね${APPLY_MONTHS}か月前より前です。受け付けられていれば、特例期間の扱いは同じです。</p>`)
+        }
+        msgs.push(days(t, end) < 0
+          ? `<p class="zk-ng">特例期間の終わり（${fmt(end)}）を${-days(t, end)}日過ぎています。結果を受け取っていなければ、${consult}</p>`
+          : `<p class="zk-ok">満了日までに申請しているので、結果が出るまで（遅くとも${fmt(end)}まで、あと${days(t, end)}日）は前の在留資格のまま在留できます。</p>`)
+      }
+    }
+
+    out.innerHTML = `${msgs.join('')}<table>${rows.join('')}</table><p class="muted small">土日・祝日は考えていません。参考の計算です。個別の当てはめ（許可の見込みや必要な書類）は、管轄の地方出入国在留管理官署や行政書士などの専門家に確かめてください。</p>`
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
