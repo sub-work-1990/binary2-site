@@ -1,0 +1,14 @@
+{
+  "manga": "minpaku-meibo",
+  "posts": [
+    {
+      "date": "2027-01-02",
+      "service": "manga",
+      "text": "民泊の宿泊者名簿は、代表者だけでなく全員分。日本に住所のない外国の方は国籍と旅券番号も書き、パスポートの写しを名簿と一緒に3年間保存します。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/minpaku-meibo/",
+      "images": ["/manga/minpaku-meibo/manga.jpg", "/manga/minpaku-meibo/card.jpg"],
+      "video": "/manga/minpaku-meibo/short.mp4"
+    }
+  ]
+}
