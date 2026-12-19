@@ -11,6 +11,7 @@ export interface ToolItem {
   tagline: string
   audience: string
   related?: { label: string; href: string } // 案内先。label の {brand} は屋号に置き換わる（屋号を直書きしない）。サイト内は '/lab/<slug>/' のように書く（u() で前置きを付ける）
+  template?: { label: string; href: string } // 関係する有料の Excel テンプレート（/templates/#<名前>）への小さな案内。related とは別に、根拠の上に1行で出す
   notes: string[] // 知っておきたいこと（2つ以上・合わせて120字以上）。計算機だけの薄いページにしないため
   basis: { label: string; url: string }[] // 根拠。1つ以上は公的機関（go.jp・lg.jp・都道府県・市区町村）のページ
   startedAt: string // 公開（計測の開始）日 YYYY-MM-DD

@@ -2,6 +2,7 @@
   "$comment": "SNS自動投稿の設定。url はリンク先（UTM が付く）。公開前のサービスは説明・事前登録ページ（/lab/<slug>/）に向け、pitch に「公開準備中」「料金は予定」と書いて、公開済みのように書かせない。lab- で始まるものはアイデア段階の需要検証ダミーで、計測を終えたら消す。本公開したら url をサービスのURLにし、pitch を確定の書き方に戻す",
   "portfolio": "https://meru-soft.com/",
   "postTimeJst": "07:30",
+  "postGapMinutes": 10,
   "xLinkPostsPerWeek": 2,
   "platforms": [
     "x",
@@ -188,6 +189,14 @@
       "generate": false,
       "audience": "小さな会社やお店の経営者・総務・採用の担当",
       "pitch": "法令の要点を8コマ漫画とまとめカードで伝え、サイトの詳しい解説ページ（/manga/<slug>/）と無料ツールに案内する。投稿は promo/queue/manga-<slug>.json に images 付きで足す（毎週の投稿案の対象外）",
+      "themes": []
+    },
+    "templates": {
+      "name": "Excel テンプレート（BOOTH）",
+      "url": "https://meru-soft.com/templates/",
+      "generate": false,
+      "audience": "入札参加資格を持つ中小企業・個人事業主、外国人スタッフを雇う事業所",
+      "pitch": "BOOTH で販売している Excel の管理表2本（入札参加資格の更新・提出書類管理表、外国人スタッフの在留期限・届出管理表。各980円・マクロなし）。リンクはサイトの /templates/ を通して BOOTH へ。告知は promo/queue/booth-templates.json に決まった文で足す（毎週の投稿案の対象外）",
       "themes": []
     }
   },

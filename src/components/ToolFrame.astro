@@ -43,6 +43,9 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       {item.related && relatedHref && (
         <p class="tool-related"><a href={relatedHref} class="btn btn-ghost btn-sm" data-track="cta_click" data-label={`tool_${item.slug}_related`}>{item.related.label.replaceAll('{brand}', SITE.name)}</a></p>
       )}
+      {item.template && (
+        <p class="muted small tool-template">表で管理したい方へ：<a href={u(item.template.href)} data-track="cta_click" data-label={`tool_${item.slug}_template`}>{item.template.label}</a></p>
+      )}
       <CoCreateNote from={`tool_${item.slug}`} slug={item.slug} />
       <p class="muted small tool-basis">根拠：
         {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}

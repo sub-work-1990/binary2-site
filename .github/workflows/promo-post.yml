@@ -61,4 +61,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Record SNS posts for $(TZ=Asia/Tokyo date +%F)"
-          git push
+          # 同じ日に何本もあると投稿の間に10分ずつ待つので、その間に main が進んでいることがある。取り込んでから push する（記録が残らないと再実行で二重投稿になる）
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1
