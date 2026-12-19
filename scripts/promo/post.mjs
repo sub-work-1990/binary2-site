@@ -29,7 +29,7 @@ if (!todays.length) {
 let failed = 0
 const report = [] // Slack に知らせる行
 // 同じ日に2本以上あるとき（毎週の投稿＋漫画＋告知など）は、続けて出さずに postGapMinutes ずつ間をあける。
-// 間に止まっても出した分が二重にならないよう、投稿のたびに posted.json に書く
+// 途中で落ちても後の「投稿記録を保存」で出した分が残るよう、投稿のたびに posted.json に書く（X のアクセストークンは2時間なので、1日10本程度まで）
 const gapMs = (config.postGapMinutes ?? 0) * 60_000
 let postedSomething = false
 for (const post of todays) {
