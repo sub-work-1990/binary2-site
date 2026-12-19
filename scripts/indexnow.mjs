@@ -27,11 +27,12 @@ const origin = new URL(urls[0]).origin
 const host = new URL(origin).host
 
 // 変わったファイル → 送るページのパス。null は「全部送る」
-const GLOBAL = [/^src\/(layouts|components|styles)\//, /^src\/(site|seo|lab|tools|guides|manga|contact)\.ts$/, /^scripts\/indexnow\.mjs$/, /^public\/[0-9a-f]{32}\.txt$/, /^astro\.config\.mjs$/]
+const GLOBAL = [/^src\/(layouts|components|styles)\//, /^src\/(site|seo|lab|tools|guides|manga|contact|areas)\.ts$/, /^scripts\/indexnow\.mjs$/, /^public\/[0-9a-f]{32}\.txt$/, /^astro\.config\.mjs$/]
 const toPath = (file) => {
   if (GLOBAL.some((re) => re.test(file))) return null
   let m
   if ((m = file.match(/^src\/data\/(lab|tools|manga)\/([^/]+)\.ts$/))) return `/${m[1]}/${m[2]}/`
+  if ((m = file.match(/^src\/data\/areas\/([^/]+)\.ts$/))) return `/${m[1]}/`
   if ((m = file.match(/^public\/(manga|og)\/([^/]+)\//))) return m[1] === 'manga' ? `/manga/${m[2]}/` : undefined
   if ((m = file.match(/^src\/pages\/(.+)\.astro$/))) {
     const p = m[1].replace(/(^|\/)index$/, '')

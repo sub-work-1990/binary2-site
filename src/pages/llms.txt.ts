@@ -8,6 +8,7 @@ import { LAB } from '../lab'
 import { TOOLS } from '../tools'
 import { GUIDES } from '../guides'
 import { MANGA } from '../manga'
+import { AREAS } from '../areas'
 import { abs } from '../seo'
 
 const line = (name: string, path: string, note: string) => `- [${name}](${abs(path)}): ${note}`
@@ -21,6 +22,10 @@ export const GET: APIRoute = () => {
     `> ${SITE.description}小さな会社・お店・民泊のホスト向けに、法令や手続きで決まっている作業（期限の計算・書類の書き漏れの確認・届出の準備）を手早く済ませる道具を作っています。`,
     '',
     '無料ツールは登録なしで使え、入力した内容は画面の外に送りません。結果は参考の計算で、法律の判断の代わりではありません。根拠の公的情報は各ページに載せています。',
+    '',
+    '## 業界別の窓口（道具のまとめと、業務に合わせた仕組みの相談）',
+    '',
+    ...AREAS.map((a) => line(a.name.replace(/の方へ$|方へ$/, ''), `/${a.slug}/`, a.description)),
     '',
     '## 準備中のサービス（事前登録を受け付けています）',
     '',
@@ -41,7 +46,7 @@ export const GET: APIRoute = () => {
     '## そのほか',
     '',
     line('一緒に作る', '/ideas/', '現場の知恵の持ち込み・初期費用0円（売上の10%）での共同開発の相談'),
-    line('開発のご相談', '/partner/', 'Webサービス・業務の自動化の開発の依頼'),
+    line('開発のご相談', '/partner/', 'Webサービス・業務の自動化の開発の依頼。料金は固定の目安を出さず、他社の相見積もりのうちいちばん低い金額でお受けする'),
     line('運営者', '/company/', `${SITE.name}の運営者情報`),
     '',
   ].join('\n')

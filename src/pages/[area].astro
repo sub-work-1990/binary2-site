@@ -10,6 +10,7 @@ import { LAB } from '../lab'
 import { TOOLS } from '../tools'
 import { MANGA } from '../manga'
 import { AREAS, areaOf, type Area } from '../areas'
+import { faqPage } from '../seo'
 
 export function getStaticPaths() {
   return AREAS.map((area) => ({ params: { area: area.slug }, props: { area } }))
@@ -37,7 +38,7 @@ const faqs = [
 ]
 const [line1, line2] = area.heading.split('\n')
 ---
-<Base title={area.title} description={area.description} breadcrumbs={[{ name: area.name, path: `/${area.slug}/` }]}>
+<Base title={area.title} description={area.description} breadcrumbs={[{ name: area.name, path: `/${area.slug}/` }]} jsonLd={[faqPage(faqs)]}>
   <section id="area-top" class="hero">
     <div class="container narrow">
       <p class="eyebrow mono">{area.eyebrow}</p>

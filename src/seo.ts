@@ -45,6 +45,12 @@ export const breadcrumbList = (crumbs: Crumb[]) => ({
   })),
 })
 
+// よくある質問（FAQPage）。AI の検索・要約が「だれに・何を・費用は」を拾いやすいように、ページに出している Q&A と同じ文を入れる
+export const faqPage = (faqs: { q: string; a: string }[]) => ({
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+})
+
 // JSON-LD を <script> に埋め込むときに、</script> などで抜け出せないようにする
 export const toJsonLd = (graph: object[]) =>
   JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
