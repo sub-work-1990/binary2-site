@@ -39,4 +39,11 @@ export const GUIDES: GuideItem[] = [
     tool: { label: 'フリーランス法の支払期日チェック（60日ルール）', href: '/tools/freelance-shiharai-kijitsu/' },
     service: { label: '発注書チェック（準備中のサービス）', href: '/lab/hatchu-check/', lead: '書いた発注文に書き漏れがないかをまとめて確かめたい方へ。' },
   },
+  {
+    slug: 'minpaku-gaikokugo-annai',
+    title: '民泊の外国語の案内は義務？法7条・9条の8項目と英語のハウスルール文例',
+    description: '民泊で外国人の宿泊者に外国語で伝える義務と英語の文例。設備・交通・災害時の連絡先・騒音・ごみ・火災など8項目を観光庁のガイドラインに沿って表にし、置き方（紙・タブレット・電話）、2026年7月の技術的助言、置く前のチェックリストもまとめました。',
+    publishedAt: '2026-12-19',
+    service: { label: 'ハウスガイド（準備中のサービス）', href: '/lab/minpaku-guide/', lead: 'ハウスルールを日本語で書くだけで、英語・中国語・韓国語の案内ページと部屋に貼るシートを作りたい方へ。' },
+  },
 ]

@@ -1,0 +1,115 @@
+---
+// 読みもの：民泊（住宅宿泊事業）で外国人の宿泊者に外国語で案内・説明すること。法7条・9条の項目ごとのチェックリストと英語の文例
+// 根拠は観光庁（施行要領・民泊制度ポータル）・e-Gov の法令・東京都の文例集・JNTO の一次情報（2026-12-19 確認）。
+// 当てはめは言い切らず、住宅のある自治体の窓口へ案内する。英語の文例は当サイトで書いたもので、公的な訳ではない。
+import GuideFrame from '../../components/GuideFrame.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2026年12月19日'
+---
+<GuideFrame slug="minpaku-gaikokugo-annai">
+  <p>住宅宿泊事業法で届け出た民泊に外国人の宿泊者を泊めるときは、設備の使い方や騒音・ごみ・火災の注意などを、<strong>外国語で</strong>伝えることが法律で求められています。ところが、検索で上位に出てくるのは自治体の文例集（PDFやWord）が中心で、「法律のどの項目を、何をどこまで書けば足りるのか」を項目ごとに対応させた説明はあまり見当たりません。</p>
+  <p>この記事では、①外国語での案内が要る場面、②法第7条・第9条で求められる8つの項目と書く中身の例、③置き方（紙・タブレット・電話）、④そのまま直して使える英語の文例、⑤最後に確かめるチェックリストをまとめます。自分で確かめるための整理です。自治体の条例で決まりが足されていることもあるので、迷ったら住宅のある自治体の民泊の窓口に確かめてください。（{CHECKED_AT}に観光庁の施行要領などで確認）</p>
+
+  <h2>1. 外国語での案内が要るのはどんなときか</h2>
+  <ul>
+    <li><strong>相手</strong>：外国人観光旅客である宿泊者です（法第7条・第9条第2項）。</li>
+    <li><strong>「外国語」の意味</strong>：観光庁の施行要領（ガイドライン）では、「宿泊予約の時点で日本語以外の言語として提示したもの」とされています。外国人の宿泊者が日本語を指定した場合は、外国語での案内は要らないとされています。</li>
+    <li>実際には、予約サイトでやり取りした言語（英語が多い）に合わせて準備しておくと迷いません。中国語や韓国語で予約が入ることが多い物件は、その言語の分も用意しておくと安心です。</li>
+    <li><strong>管理を委託している場合</strong>：住宅宿泊管理業者に管理を任せている物件では、案内や説明を実際に用意するのが委託先になることがあります。誰がどこまで用意するかを、委託の契約で確かめておきましょう。</li>
+  </ul>
+  <p class="muted small">ざっくり知りたい方は、4コマの<a href={u('/manga/minpaku-gaikokugo/')}>解説漫画「日本語の貼り紙だけで大丈夫？」</a>もどうぞ。</p>
+
+  <h2>2. 書くこと8項目と、書く中身の例</h2>
+  <p>外国語で伝えることは、法第7条（快適性・利便性の確保）の4項目と、法第9条（周辺の生活環境への悪影響の防止）の4項目に分かれます。下の表の「書く中身の例」は、②③⑤〜⑧が施行要領の挙げている例、①④は当サイトで考えた例です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>根拠</th><th>項目</th><th>書く中身の例</th><th>見落としやすいところ</th></tr>
+      <tr><td rowspan="4">法第7条<br />（国土交通省関係住宅宿泊事業法施行規則 第2条）</td><td>① 設備の使い方</td><td>鍵・オートロック、エアコン、給湯器、洗濯機、Wi-Fi、ガスコンロ</td><td>機種が変わったら案内も直す</td></tr>
+      <tr><td>② 交通手段の情報</td><td>最寄り駅・バス停などへの経路と、使える交通機関</td><td>「駅まで徒歩○分」だけでなく道順まで</td></tr>
+      <tr><td>③ 災害時の通報連絡先</td><td>消防署・警察署・医療機関・住宅宿泊管理業者への連絡方法</td><td>緊急時にすぐ見られる場所に。管理業者の電話番号を忘れない</td></tr>
+      <tr><td>④ その他の快適性・利便性の措置</td><td>上の3つ以外に、宿泊者が困らないための案内</td><td>何を入れるかは物件しだい（下の文例を参照）</td></tr>
+      <tr><td rowspan="4">法第9条<br />（住宅宿泊事業法施行規則 第8条）</td><td>⑤ 騒音の防止</td><td>大声で話さない、深夜は窓を閉める、バルコニーなど屋外で宴会をしない、室内で楽器を使わない</td><td>夜何時以降、と時刻まで書くと伝わりやすい</td></tr>
+      <tr><td>⑥ ごみの処理</td><td>市町村の分別のしかたに沿って、事業者が決めた方法（室内の決まった場所に捨てる、など）で捨てる</td><td>分別は市町村ごとに違う。宿泊者に地域の集積所へ出させない運用なら、そう書く</td></tr>
+      <tr><td>⑦ 火災の防止</td><td>ガスコンロの元栓の開け閉めと注意、消火器の使い方、避難経路、通報の方法</td><td>消火器の場所と避難経路は図があると早い</td></tr>
+      <tr><td>⑧ その他の周辺への配慮</td><td>過去の苦情を踏まえて特に注意してほしいこと</td><td>施行要領は、室内で性風俗サービスを利用しないことを例に挙げています。苦情が多いのに対応しない場合は、業務改善命令などの対象になり得るとされています</td></tr>
+    </table>
+  </div>
+  <p class="muted small">出典：観光庁「住宅宿泊事業法施行要領（ガイドライン）」2-2.(3)・(5)、民泊制度ポータルサイト「住宅宿泊事業者の責務」。条番号は e-Gov の各法令。</p>
+
+  <h2>3. 置き方：紙でもタブレットでもよい。説明は目につく場所に</h2>
+  <ul>
+    <li><strong>法第7条の案内（設備・交通・災害時の連絡先など）</strong>：書面を居室に備え付けるほか、タブレット端末への表示などで、宿泊中に必要なときに見られる方法によることが<strong>望ましい</strong>とされています。</li>
+    <li><strong>災害時の通報連絡先</strong>は、緊急時にすぐ確認できるものを備え付けておくこととされています。冊子の奥にしまうより、玄関や電話のそばに1枚貼るほうが確実です。</li>
+    <li><strong>法第9条の説明（騒音・ごみ・火災など）</strong>：「書面の備付けその他の適切な方法」で行います（住宅宿泊事業法施行規則 第8条第1項）。居室の書面やタブレットでの表示などで、宿泊中に必要なときに確かめられるようにするためのもので、<strong>対面での説明は必ずしも求められていません。</strong>そのうえで、宿泊者の目につきやすい場所に掲示するなど、注意を促すのに効果的な方法で行う<strong>必要がある</strong>とされています。</li>
+    <li><strong>電話など</strong>：居室に電話を備え付けるなどして、事前の説明に応じない宿泊者にも注意できるようにしておく必要があるとされています。</li>
+    <li>QRコードで案内ページを開いてもらう方法は、宿泊中いつでも見られることが前提です。通信が切れたときやスマホの電池が切れたときのために、通報連絡先だけでも紙で置いておくと安心です。</li>
+  </ul>
+
+  <h2>4. そのまま直して使える英語の文例</h2>
+  <p>当サイトで書いた文例です（公的な訳ではありません）。〔　〕の中を自分の物件に合わせて書き換えてください。中国語・韓国語は、東京都の多言語文例集（日本語・英語・中国語〔繁体字・簡体字〕・韓国語）に同じ項目の文例があります。</p>
+  <pre class="guide-mail">■ Emergency（③ 災害時の通報連絡先）
+Fire / Ambulance: 119   Police: 110
+Host / Property manager (24h): 〔090-XXXX-XXXX〕
+Nearest hospital: 〔○○ Hospital, Tel 03-XXXX-XXXX〕
+Japan Visitor Hotline (24h, English / Chinese / Korean): 050-3816-2787
+Address of this property: 〔1-2-3 ○○, ○○-ku, Tokyo〕
+
+■ Getting here（② 交通手段）
+From 〔○○ Station〕(〔○○ Line〕), take the 〔East〕 exit and walk about 〔7〕 minutes.
+Turn left at 〔the convenience store〕. The building is on your right.
+
+■ How to use（① 設備の使い方）
+Air conditioner: use the remote on the wall. Press 〔"Run/Stop"〕.
+Wi-Fi: 〔network name〕 / Password: 〔xxxxxxxx〕
+Gas stove: close the gas valve after cooking.
+
+■ Quiet hours（⑤ 騒音）
+Please keep quiet from 〔10 p.m.〕 to 〔8 a.m.〕.
+No parties on the balcony. Please close the windows at night.
+Do not play musical instruments in the room.
+
+■ Garbage（⑥ ごみ）
+Please sort your garbage into 〔burnable / plastic / cans and bottles〕
+and leave it in the bins 〔under the kitchen sink〕.
+〔Do not take garbage to the neighborhood collection point.〕
+
+■ Fire safety（⑦ 火災）
+No smoking 〔inside the room〕.
+Fire extinguisher: 〔next to the entrance〕. Pull the pin, aim at the base of the fire, squeeze.
+Escape route: 〔see the map on the door〕.
+
+■ Please also note（⑧ その他）
+〔Please speak quietly in the hallway and on the stairs. Our neighbors are sleeping.〕</pre>
+  <p>設備やルールを変えるたびに、英語・中国語・韓国語の案内を全部直すのは手間がかかります。日本語で書いたハウスルールから多言語の案内ページと部屋に貼るシートを作る<a href={u('/lab/minpaku-guide/')} data-track="cta_click" data-label="guide_minpaku-gaikokugo-annai_inline">ハウスガイド（準備中のサービス）</a>も用意しています。</p>
+  <p>Japan Visitor Hotline は、日本政府観光局（JNTO）が24時間365日開いている、訪日外国人旅行者向けの非常時のコールセンター（英語・中国語・韓国語・日本語）です。消防・警察・管理業者の連絡先の代わりにはならないので、上の例のように並べて書きます。</p>
+
+  <h2>5. 2026年の動き：自治体の条例で決まりが増える場合がある</h2>
+  <p>2026年7月15日、観光庁・国土交通省・厚生労働省は自治体に向けて、民泊について条例で決められることの考え方（技術的助言）を出しました。住宅地での新しい民泊の禁止や営業日の制限のほか、チェックイン・チェックアウトの時刻の制限、定員の上限、騒音計や出入口のカメラの設置なども、合理的な範囲で条例で決められるとしています。</p>
+  <p>住宅のある自治体でこうした決まりが入った場合は、外国語の案内にも反映させておくと、宿泊者が知らずに破ることを防げます（例：「Check-in is between 〔3 p.m.〕 and 〔9 p.m.〕.」「Maximum 〔4〕 guests.」）。条例の中身は自治体ごとに違うので、届出先の自治体の案内を確かめてください。</p>
+
+  <h2>6. 置く前のチェックリスト</h2>
+  <ul>
+    <li>予約のときにやり取りした言語（英語など）で用意したか</li>
+    <li>設備の使い方（鍵・エアコン・給湯器・Wi-Fi・ガスコンロなど）を書いたか</li>
+    <li>最寄り駅などへの道順と、使える交通機関を書いたか</li>
+    <li>消防（119）・警察（110）・医療機関・管理業者（または自分）の連絡先を、すぐ見られる場所に置いたか</li>
+    <li>騒音（時間帯・屋外での宴会・楽器）、ごみ（分別と捨てる場所）、火災（元栓・消火器・避難経路・通報）を書いたか</li>
+    <li>過去の苦情を踏まえて、特に注意してほしいことを足したか</li>
+    <li>居室に電話を備えるなど、事前の説明に応じない宿泊者にも注意できるようにしたか</li>
+    <li>宿泊中に必要なときに見られる形（居室の書面・タブレットなど）にしたか。説明は目につく場所に掲示したか</li>
+    <li>自治体の条例の決まり（チェックイン時刻・定員など）があれば、案内に入れたか</li>
+    <li>設備やルールを変えたとき、日本語だけでなく外国語の案内も直したか</li>
+  </ul>
+
+  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">観光庁「住宅宿泊事業法施行要領（ガイドライン）」（PDF、2024年12月24日改正）</a>（2-2.(3) 外国人観光旅客である宿泊者の快適性及び利便性の確保、2-2.(5) 周辺地域の生活環境への悪影響の防止に関し必要な事項の説明）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/responsibility01.html" rel="noopener">観光庁 民泊制度ポータルサイト「住宅宿泊事業者の責務」</a></li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/regulation.html" rel="noopener">観光庁「住宅宿泊事業法（関連法令・様式集）」</a>（住宅宿泊事業法・住宅宿泊事業法施行規則・国土交通省関係住宅宿泊事業法施行規則の e-Gov へのリンク）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/content/002011734.pdf" rel="noopener">観光庁ほか「住宅宿泊事業法に規定する届出住宅に係るゼロ日規制等について（技術的助言）」（2026年7月15日、PDF）</a></li>
+    <li><a href="https://www.sangyo-rodo.metro.tokyo.lg.jp/sinsei/tourism/5a459677ebe2dbe6ba65d998f4da839d.pdf" rel="noopener">東京都「住宅宿泊事業届出住宅のための外国人観光旅客向け多言語文例集」（PDF、2018年6月）</a></li>
+    <li><a href="https://www.pref.miyagi.jp/soshiki/kankou/minpaku-bunrei.html" rel="noopener">宮城県「住宅宿泊事業届出住宅のための外国人観光客向け文例集」</a></li>
+    <li><a href="https://www.jnto.go.jp/news/press/20260313.html" rel="noopener">日本政府観光局（JNTO）「JNTO TICコールセンター」の開始と Japan Visitor Hotline の案内（2026年3月13日）</a></li>
+  </ul>
+</GuideFrame>
