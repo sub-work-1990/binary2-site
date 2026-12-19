@@ -8,7 +8,8 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { z } from 'zod'
 import { QUEUE_DIR, loadConfig, loadQueue, todayJst, validate } from './lib.mjs'
 
-const MODEL = 'claude-opus-5-5'
+// 外に出る文を7本、決まりを守って書くので Sonnet 5.5（2026-12-19 オーナー決定：単純は Haiku・複雑でも Sonnet・Opus は原則使わない。ops の strategy/budget.md）
+const MODEL = 'claude-sonnet-5-5'
 const config = loadConfig()
 
 const monday = process.argv[2] ?? nextMonday(todayJst())
