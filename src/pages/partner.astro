@@ -5,11 +5,17 @@ import ContactForm from '../components/ContactForm.astro'
 import { GUIDES } from '../guides'
 
 const fits = [
+  'スプレッドシートへの転記や集計など、毎日の手作業をAIやGASで自動化したい',
   'サービスのアイデアはあるが、Webの作り方がわからない',
   '開発会社に見積もりを取ったら、予算を大きく超えてしまった',
   'まずは小さく作って、本当に使われるか確かめたい',
-  'AIを使って、手作業を減らす仕組みを作りたい',
   '作って終わりではなく、改善まで相談できる相手がほしい',
+]
+
+const automations = [
+  { title: 'スプレッドシートの集計・転記', body: '毎日コピーして貼っている売上や注文の集計を、Google Apps Script（GAS）で自動にします。今のシートのまま始められます。' },
+  { title: '問い合わせ・予約の受付', body: 'フォームや LINE で受けた問い合わせや予約を一覧にまとめ、担当者へ知らせる流れを作ります。' },
+  { title: '書類・文章の下書きとチェック', body: '生成AI（Claude）で、定型の書類や投稿文の下書きを作ったり、決まりに合わない表現に印を付けたりします。' },
 ]
 
 const offers = [
@@ -56,10 +62,11 @@ const faqs = [
   { q: '途中でレベニューシェアをやめることはできますか？', a: 'はい。一括でお支払いいただくことで、売上の受け取りを終えて手を引くことができます。金額は、それまでの売上と今後の見込みをもとにご相談して決めます。' },
   { q: '初期費用0円は、どんな相談でも受けてもらえますか？', a: `いいえ。長く売上が見込めるか、${SITE.name}が面白いと思えて一緒に作りたいテーマかで判断します。合わない場合は、通常プランでのお見積もりをご提案します。` },
   { q: '公開後の保守もお願いできますか？', a: 'はい。月額での保守・改善をお受けしています。サーバー代などの実費が最小限になる構成をご提案します。' },
-  { q: 'どんな依頼でも受けてもらえますか？', a: '個人の方・小さなチームの方の、長く育てていくサービスを中心にお受けしています。内容によってはお断りすることがあります。' },
+  { q: 'サービスを作るほどではない、業務の自動化だけでも頼めますか？', a: 'はい。スプレッドシートの集計や転記、問い合わせの取りまとめなど、1つの作業の自動化からお受けします。今お使いのツール（Google スプレッドシート・LINE など）を活かす形を先にご提案します。' },
+  { q: 'どんな依頼でも受けてもらえますか？', a: '個人の方・小さな会社の、長く育てていくサービスと業務の自動化を中心にお受けしています。内容によってはお断りすることがあります。' },
 ]
 ---
-<Base title="サービスを作りたい方へ" description="アイデアはあるけれど作り方がわからない方へ。メルーソフトが企画から開発・決済・公開・改善まで、パートナーとして一緒にサービスを作ります。" breadcrumbs={[{ name: 'サービスを作りたい方へ', path: '/partner/' }]}>
+<Base title="サービスを作りたい方へ" description="アイデアはあるけれど作り方がわからない方へ。メルーソフトが企画から開発・決済・公開・改善まで、パートナーとして一緒にサービスを作ります。Claude Code・GAS・生成AIを使った手作業の自動化も小さくお受けします。" breadcrumbs={[{ name: 'サービスを作りたい方へ', path: '/partner/' }]}>
   <section id="partner-top" class="hero">
     <div class="container">
       <p class="eyebrow mono">For founders</p>
@@ -67,6 +74,7 @@ const faqs = [
       <p class="lead">
         メルーソフトは、自分でもSaaSを立ち上げ、運営している開発者です。
         相見積もりのいちばん低い金額で、または初期費用0円で。アイデアの整理から開発、決済、公開、その後の改善まで、パートナーとして一緒に進めます。
+        新しいサービスだけでなく、Claude Code・GAS・生成AIを使った小さな業務の自動化もお受けします。
       </p>
       <div class="hero-actions">
         <a href="#partner-contact" class="btn btn-primary" data-track="cta_click" data-label="partner_hero">無料で相談する</a>
@@ -86,10 +94,30 @@ const faqs = [
     </div>
   </section>
 
-  <section id="partner-offer" class="section section-alt">
+  <section id="partner-automation" class="section section-alt">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow mono">02 — What I do</p>
+        <p class="eyebrow mono">02 — Automation</p>
+        <h2>手作業の自動化も、小さく頼めます</h2>
+        <p class="muted">Claude Code・GAS・生成AIで、今の業務のやり方を大きく変えずに、繰り返しの手作業を減らします。1つの作業から相談できます。</p>
+      </div>
+      <div class="offer-grid">
+        {automations.map((o, i) => (
+          <div class="offer">
+            <span class="offer-no mono">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{o.title}</h3>
+            <p class="muted">{o.body}</p>
+          </div>
+        ))}
+      </div>
+      <p class="muted small">料金は、他の見積もりと同じ考え方です（相見積もりのいちばん低い金額で）。 <a class="link-arrow" href="#partner-contact" data-track="cta_click" data-label="partner_automation">自動化を相談する →</a></p>
+    </div>
+  </section>
+
+  <section id="partner-offer" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow mono">03 — What I do</p>
         <h2>できること</h2>
       </div>
       <div class="offer-grid">
@@ -104,10 +132,10 @@ const faqs = [
     </div>
   </section>
 
-  <section id="partner-works" class="section">
+  <section id="partner-works" class="section section-alt">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow mono">03 — Works</p>
+        <p class="eyebrow mono">04 — Works</p>
         <h2>メルーソフトが作ったサービス</h2>
         <p class="muted">7つのサービスを、企画から開発、決済、LPまで一人で作りました。同じ進め方であなたのサービスも作れます。</p>
       </div>
@@ -123,10 +151,10 @@ const faqs = [
     </div>
   </section>
 
-  <section id="partner-flow" class="section section-alt">
+  <section id="partner-flow" class="section">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow mono">04 — Flow</p>
+        <p class="eyebrow mono">05 — Flow</p>
         <h2>進め方</h2>
       </div>
       <ol class="steps">
@@ -141,10 +169,10 @@ const faqs = [
     </div>
   </section>
 
-  <section id="partner-pricing" class="section">
+  <section id="partner-pricing" class="section section-alt">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow mono">05 — Pricing</p>
+        <p class="eyebrow mono">06 — Pricing</p>
         <h2>料金の考え方</h2>
         <p class="muted">相見積もりのいちばん低い金額で。資金がなければ、初期費用0円で。</p>
       </div>
@@ -161,10 +189,10 @@ const faqs = [
     </div>
   </section>
 
-  <section id="partner-why" class="section section-alt">
+  <section id="partner-why" class="section">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow mono">06 — Why MeruSoft</p>
+        <p class="eyebrow mono">07 — Why MeruSoft</p>
         <h2>サービスを運営してきた開発者だから</h2>
         <p class="muted">SIerとデータサイエンスの現場を経て、副業でSaaSを立ち上げ、運用してきました。</p>
       </div>
@@ -181,10 +209,10 @@ const faqs = [
     </div>
   </section>
 
-  <section id="partner-faq" class="section">
+  <section id="partner-faq" class="section section-alt">
     <div class="container narrow">
       <div class="section-head">
-        <p class="eyebrow mono">07 — FAQ</p>
+        <p class="eyebrow mono">08 — FAQ</p>
         <h2>よくある質問</h2>
       </div>
       <div class="faq">
@@ -205,7 +233,7 @@ const faqs = [
     </div>
   </section>
 
-  <section id="partner-contact" class="section section-alt">
+  <section id="partner-contact" class="section">
     <div class="container contact">
       <p class="eyebrow mono">Contact</p>
       <h2>まずは、アイデアを聞かせてください。</h2>
