@@ -22,6 +22,18 @@ export const SITE = {
 
 export const SERVICES = [
   {
+    // メイン（大型枠、ops#102）。民泊の窓口（/minpaku/）の看板なので先頭に置く
+    name: 'みんぱく台帳',
+    lab: 'minpaku-daicho',
+    tagline: '民泊のホストと管理業者・清掃業者のための運営の基盤',
+    body: '予約サイトのカレンダーをつなぐだけで、年度の宿泊日数と年180日までの残り、次の定期報告の締切、今月の予約が1つの台帳にそろいます。これから清掃スタッフのスマホ画面と、管理業者さがし・委託の記録を足していきます。',
+    price: '1物件は無料（予定）・2物件目からの料金は公開時にお知らせ',
+    tags: ['Nuxt 4', 'TypeScript', 'Cloudflare D1', 'iCal'],
+    image: '/works/minpaku-daicho.webp',
+    url: '',
+    status: '開発中',
+  },
+  {
     name: 'Yoru Menu',
     lab: 'yoru-menu', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '夜のお店向け 多言語メニュー＆料金ページ',

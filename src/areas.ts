@@ -19,6 +19,14 @@ export interface Area {
   examples: string[] // 作れる仕組みの例
   experts: string // 代行・法律の判断の相談先（FAQ に入る）
   faqs: { q: string; a: string }[] // 業界ごとの FAQ（相談の費用・金額・代行の3つはページが足す）
+  // 看板のプロダクト（窓口の中心に置く大きな構想）。小さな道具の寄せ集めに見せず、何を目指しているかを先に見せる
+  flagship?: {
+    lab: string // 看板の準備中ページの slug（/lab/<slug>/。画像・名前・説明はそこから引く）
+    heading: string // 目指すこと（h2）
+    body: string // その説明
+    pillars: { title: string; body: string }[] // 柱（3つ前後）
+    roadmap: { when: string; title: string; body: string; done?: boolean }[] // 作る順番（予定）。done はできたもの
+  }
   order: number // フッターでの並び
 }
 
