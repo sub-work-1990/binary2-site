@@ -5,6 +5,8 @@ import PreSignup from '../../components/PreSignup.astro'
 import CoCreateNote from '../../components/CoCreateNote.astro'
 import { LAB, type LabItem } from '../../lab'
 import { TOOLS } from '../../tools'
+import { GUIDES } from '../../guides'
+import { MANGA } from '../../manga'
 import { u } from '../../site'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,6 +17,10 @@ export function getStaticPaths() {
 const { item } = Astro.props as { item: LabItem }
 // このサービスを案内先にしている無料ツール（ツール → LP の逆向きの内部リンク）
 const freeTools = TOOLS.filter((t) => !t.closed && t.related?.href === `/lab/${item.slug}/`)
+// このサービスを案内先にしている解説記事と解説漫画（記事・漫画 → LP の逆向きの内部リンク。検索から LP に来た人が詳しく読める）
+const lpHref = `/lab/${item.slug}/`
+const guides = GUIDES.filter((g) => g.service?.href === lpHref)
+const mangas = MANGA.filter((m) => m.related.href === lpHref || m.service?.href === lpHref)
 // 挿絵（ChatGPT で作った切り絵風。public/art/lab-<slug>.webp があれば出す。OGP にも scripts/og/build.mjs が使う）
 const art = `/art/lab-${item.slug}.webp`
 const hasArt = existsSync(join(process.cwd(), 'public', art))
@@ -60,6 +66,10 @@ const hasArt = existsSync(join(process.cwd(), 'public', art))
       <p class="muted small">内容と料金は予定です。いただいたご意見や登録の数をもとに、作るかどうかと中身を決めます。</p>
       {freeTools.length > 0 && <p class="small lab-free-tools">公開までのあいだ、無料で使えるツール：
         {freeTools.map((t, i) => <>{i > 0 && '、'}<a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`lab_${item.slug}_tool_${t.slug}`}>{t.name}</a></>)}
+      </p>}
+      {(guides.length > 0 || mangas.length > 0) && <p class="small lab-reading">くわしく読む：
+        {guides.map((g, i) => <>{i > 0 && '、'}<a href={u(`/guides/${g.slug}/`)} data-track="cta_click" data-label={`lab_${item.slug}_guide_${g.slug}`}>{g.title}</a></>)}
+        {mangas.map((m, i) => <>{(guides.length > 0 || i > 0) && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`lab_${item.slug}_manga_${m.slug}`}>漫画「{m.title}」</a></>)}
       </p>}
     </div>
   </section>
