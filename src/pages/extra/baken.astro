@@ -83,10 +83,12 @@ const JRA_IZON = 'https://www.jra.go.jp/news/other/izon.html'
       <p>合成オッズが 1倍 を下回る買い方は、どれが当たっても予算より払戻が少なくなります（いわゆるトリガミ）。また、この買い方で損をしないには、どれかが当たる確率が「1 ÷ 合成オッズ」より高い必要があります（3.33倍なら30%）。計算機の「損をしない的中率」はこの数字です。馬券は100円単位なので、実際の配分では少しずれます。</p>
 
       <h2 class="sub">券種ごとの払戻率（JRA）</h2>
-      <table class="tbl">
-        <tr><th>券種</th><th>払戻率</th><th>100円あたり、平均で戻る額</th></tr>
-        {RATES.map((r) => <tr><td>{r.name}</td><td>{r.rate}%</td><td>{r.rate}円</td></tr>)}
-      </table>
+      <div class="scroll">
+        <table class="tbl wrap">
+          <tr><th>券種</th><th>払戻率</th><th>100円あたり、平均で戻る額</th></tr>
+          {RATES.map((r) => <tr><td>{r.name}</td><td>{r.rate}%</td><td>{r.rate}円</td></tr>)}
+        </table>
+      </div>
       <p class="muted small">売れた金額のうち、この割合が当たった人に分けられます（残りは控除）。出典：JRA「<a href={JRA_BAKEN} rel="noopener">馬券の種類</a>」（平成26年6月7日以降の設定払戻率）。地方競馬は主催者の案内を見てください。</p>
 
       <h2 class="sub">注意</h2>
@@ -298,6 +300,8 @@ const JRA_IZON = 'https://www.jra.go.jp/news/other/izon.html'
   :global(.tbl) { width: 100%; border-collapse: collapse; font-size: .9rem; background: #fff; }
   :global(.tbl th), :global(.tbl td) { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   :global(.tbl tr.minus td) { color: #b42318; }
+  :global(.tbl.wrap th), :global(.tbl.wrap td) { white-space: normal; }
+  @media (max-width: 360px) { :global(.tbl th), :global(.tbl td) { padding: 8px 5px; } }
   .scroll { overflow-x: auto; }
   .sub { font-size: 1.2rem; margin: 40px 0 12px; }
   .notes { padding-left: 1.2em; display: grid; gap: 8px; }
