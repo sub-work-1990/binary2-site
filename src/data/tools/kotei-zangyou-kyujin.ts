@@ -19,7 +19,7 @@ export default {
     { label: '川崎北労働基準監督署「割増賃金の計算方法」（月給の時間単価の計算例）', url: 'https://jsite.mhlw.go.jp/kanagawa-roudoukyoku/content/contents/001107232.pdf' },
     { label: '厚生労働省 最低賃金特設サイト「最低賃金額以上かどうかを確認する方法」', url: 'https://saiteichingin.mhlw.go.jp/point/page_point_check.html' },
     { label: '厚生労働省「地域別最低賃金の全国一覧」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/' },
-    { label: '厚生労働省「時間外労働の上限規制 わかりやすい解説」', url: 'https://www.mhlw.go.jp/content/000463185.pdf' },
+    { label: '厚生労働省「建設業・ドライバー・医師等の時間外労働の上限規制」（原則の上限 月45時間・年360時間の記載）', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/gyosyu/topics/01.html' },
   ],
   startedAt: '2026-12-19',
   note: '無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算で、固定残業代が有効かどうかを判断するものではありません。就業規則・賃金規程や個別の事情で変わることがあるので、根拠の公的情報や労働基準監督署・社会保険労務士にも確かめてください。',
