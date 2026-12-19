@@ -1,7 +1,8 @@
 # AGENTS.md
 
 メルーソフトの運営者サイト（meru-soft.com、Astro の静的サイト）です。日本の小さな会社・個人事業主向けに、法令の義務・手続きを手伝う無料ミニツール・準備中ページ・解説記事・解説漫画を載せています。
-ページとツールは別の AI（Claude）が作っています。このファイルは、Claude 以外のレビュー役（ChatGPT の Codex の PR レビュー、2026-12-19 オーナーが Gemini から切り替え）が読むためのものです。
+ページとツールは別の AI（Claude）が作っています。このファイルは、Claude 以外のレビュー役（オーナーの ChatGPT の Codex）が読むためのものです。
+Codex の利用枠が小さいので、PR ごとの自動レビューはしません。オーナーが特定の PR に `@codex review` とコメントしたときだけ、下の `## Code Review Rules` で見てください。週1回の戦略とサービスのレビューは ops の `review/codex/README.md` が受け持ちます。
 
 ## Code Review Rules
 
