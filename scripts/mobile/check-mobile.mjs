@@ -102,6 +102,18 @@ for (const path of pages) {
         over.push(`${describe(el)}（右端 ${Math.round(r.right)}px）`);
       }
     }
+    // 箱は収まっていても、中の文字（長い URL・英単語）が箱の外へあふれて画面からはみ出すもの
+    const spill = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      const st = getComputedStyle(el);
+      if (st.overflowX !== 'visible' || st.display === 'none' || st.display === 'inline') continue;
+      const r = el.getBoundingClientRect();
+      if (r.right <= width + tol && el.scrollWidth > el.clientWidth + tol && r.left + el.scrollWidth > width + tol && !scrollable(el)) spill.push(el);
+    }
+    // いちばん内側の箱だけを出す（外側の箱は中の箱のあふれを受けているだけ）
+    for (const el of spill) {
+      if (!spill.some((o) => o !== el && el.contains(o))) over.push(`文字のあふれ ${describe(el)}（中身 ${el.scrollWidth}px / 幅 ${el.clientWidth}px）`);
+    }
     // 横スクロールの箱でも、中身が箱より広いとスマホでは「右が切れている」ように見える。
     // わざと横に流す表（列の多い計算結果など）だけ data-mobile-scroll を付けて許す
     for (const el of document.body.querySelectorAll('*')) {
