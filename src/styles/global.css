@@ -405,3 +405,12 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .guide-cta a:not(.btn) { color: var(--accent); text-decoration: underline; }
 .guide-cta + p { margin-top: 16px; }
 .area-steps { margin: 36px 0 10px; font-size: 1.05rem; }
+/* 業界別の窓口：看板のプロダクトの柱と作る順番 */
+.area-vision-body { font-size: 1.02rem; line-height: 1.9; margin: 0 0 8px; }
+.area-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 32px 0 8px; }
+.area-flagship-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 28px 0 0; }
+.area-roadmap li { display: grid; grid-template-columns: 5.5em 1fr; gap: 12px; align-items: baseline; }
+.area-roadmap .area-when { color: var(--accent); }
+.area-roadmap .badge { margin-left: 8px; }
+.area-roadmap p { margin: 4px 0 0; }
+@media (max-width: 720px) { .area-pillars { grid-template-columns: 1fr; gap: 18px; } }

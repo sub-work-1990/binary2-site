@@ -17,7 +17,10 @@ export function getStaticPaths() {
 }
 const { area } = Astro.props as { area: Area }
 const inArea = (slug: string) => areaOf(slug)?.slug === area.slug
-const services = LAB.filter((i) => !i.closed && inArea(i.slug))
+// 看板のプロダクト（あれば窓口の中心に置き、ほかのサービスの一覧からは外す）
+const flag = area.flagship
+const flagLab = flag ? LAB.find((i) => i.slug === flag.lab && !i.closed) : undefined
+const services = LAB.filter((i) => !i.closed && inArea(i.slug) && i.slug !== flagLab?.slug)
 const tools = TOOLS.filter((t) => !t.closed && inArea(t.slug))
 // 漫画は話の番号の小さい順（基本の話から読めるように）
 const manga = MANGA.filter((m) => inArea(m.slug)).sort((a, b) => a.no - b.no)
@@ -37,6 +40,9 @@ const faqs = [
   ...area.faqs,
 ]
 const [line1, line2] = area.heading.split('\n')
+// 節の番号（出す節だけを上から数える）
+let n = 0
+const no = () => String(++n).padStart(2, '0')
 ---
 <Base title={area.title} description={area.description} breadcrumbs={[{ name: area.name, path: `/${area.slug}/` }]} jsonLd={[faqPage(faqs)]}>
   <section id="area-top" class="hero">
@@ -45,17 +51,65 @@ const [line1, line2] = area.heading.split('\n')
       <h1>{line1}{line2 && <><br class="pc" />{line2}</>}</h1>
       <p class="lead">{brand(area.lead)}</p>
       <div class="hero-actions">
-        {tools[0] && <a href={u(`/tools/${tools[0].slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_tool`}>無料ツールを使う</a>}
-        <a href="#area-contact" class:list={['btn', tools[0] ? 'btn-ghost' : 'btn-primary']} data-track="cta_click" data-label={`${key}_hero_contact`}>仕組みを相談する</a>
+        {flagLab
+          ? <a href={u(`/lab/${flagLab.slug}/#signup`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_flagship`}>{flagLab.name}に事前登録</a>
+          : tools[0] && <a href={u(`/tools/${tools[0].slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_tool`}>無料ツールを使う</a>}
+        <a href="#area-contact" class:list={['btn', flagLab || tools[0] ? 'btn-ghost' : 'btn-primary']} data-track="cta_click" data-label={`${key}_hero_contact`}>仕組みを相談する</a>
       </div>
     </div>
   </section>
 
+  {flag && flagLab && (
+    <section id="area-vision" class="section">
+      <div class="container narrow">
+        <p class="eyebrow mono">{no()} — Vision</p>
+        <h2>{flag.heading}</h2>
+        <p class="area-vision-body">{flag.body}</p>
+        {flagLab.image && (
+          <figure class="lab-figure">
+            <a href={u(`/lab/${flagLab.slug}/`)} data-track="cta_click" data-label={`${key}_flagship_image`}><img class="lab-shot" src={u(flagLab.image)} alt={`${flagLab.name} の画面（開発中）`} width="960" height="600" loading="lazy" /></a>
+            <figcaption class="muted small">{flagLab.name}の開発中の画面です。公開までに変わることがあり、まだご利用いただけません。</figcaption>
+          </figure>
+        )}
+        <div class="area-pillars">
+          {flag.pillars.map((p) => (
+            <div class="offer">
+              <h3>{p.title}</h3>
+              <p class="muted small">{p.body}</p>
+            </div>
+          ))}
+        </div>
+        <p class="area-flagship-cta">
+          <a href={u(`/lab/${flagLab.slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_flagship_lp`}>{flagLab.name}の詳しい説明・事前登録</a>
+          <span class="muted small">{flagLab.plan}</span>
+        </p>
+      </div>
+    </section>
+  )}
+
+  {flag && flagLab && (
+    <section id="area-roadmap" class="section section-alt">
+      <div class="container narrow">
+        <p class="eyebrow mono">{no()} — Roadmap</p>
+        <h2>作っていく順番</h2>
+        <p class="muted">予定です。使ってくださる方の声で、順番や中身が変わることがあります。</p>
+        <ol class="line-list area-roadmap">
+          {flag.roadmap.map((r) => (
+            <li class:list={{ done: r.done }}>
+              <span class="area-when mono small">{r.when}</span>
+              <div><strong>{r.title}</strong>{r.done && <span class="badge">できています</span>}<p class="muted small">{r.body}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
   {services.length > 0 && (
     <section id="area-services" class="section">
       <div class="container narrow">
-        <p class="eyebrow mono">01 — Services</p>
-        <h2>準備中のサービス</h2>
+        <p class="eyebrow mono">{no()} — Services</p>
+        <h2>{flagLab ? '先に出す小さなサービス' : '準備中のサービス'}</h2>
         <p class="muted">まだご利用いただけません。事前登録いただくと、公開のときにお知らせします。</p>
         <ul class="line-list lab-list">
           {services.map((i) => (
@@ -74,7 +128,7 @@ const [line1, line2] = area.heading.split('\n')
   {tools.length > 0 && (
     <section id="area-tools" class="section section-alt">
       <div class="container narrow">
-        <p class="eyebrow mono">02 — Free tools</p>
+        <p class="eyebrow mono">{no()} — Free tools</p>
         <h2>無料ツール</h2>
         <p class="muted">登録は要らず、入力した内容はどこにも送りません。</p>
         <ul class="line-list lab-list">
@@ -92,7 +146,7 @@ const [line1, line2] = area.heading.split('\n')
   {manga.length > 0 && (
     <section id="area-manga" class="section">
       <div class="container narrow">
-        <p class="eyebrow mono">03 — Basics</p>
+        <p class="eyebrow mono">{no()} — Basics</p>
         <h2>知っておきたい決まり（解説漫画）</h2>
         <p class="muted">8コマの漫画と、根拠のページつきの解説でまとめています。</p>
         <ul class="line-list manga-list">
@@ -109,7 +163,7 @@ const [line1, line2] = area.heading.split('\n')
 
   <section id="area-consult" class="section section-alt">
     <div class="container narrow">
-      <p class="eyebrow mono">04 — Consulting</p>
+      <p class="eyebrow mono">{no()} — Consulting</p>
       <h2>{area.consultHeading}</h2>
       <p class="muted">{area.consultLead}</p>
       <ul class="line-list">{area.examples.map((e) => <li>{e}</li>)}</ul>
@@ -123,7 +177,7 @@ const [line1, line2] = area.heading.split('\n')
 
   <section id="area-faq" class="section">
     <div class="container narrow">
-      <p class="eyebrow mono">05 — FAQ</p>
+      <p class="eyebrow mono">{no()} — FAQ</p>
       <h2>よくあるご質問</h2>
       <div class="faq">
         {faqs.map((f) => (
@@ -138,7 +192,7 @@ const [line1, line2] = area.heading.split('\n')
 
   <section id="area-contact" class="section section-alt">
     <div class="container narrow">
-      <p class="eyebrow mono">06 — Contact</p>
+      <p class="eyebrow mono">{no()} — Contact</p>
       <h2>ご相談はこちら</h2>
       <p class="muted">返信はメールでお送りします。</p>
       <ContactForm source={key} defaultTopic={SYSTEM_TOPIC} />
