@@ -1,6 +1,6 @@
 name: 試作の検査と自動マージ
 
-# どの PR でも：ビルドと試作の品質チェック（scripts/check-prototypes.mjs）
+# どの PR でも：ビルドと試作の品質チェック（scripts/check-prototypes.mjs）と、スマホ幅での横はみ出しの検査（scripts/mobile/check-mobile.mjs）
 # 試作係の PR だけ：リポジトリの Variable AUTO_MERGE_PROTOTYPES が true のときに限り、次をすべて満たせば
 #   squash でマージして公開する（meru-soft.com＝deploy-cloudflare.yml）（初期はオフ。オンにするのは人。ops の strategy/README.md「試作の自動マージ」）
 #   - タイトルが「feat: 試作 」で始まる・ブランチが claude/ で始まる・このリポジトリのブランチ・下書きでない
@@ -38,6 +38,10 @@ jobs:
         env:
           SITE_URL: https://meru-soft.com
       - run: node scripts/check-prototypes.mjs --dist dist
+      - name: スマホ幅（375px）で横にはみ出すページがないか（全ページ）
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/mobile/check-mobile.mjs --dist dist --width 375
       - name: 別枠の計算のテスト
         run: node --test scripts/extra/*.test.mjs
       - name: 根拠リンクが今開けるか（変わったファイルだけ）

@@ -65,6 +65,9 @@ Claude の予約タスク「作る係」「試作係」が、毎晩あわせて2
 **品質チェック**：`npm run check`（ビルド後は `node scripts/check-prototypes.mjs --dist dist`）。根拠に公的機関のページがあるか、`notes` が2つ以上・120字以上か、
 `b2ToolUse` を呼ぶか、`fetch`・フォーム・保存・外部スクリプトを使っていないか、準備中ページに必要な項目と「予定」があるかを見ます。PR と公開のたびに Actions でも動きます。
 
+**スマホ幅の確認**：`node scripts/mobile/check-mobile.mjs --dist dist`（ビルド後）。全ページをスマホ幅 375px で開き、横にはみ出す（右が切れる・横スクロールが出る）ページがあれば落とします。
+`--width 320` で小さい機種、`--shots <フォルダ>` で全ページの画面も保存できます。PR のたびに Actions でも動きます。広い表は `<div class="scroll">` で包んで横スクロールにします。
+
 **検索に出すもの**：アイデアの段階の準備中ページ（`kind` が `service` でない `/lab/<slug>/`）は `noindex`。作ってある `service` の LP と一覧は検索に出す。ミニツールは品質チェックを通ったものだけ検索に出し、`closed: true` にしたら `noindex` にします。
 
 **自動マージ**（`.github/workflows/prototype.yml`、初期はオフ）：Variable `AUTO_MERGE_PROTOTYPES` を `true` にすると、試作係の PR（タイトル「feat: 試作 」・ブランチ `claude/`・上の3種類のファイルの追加だけ）が

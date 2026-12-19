@@ -11,5 +11,8 @@
   "dependencies": {
     "@fontsource/outfit": "^5.3.1",
     "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
   }
 }

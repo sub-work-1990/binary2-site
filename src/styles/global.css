@@ -22,6 +22,10 @@
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.8; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; height: auto; display: block; }
+/* スマホ幅で長い選択肢・入力欄・枠がはみ出さないように（fieldset と grid の子は既定で中身の幅より縮まない） */
+select, input, textarea { max-width: 100%; }
+select { min-width: 0; text-overflow: ellipsis; }
+fieldset { min-width: 0; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, h4 { line-height: 1.35; margin: 0; letter-spacing: .01em; }
 .container { width: min(1080px, 100% - 40px); margin-inline: auto; }
