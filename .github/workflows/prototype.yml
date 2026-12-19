@@ -38,6 +38,8 @@ jobs:
         env:
           SITE_URL: https://meru-soft.com
       - run: node scripts/check-prototypes.mjs --dist dist
+      - name: 別枠の計算のテスト
+        run: node --test scripts/extra/*.test.mjs
       - name: 根拠リンクが今開けるか（変わったファイルだけ）
         if: github.event.action != 'labeled' && github.event.action != 'unlabeled'
         env:
