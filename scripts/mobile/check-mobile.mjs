@@ -1,7 +1,7 @@
 // スマホ幅（既定 375px）で全ページを開き、横にはみ出す（横スクロールが出る・右が切れる）ページを見つける。
 // 使い方: node scripts/mobile/check-mobile.mjs --dist dist [--width 375] [--shots 出力フォルダ]
 //   --shots を付けると、全ページの縦長スクリーンショットも保存する（目で見る確認用）
-// はみ出しが1つでもあれば終了コード1。横スクロールできる箱（overflow-x: auto/scroll）の中身と、左の画面外へ隠した要素（スパム対策の欄など）は数えない。
+// はみ出しが1つでもあれば終了コード1。横スクロールの箱（overflow-x: auto/scroll）は、中身が箱より広ければ数える（わざと横に流すものは data-mobile-scroll を付ける）。左の画面外へ隠した要素（スパム対策の欄など）は数えない。
 import { createServer } from 'node:http';
 import { readFile, stat, readdir, mkdir } from 'node:fs/promises';
 import { join, extname, relative, resolve } from 'node:path';
@@ -100,6 +100,14 @@ for (const path of pages) {
           if (pr.right > width + tol && !scrollable(p)) continue;
         }
         over.push(`${describe(el)}（右端 ${Math.round(r.right)}px）`);
+      }
+    }
+    // 横スクロールの箱でも、中身が箱より広いとスマホでは「右が切れている」ように見える。
+    // わざと横に流す表（列の多い計算結果など）だけ data-mobile-scroll を付けて許す
+    for (const el of document.body.querySelectorAll('*')) {
+      const ox = getComputedStyle(el).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + tol && !el.closest('[data-mobile-scroll]')) {
+        over.push(`横スクロールの箱 ${describe(el)}（中身 ${el.scrollWidth}px / 幅 ${el.clientWidth}px）`);
       }
     }
     return { scrollWidth: document.documentElement.scrollWidth, over: over.slice(0, 5) };

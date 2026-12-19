@@ -84,7 +84,7 @@ const JRA_IZON = 'https://www.jra.go.jp/news/other/izon.html'
 
       <h2 class="sub">券種ごとの払戻率（JRA）</h2>
       <div class="scroll">
-        <table class="tbl">
+        <table class="tbl wrap">
           <tr><th>券種</th><th>払戻率</th><th>100円あたり、平均で戻る額</th></tr>
           {RATES.map((r) => <tr><td>{r.name}</td><td>{r.rate}%</td><td>{r.rate}円</td></tr>)}
         </table>
@@ -300,6 +300,8 @@ const JRA_IZON = 'https://www.jra.go.jp/news/other/izon.html'
   :global(.tbl) { width: 100%; border-collapse: collapse; font-size: .9rem; background: #fff; }
   :global(.tbl th), :global(.tbl td) { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   :global(.tbl tr.minus td) { color: #b42318; }
+  :global(.tbl.wrap th), :global(.tbl.wrap td) { white-space: normal; }
+  @media (max-width: 360px) { :global(.tbl th), :global(.tbl td) { padding: 8px 5px; } }
   .scroll { overflow-x: auto; }
   .sub { font-size: 1.2rem; margin: 40px 0 12px; }
   .notes { padding-left: 1.2em; display: grid; gap: 8px; }
