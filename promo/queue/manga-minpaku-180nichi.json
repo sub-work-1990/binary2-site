@@ -2,12 +2,15 @@
   "manga": "minpaku-180nichi",
   "posts": [
     {
-      "date": "2026-12-30",
+      "date": "2026-12-22",
       "service": "manga",
       "text": "届出の民泊は、人を泊められるのが年180日まで。1年は4月1日の正午から、1日は正午から翌日の正午までで数えます。偶数月の15日までには2か月分の定期報告も。漫画でまとめました。",
       "link": false,
       "path": "/manga/minpaku-180nichi/",
-      "images": ["/manga/minpaku-180nichi/manga.jpg", "/manga/minpaku-180nichi/card.jpg"]
+      "images": [
+        "/manga/minpaku-180nichi/manga.jpg",
+        "/manga/minpaku-180nichi/card.jpg"
+      ]
     }
   ]
 }

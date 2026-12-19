@@ -2,12 +2,15 @@
   "manga": "unsou-shomen",
   "posts": [
     {
-      "date": "2026-12-26",
+      "date": "2026-12-21",
       "service": "manga",
       "text": "トラックの手配、電話だけで済ませていませんか。2025年4月から、荷主と運送会社は契約のときに書面をお互いに渡すことになりました。電話で頼んだときも、そのあとすぐに。漫画でまとめました。",
       "link": false,
       "path": "/manga/unsou-shomen/",
-      "images": ["/manga/unsou-shomen/manga.jpg", "/manga/unsou-shomen/card.jpg"],
+      "images": [
+        "/manga/unsou-shomen/manga.jpg",
+        "/manga/unsou-shomen/card.jpg"
+      ],
       "video": "/manga/unsou-shomen/short.mp4"
     }
   ]

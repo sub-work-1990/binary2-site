@@ -2,12 +2,15 @@
   "manga": "minpaku-gaikokugo",
   "posts": [
     {
-      "date": "2027-01-16",
+      "date": "2026-12-27",
       "service": "manga",
       "text": "海外のお客さんを泊める民泊では、設備の使い方・交通・災害時の連絡先を外国語で案内するのが決まり。騒音やごみの注意も外国語で説明します。日本語の貼り紙だけになっていませんか。漫画でまとめました。",
       "link": false,
       "path": "/manga/minpaku-gaikokugo/",
-      "images": ["/manga/minpaku-gaikokugo/manga.jpg", "/manga/minpaku-gaikokugo/card.jpg"],
+      "images": [
+        "/manga/minpaku-gaikokugo/manga.jpg",
+        "/manga/minpaku-gaikokugo/card.jpg"
+      ],
       "video": "/manga/minpaku-gaikokugo/short.mp4"
     }
   ]

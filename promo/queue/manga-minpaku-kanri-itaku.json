@@ -2,12 +2,15 @@
   "manga": "minpaku-kanri-itaku",
   "posts": [
     {
-      "date": "2027-01-09",
+      "date": "2026-12-25",
       "service": "manga",
       "text": "空き家や別宅の民泊で、泊めている間に家主がいないなら、登録された住宅宿泊管理業者にまとめて任せる決まりです。ちょっとした外出の目安は原則1時間。居室が5を超えるときも同じ。漫画でまとめました。",
       "link": false,
       "path": "/manga/minpaku-kanri-itaku/",
-      "images": ["/manga/minpaku-kanri-itaku/manga.jpg", "/manga/minpaku-kanri-itaku/card.jpg"],
+      "images": [
+        "/manga/minpaku-kanri-itaku/manga.jpg",
+        "/manga/minpaku-kanri-itaku/card.jpg"
+      ],
       "video": "/manga/minpaku-kanri-itaku/short.mp4"
     }
   ]

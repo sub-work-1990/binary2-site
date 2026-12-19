@@ -2,12 +2,15 @@
   "manga": "sejutsu-koukoku",
   "posts": [
     {
-      "date": "2027-01-13",
+      "date": "2026-12-26",
       "service": "manga",
       "text": "接骨院・鍼灸院の広告に「腰痛・肩こりに効く」「交通事故取扱い」は書けません。令和7年2月の厚労省のガイドラインで、症状や効果、比べる表示は広告できない例に。書けるのは資格・名前・受付時間など。漫画でまとめました。",
       "link": false,
       "path": "/manga/sejutsu-koukoku/",
-      "images": ["/manga/sejutsu-koukoku/manga.jpg", "/manga/sejutsu-koukoku/card.jpg"],
+      "images": [
+        "/manga/sejutsu-koukoku/manga.jpg",
+        "/manga/sejutsu-koukoku/card.jpg"
+      ],
       "video": "/manga/sejutsu-koukoku/short.mp4"
     }
   ]

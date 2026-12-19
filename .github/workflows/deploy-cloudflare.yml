@@ -29,6 +29,9 @@ jobs:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - uses: actions/checkout@v4
+        with:
+          # IndexNow で「直前のコミットから変わったページ」を知らせるため、1つ前のコミットまで取る
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -47,6 +50,10 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+      # 新しい・変わったページを IndexNow（Bing など）に知らせる。送れなくても公開は失敗にしない
+      - if: steps.keys.outputs.ready == 'true'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs --dist dist
       # 公開の結果を Slack に知らせる（SLACK_WEBHOOK_URL が無ければ何もしない）
       # 続けて push したときの取り消し（cancel-in-progress）は「失敗」ではないので知らせない
       - if: "!cancelled() && steps.keys.outputs.ready == 'true'"

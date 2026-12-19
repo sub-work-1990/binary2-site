@@ -2,12 +2,15 @@
   "manga": "freelance-hatchu",
   "posts": [
     {
-      "date": "2026-12-23",
+      "date": "2026-12-20",
       "service": "manga",
       "text": "フリーランスに「いい感じで！」とだけ頼んでいませんか。2024年11月からのフリーランス法で、仕事を頼んだら報酬・支払期日・納期などの条件をすぐに伝えることになりました。チャットでもOKです。漫画でまとめました。",
       "link": false,
       "path": "/manga/freelance-hatchu/",
-      "images": ["/manga/freelance-hatchu/manga.jpg", "/manga/freelance-hatchu/card.jpg"]
+      "images": [
+        "/manga/freelance-hatchu/manga.jpg",
+        "/manga/freelance-hatchu/card.jpg"
+      ]
     }
   ]
 }

@@ -3,12 +3,24 @@
 import Base from '../layouts/Base.astro'
 import { GUIDES, type GuideItem } from '../guides'
 import { SITE, u } from '../site'
+import { abs, ORG_ID } from '../seo'
 interface Props { slug: string }
 const item = GUIDES.find((g) => g.slug === Astro.props.slug) as GuideItem
 if (!item) throw new Error(`src/guides.ts に ${Astro.props.slug} がありません`)
 const others = GUIDES.filter((g) => g.slug !== item.slug)
+// 構造化データ：記事。更新日・画像は根拠のある値が無いので入れない
+const article = {
+  '@type': 'Article',
+  headline: item.title,
+  description: item.description,
+  datePublished: item.publishedAt,
+  inLanguage: 'ja',
+  url: abs(`/guides/${item.slug}/`),
+  author: { '@id': ORG_ID },
+  publisher: { '@id': ORG_ID },
+}
 ---
-<Base title={item.title} description={item.description} breadcrumbs={[{ name: '読みもの', path: '/guides/' }, { name: item.title, path: `/guides/${item.slug}/` }]}>
+<Base title={item.title} description={item.description} breadcrumbs={[{ name: '読みもの', path: '/guides/' }, { name: item.title, path: `/guides/${item.slug}/` }]} jsonLd={[article]}>
   <section class="section page">
     <article class="container narrow prose">
       <p class="eyebrow mono">Guide</p>
