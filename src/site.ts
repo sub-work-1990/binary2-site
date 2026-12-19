@@ -6,7 +6,7 @@ export const SITE = {
   // 公開URL。ビルド時の SITE_URL があればそちらが優先
   url: process.env.SITE_URL || 'https://meru-soft.com',
   email: 'contact@meru-soft.com', // 公開用の連絡先（Cloudflare Email Routing で転送。個人のアドレスは出さない）
-  // Formspree のフォームID（https://formspree.io/f/xxxxxxx の xxxxxxx）。入れるとサイト内フォームが有効になる
+  // Formspree のフォームID（フォームのURL formspree.io/f/〈ID〉 の〈ID〉の部分）。入れるとサイト内フォームが有効になる
   formspreeId: 'xrpkgkan',
   // 外部のお問い合わせフォームURL（Googleフォームなど）。formspreeId が空のときのボタン先
   contactFormUrl: '',
