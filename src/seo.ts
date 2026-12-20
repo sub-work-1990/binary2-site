@@ -19,7 +19,7 @@ export const siteGraph = () => [
     url: abs('/'),
     ...(SITE.email ? { email: SITE.email } : {}),
     description: SITE.description,
-    sameAs: [SITE.x, SITE.instagram, SITE.threads, SITE.github].filter(Boolean),
+    sameAs: [SITE.x, SITE.instagram, SITE.threads, SITE.line, SITE.github].filter(Boolean),
   },
   {
     '@type': 'WebSite',

@@ -14,6 +14,9 @@ export const SITE = {
   x: 'https://x.com/meru_soft_jp', // 公式の X アカウント（SNS 自動投稿の投稿先）
   instagram: 'https://www.instagram.com/meru_soft_jp/',
   threads: 'https://www.threads.com/@meru_soft_jp',
+  // LINE 公式アカウント（ops#95。無料のコミュニケーションプラン、ベーシック ID @594cdnoq）。lineAdd は友だち追加の URL、line は sameAs 用の変わらない URL
+  lineAdd: 'https://lin.ee/TsW96sm',
+  line: 'https://line.me/R/ti/p/@594cdnoq',
   // GA4 の測定ID（G-XXXXXXXXXX）。空なら計測タグを出さない。ワークフローの PUBLIC_GA_ID が優先
   gaId: process.env.PUBLIC_GA_ID || 'G-KYCBMDQWPR',
   description:
