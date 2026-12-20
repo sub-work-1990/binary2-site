@@ -22,4 +22,8 @@ export default {
   basis: [],
   startedAt: '2026-12-16',
   order: 2,
+  seoTitle: '夜のお店の料金表を英語・中国語・韓国語・タイ語に',
+  faqs: [
+    { q: 'どの言語に対応しますか？', a: '英語・中国語（繁体／簡体）・韓国語・タイ語の料金ページを作る予定です。' },
+  ],
 } satisfies LabItem

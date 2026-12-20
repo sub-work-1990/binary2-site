@@ -5,11 +5,22 @@ import { MANGA, mangaImage, type MangaItem } from '../manga'
 import { SITE, u } from '../site'
 import { abs, ORG_ID } from '../seo'
 import CoCreateNote from './CoCreateNote.astro'
+import { areaOf } from '../areas'
 interface Props { slug: string }
 const item = MANGA.find((m) => m.slug === Astro.props.slug) as MangaItem
 if (!item) throw new Error(`src/data/manga/${Astro.props.slug}.ts がありません`)
 const title = `【漫画】${item.title}｜${item.topic}`
-const others = MANGA.filter((m) => m.slug !== item.slug).slice(0, 5)
+// ほかの漫画は5件まで。同じ案内先（題材のサービスの紹介ページ・ツール）→ 同じ業界（slug の頭）→ 新しい順。
+// 同じ題材のページどうしで内部リンクの固まりを作り、検索から来た人を同じ案内先へ寄せるため（ToolFrame と同じ考え方）
+const targets = (m: MangaItem) => [m.related.href, m.service?.href].filter((h): h is string => !!h && /^\/(lab|tools)\/[^/]+\/$/.test(h))
+const mine = targets(item)
+const area = areaOf(item.slug)
+const rank = (m: MangaItem) => (targets(m).some((h) => mine.includes(h)) ? 0 : area && areaOf(m.slug) === area ? 1 : 2)
+const others = MANGA.filter((m) => m.slug !== item.slug)
+  .map((m, i) => ({ m, r: rank(m), i }))
+  .sort((a, b) => a.r - b.r || a.i - b.i)
+  .slice(0, 5)
+  .map((x) => x.m)
 const link = (href: string) => (href.startsWith('/') ? u(href) : href)
 const relatedHref = link(item.related.href)
 const article = {
