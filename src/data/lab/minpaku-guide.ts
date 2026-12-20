@@ -21,4 +21,8 @@ export default {
   basis: [{ label: '観光庁「民泊制度ポータルサイト」', url: 'https://www.mlit.go.jp/kankocho/minpaku/' }],
   startedAt: '2026-12-16',
   order: 6,
+  seoTitle: '民泊のハウスルールを英語・中国語・韓国語の案内に',
+  faqs: [
+    { q: '民泊で外国語の案内は必要ですか？', a: '住宅宿泊事業法では、騒音・ごみ・火災の防止などの説明や設備の使い方の案内を、外国人の宿泊者には外国語で行うことが求められています。詳しくは観光庁の民泊制度ポータルサイトで確かめてください。' },
+  ],
 } satisfies LabItem

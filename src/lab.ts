@@ -20,7 +20,21 @@ export interface LabItem {
   image?: string // 画面のイメージ（public/ からのパス）
   closed?: boolean // 計測を終えたら true（フォームを閉じる）
   order?: number // 一覧での並び（無ければ新しい順で後ろ）
+  // 検索向けの題名（<title> の先頭）。人が検索する言葉（「民泊 定期報告」など）を前に置く。無ければ「名前（準備中）」
+  // ページの見出し（h1）は name のまま。準備中であることは説明文（description）と本文で必ず伝える
+  seoTitle?: string
+  // よくある質問（ページの下と FAQPage の構造化データに出す）。「いつから」「料金」「だれ向け」は自動で足すので、
+  // ここにはその業務の質問だけを書く（根拠の basis に書いてある事実の範囲で。法律の判断を言い切らない）
+  faqs?: { q: string; a: string }[]
 }
+
+// よくある質問：業務の質問（faqs）＋どのページにも出す3つ（公開の時期・料金・だれ向け）。ページの Q&A と FAQPage で同じ文にする
+export const labFaqs = (item: LabItem): { q: string; a: string }[] => [
+  ...(item.faqs ?? []),
+  { q: `${item.name}はいつから使えますか？`, a: 'いまは準備中で、まだご利用いただけません。このページの事前登録にメールアドレスを入れていただくと、公開の予定が決まったときにお知らせします。' },
+  { q: `${item.name}の料金はいくらですか？`, a: `${item.plan}。内容と料金は予定で、公開のときに決めてお知らせします。` },
+  { q: `${item.name}はどんな人に向いていますか？`, a: `${item.audience}を想定しています。${item.features[0]}。` },
+]
 
 // 1件ごとに src/data/lab/<slug>.ts に置く（export default { ... } satisfies LabItem）。
 // 1つの配列に足していくと、同じ夜に作った試作の PR 同士がぶつかるため。

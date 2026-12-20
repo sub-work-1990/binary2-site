@@ -21,4 +21,8 @@ export default {
   basis: [{ label: '厚生労働省「外国人雇用対策」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/gaikokujin/index.html' }],
   startedAt: '2026-12-16',
   order: 5,
+  seoTitle: '外国人スタッフに伝わる職場の掲示をやさしい日本語と母語で作成',
+  faqs: [
+    { q: 'どんな掲示物が作れますか？', a: '貼り紙や作業手順を撮影するか文章を貼ると、ふりがな付きの「やさしい日本語」と、ベトナム語・英語などの母語の訳を並べた A4 の掲示物を作る予定です。' },
+  ],
 } satisfies LabItem

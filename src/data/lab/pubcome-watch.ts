@@ -21,4 +21,8 @@ export default {
   basis: [{ label: 'e-Gov パブリック・コメント', url: 'https://public-comment.e-gov.go.jp/' }],
   startedAt: '2026-12-16',
   order: 7,
+  seoTitle: '業界のパブリックコメント（意見募集）を毎朝メールで通知',
+  faqs: [
+    { q: 'どこの情報を見ていますか？', a: 'e-Gov に出た意見募集と結果の公示から、登録したキーワードに合うものを選ぶ予定です。' },
+  ],
 } satisfies LabItem

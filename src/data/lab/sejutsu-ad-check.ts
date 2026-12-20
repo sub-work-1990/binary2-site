@@ -21,4 +21,8 @@ export default {
   basis: [{ label: '厚生労働省「あん摩マッサージ指圧師、はり師、きゅう師、柔道整復師」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/newpage_48702.html' }],
   startedAt: '2026-12-16',
   order: 3,
+  seoTitle: '接骨院・鍼灸院・整体院の広告をガイドラインでチェック',
+  faqs: [
+    { q: '接骨院・鍼灸院の広告で気をつけることは？', a: '柔道整復・あん摩マッサージ指圧・はり・きゅうの施術所は、法律で広告できる事項が限られています。令和7年2月に厚生労働省が広告のガイドラインを示し、これまでよく使われてきた表現にも広告できないものがあると明示されました。' },
+  ],
 } satisfies LabItem

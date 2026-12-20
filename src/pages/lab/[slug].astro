@@ -3,7 +3,9 @@
 import Base from '../../layouts/Base.astro'
 import PreSignup from '../../components/PreSignup.astro'
 import CoCreateNote from '../../components/CoCreateNote.astro'
-import { LAB, type LabItem } from '../../lab'
+import { LAB, labFaqs, type LabItem } from '../../lab'
+import { areaOf } from '../../areas'
+import { abs, ORG_ID, faqPage } from '../../seo'
 import { TOOLS } from '../../tools'
 import { GUIDES } from '../../guides'
 import { MANGA } from '../../manga'
@@ -24,8 +26,24 @@ const mangas = MANGA.filter((m) => m.related.href === lpHref || m.service?.href 
 // 挿絵（ChatGPT で作った切り絵風。public/art/lab-<slug>.webp があれば出す。OGP にも scripts/og/build.mjs が使う）
 const art = `/art/lab-${item.slug}.webp`
 const hasArt = existsSync(join(process.cwd(), 'public', art))
+// 検索向け：題名は人が検索する言葉を先に（seoTitle）。準備中であることは説明文の先頭近くで伝える
+const title = item.seoTitle ? `${item.seoTitle}｜${item.name}` : `${item.name}（準備中）`
+const description = `${item.tagline}。${item.audience}向けに準備中のサービスで、事前登録を受け付けています。料金：${item.plan}`
+const faqs = labFaqs(item)
+const area = areaOf(item.slug)
+// 構造化データ：提供予定のサービス（Service）と、ページに出している Q&A（FAQPage）。評価・価格の確定値は無いので入れない
+const service = {
+  '@type': 'Service',
+  name: item.name,
+  description: item.tagline,
+  serviceType: item.seoTitle ?? item.tagline,
+  audience: { '@type': 'Audience', audienceType: item.audience },
+  areaServed: { '@type': 'Country', name: 'JP' },
+  provider: { '@id': ORG_ID },
+  url: abs(lpHref),
+}
 ---
-<Base ogImage={`/og/lab-${item.slug}.png`} noindex={item.kind !== 'service' || !!item.closed} title={`${item.name}（準備中）`} description={`${item.tagline}。${item.audience}向けに準備中のサービスです。事前登録を受け付けています。`} breadcrumbs={[{ name: '準備中のサービス', path: '/lab/' }, { name: item.name, path: `/lab/${item.slug}/` }]}>
+<Base ogImage={`/og/lab-${item.slug}.png`} noindex={item.kind !== 'service' || !!item.closed} title={title} description={description} jsonLd={[service, faqPage(faqs)]} breadcrumbs={[{ name: '準備中のサービス', path: '/lab/' }, { name: item.name, path: `/lab/${item.slug}/` }]}>
   <section class={`hero lab-hero${hasArt ? ' has-art' : ''}`}>
     <div class={hasArt ? 'container' : 'container narrow'}>
       <div class="lab-hero-main">
@@ -74,9 +92,24 @@ const hasArt = existsSync(join(process.cwd(), 'public', art))
     </div>
   </section>
 
+  <section id="faq" class="section">
+    <div class="container narrow">
+      <p class="eyebrow mono">03 — FAQ</p>
+      <h2>よくある質問</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details data-track="faq_open" data-label={`lab_${item.slug}_${f.q}`}>
+            <summary>{f.q}</summary>
+            <p class="muted">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section id="signup" class="section contact">
     <div class="container narrow">
-      <p class="eyebrow mono">03 — Sign up</p>
+      <p class="eyebrow mono">04 — Sign up</p>
       <h2>公開したらお知らせします</h2>
       <p class="muted">メールアドレスを登録いただくと、公開したときに1通だけお知らせします。</p>
       <PreSignup slug={item.slug} name={item.name} closed={item.closed} />
@@ -89,7 +122,7 @@ const hasArt = existsSync(join(process.cwd(), 'public', art))
       {item.basis.length > 0 && <p class="muted small">参考にした公的な情報：
         {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
       </p>}
-      <p class="muted small"><a href={u('/lab/')}>準備中のサービス一覧</a> ／ <a href={u('/#services')}>公開中・公開予定のサービス</a></p>
+      <p class="muted small">{area && <><a href={u(`/${area.slug}/`)} data-track="cta_click" data-label={`lab_${item.slug}_area`}>{area.name}</a> ／ </>}<a href={u('/lab/')}>準備中のサービス一覧</a> ／ <a href={u('/#services')}>公開中・公開予定のサービス</a></p>
     </div>
   </section>
 </Base>
