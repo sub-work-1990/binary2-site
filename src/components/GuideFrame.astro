@@ -6,14 +6,26 @@ import { SITE, u } from '../site'
 import { abs, ORG_ID } from '../seo'
 import { MANGA } from '../manga'
 import { TOOLS } from '../tools'
+import { areaOf } from '../areas'
 interface Props { slug: string }
 const item = GUIDES.find((g) => g.slug === Astro.props.slug) as GuideItem
 if (!item) throw new Error(`src/guides.ts に ${Astro.props.slug} がありません`)
+// ほかの読みものは6件まで。同じ案内先（サービス・ツール）→ 同じ業界（slug の頭）→ 新しい順。残りは一覧へ
+const area = areaOf(item.slug)
+const sameTarget = (g: GuideItem) => (!!item.service && g.service?.href === item.service.href) || (!!item.tool && g.tool?.href === item.tool.href)
+const rankGuide = (g: GuideItem) => (sameTarget(g) ? 0 : area && areaOf(g.slug) === area ? 1 : 2)
 const others = GUIDES.filter((g) => g.slug !== item.slug)
+  .map((g, i) => ({ g, r: rankGuide(g), i: -i }))
+  .sort((a, b) => a.r - b.r || a.i - b.i)
+  .slice(0, 6)
+  .map((x) => x.g)
 // 同じ題材の解説漫画と無料ツール（記事 → 漫画・ツールの内部リンク）。記事の tool・service と同じ案内先を持つものを3件まで
 // 記事の最後の案内（tool）に出しているツールは重ねない
 const hrefs = [item.tool?.href, item.service?.href].filter((h): h is string => !!h)
-const relMangas = MANGA.filter((m) => hrefs.includes(m.related.href) || (m.service && hrefs.includes(m.service.href))).slice(0, 3)
+const direct = (m: { related: { href: string } }) => (item.tool && m.related.href === item.tool.href ? 0 : 1)
+const relMangas = MANGA.filter((m) => hrefs.includes(m.related.href) || (m.service && hrefs.includes(m.service.href)))
+  .sort((a, b) => direct(a) - direct(b))
+  .slice(0, 3)
 const relTools = TOOLS.filter((t) => !t.closed && `/tools/${t.slug}/` !== item.tool?.href && t.related && hrefs.includes(t.related.href)).slice(0, 3)
 const mangaLabel = (t: string) => (t.startsWith('「') ? `漫画 ${t}` : `漫画「${t}」`)
 // 構造化データ：記事。更新日・画像は根拠のある値が無いので入れない

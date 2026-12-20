@@ -9,6 +9,7 @@ import { SYSTEM_TOPIC } from '../contact'
 import { LAB } from '../lab'
 import { TOOLS } from '../tools'
 import { MANGA } from '../manga'
+import { GUIDES } from '../guides'
 import { AREAS, areaOf, type Area } from '../areas'
 import { faqPage } from '../seo'
 
@@ -24,6 +25,10 @@ const services = LAB.filter((i) => !i.closed && inArea(i.slug) && i.slug !== fla
 const tools = TOOLS.filter((t) => !t.closed && inArea(t.slug))
 // 漫画は話の番号の小さい順（基本の話から読めるように）
 const manga = MANGA.filter((m) => inArea(m.slug)).sort((a, b) => a.no - b.no)
+// 解説記事：slug の頭がこの業界か、案内先（service・tool）がこの業界の紹介ページ・ツールのもの。新しい順
+const lastSlug = (href?: string) => href?.match(/^\/(?:lab|tools)\/([^/]+)\/$/)?.[1]
+const guides = GUIDES.filter((g) => inArea(g.slug) || [g.service?.href, g.tool?.href].some((h) => { const s = lastSlug(h); return !!s && inArea(s) }))
+  .slice().reverse()
 const brand = (s: string) => s.replaceAll('{brand}', SITE.name)
 const key = `area_${area.slug}`
 
@@ -161,7 +166,23 @@ const no = () => String(++n).padStart(2, '0')
     </section>
   )}
 
-  <section id="area-consult" class="section section-alt">
+  {guides.length > 0 && (
+    <section id="area-guides" class="section section-alt">
+      <div class="container narrow">
+        <p class="eyebrow mono">{no()} — Guides</p>
+        <h2>くわしく読む（解説記事）</h2>
+        <ul class="line-list">
+          {guides.map((g) => (
+            <li>
+              <a href={u(`/guides/${g.slug}/`)} data-track="cta_click" data-label={`${key}_guide_${g.slug}`}><strong>{g.title}</strong></a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section id="area-consult" class="section">
     <div class="container narrow">
       <p class="eyebrow mono">{no()} — Consulting</p>
       <h2>{area.consultHeading}</h2>
@@ -175,7 +196,7 @@ const no = () => String(++n).padStart(2, '0')
     </div>
   </section>
 
-  <section id="area-faq" class="section">
+  <section id="area-faq" class="section section-alt">
     <div class="container narrow">
       <p class="eyebrow mono">{no()} — FAQ</p>
       <h2>よくあるご質問</h2>
@@ -190,7 +211,7 @@ const no = () => String(++n).padStart(2, '0')
     </div>
   </section>
 
-  <section id="area-contact" class="section section-alt">
+  <section id="area-contact" class="section">
     <div class="container narrow">
       <p class="eyebrow mono">{no()} — Contact</p>
       <h2>ご相談はこちら</h2>
