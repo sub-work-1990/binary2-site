@@ -49,13 +49,38 @@
         "followers": 0,
         "profile_views_24h": 5
       }
+    },
+    "2026-12-20": {
+      "x": {
+        "status": "ok",
+        "posts_tracked": 5,
+        "views": 10,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "followers": 0,
+        "following": 0,
+        "total_posts": 6
+      },
+      "threads": {
+        "status": "ok",
+        "posts_tracked": 5,
+        "views": 7,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "followers": 0,
+        "profile_views_24h": 2
+      }
     }
   },
   "posts": {
     "x": {
       "2133391647983505761": {
         "at": "2026-12-17T02:39:40.000Z",
-        "views": 6,
+        "views": 7,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -63,7 +88,7 @@
       },
       "2133738497588543645": {
         "at": "2026-12-18T01:37:55.000Z",
-        "views": 0,
+        "views": 1,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -71,7 +96,7 @@
       },
       "2134098675672531152": {
         "at": "2026-12-19T01:29:08.000Z",
-        "views": 0,
+        "views": 1,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -79,6 +104,14 @@
       },
       "2134098971656180174": {
         "at": "2026-12-19T01:30:19.000Z",
+        "views": 1,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "2134457935115751452": {
+        "at": "2026-12-20T01:16:42.000Z",
         "views": 0,
         "likes": 0,
         "replies": 0,
@@ -105,7 +138,7 @@
       },
       "18131472100917783": {
         "at": "2026-12-19T01:30:15+0000",
-        "views": 0,
+        "views": 1,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -113,6 +146,14 @@
       },
       "18088290815355125": {
         "at": "2026-12-19T01:30:50+0000",
+        "views": 1,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "18080965154469377": {
+        "at": "2026-12-20T01:17:15+0000",
         "views": 0,
         "likes": 0,
         "replies": 0,
