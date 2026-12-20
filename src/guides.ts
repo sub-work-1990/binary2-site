@@ -69,4 +69,12 @@ export const GUIDES: GuideItem[] = [
     tool: { label: '固定残業代の求人票チェック', href: '/tools/kotei-zangyou-kyujin/' },
     service: { label: '求人票チェック（準備中のサービス）', href: '/lab/kyujin-check/', lead: '求人票全体の書き漏れや問題のある表現を、まとめて確かめたい方へ。' },
   },
+  {
+    slug: 'minpaku-shukuhakusha-meibo',
+    title: '民泊の宿泊者名簿の書き方｜記入例と外国人の旅券の写し・3年保存・旅館業との違い',
+    description: '住宅宿泊事業法の宿泊者名簿に書く項目（氏名・住所・職業・宿泊日、外国人は国籍・旅券番号）と旅館業との違い、全員分の記入例、本人確認（対面・ビデオ）、旅券の写しと見せてもらえないときの対応（英語の文例）、3年の保存、名簿から定期報告の国籍別を数える例、チェックリストをまとめました。',
+    publishedAt: '2026-12-20',
+    tool: { label: '民泊の年180日カウンター', href: '/tools/minpaku-180/' },
+    service: { label: '民泊の定期報告アシスト（準備中のサービス）', href: '/lab/minpaku-report/', lead: '予約一覧を貼るだけで、定期報告の宿泊者数・国籍別の人数をまとめて集計したい方へ。' },
+  },
 ]
