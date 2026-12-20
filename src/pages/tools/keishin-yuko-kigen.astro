@@ -1,0 +1,111 @@
+---
+// 経審の有効期限の計算。建設業法施行規則の「契約する日の1年7月前の日の直後の事業年度終了の日以降に受審」を、
+// 「契約の日から1年7か月さかのぼった日（同じ日が無ければその月の末日）が審査基準日より前なら契約できる」として数える。
+// 例：審査基準日 3/31 → 最後に契約できる日は翌年の 10/30、4/30 → 11/29（長崎市の資料の例と同じ）。
+// 次の決算日は審査基準日の1年後（月末なら1年後の月末）。決算変更届の期限は事業年度終了の翌日から4か月（建設業法11条2項、
+// 民法140条・143条：決算日が月末なら4か月後の月末、それ以外は4か月後の同じ日、無ければその月の末日）。
+// 経審の申請：目安は九州地方整備局の手引（3月決算は7月末を目安＝決算から4か月で、決算変更届の期限と同じ日）、
+// 遅くともは北海道の案内（3月決算は遅くても9月末まで）にならい有効期限の前の月の末日。
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="keishin-yuko-kigen">
+  <div class="kk-grid">
+    <label class="tool-label" for="kk-kijun">直近の経審の審査基準日（結果通知書に書かれた日。ふつうは決算日）</label>
+    <input type="date" id="kk-kijun" />
+    <label class="tool-label" for="kk-keiyaku">契約の予定日（任意。入れると、いまの結果通知書で契約できるかを判定します）</label>
+    <input type="date" id="kk-keiyaku" />
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="kk-calc">期限を出す</button>
+  <div id="kk-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .kk-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+  :global(#kk-result .kk-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#kk-result .kk-ng) { color: #b3261e; font-weight: 600; }
+  :global(#kk-result table) { width: 100%; table-layout: fixed; }
+  :global(#kk-result td) { white-space: normal; overflow-wrap: anywhere; }
+  :global(#kk-result th) { width: 8em; white-space: normal; vertical-align: top; text-align: left; padding-right: 0.75rem; }
+</style>
+
+<script>
+  const DAY = 86400_000
+  const VALID_MONTHS = 19 // 1年7か月
+  const REPORT_MONTHS = 4 // 決算変更届：事業年度終了後4か月以内
+  const YEAR_MONTHS = 12
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const parse = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00Z') : null)
+  const W = ['日', '月', '火', '水', '木', '金', '土']
+  const fmt = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`
+  const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  const isMonthEnd = (d: Date) => d.getUTCDate() === lastDay(d.getUTCFullYear(), d.getUTCMonth())
+  const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY)
+  const days = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY)
+  const today = () => {
+    const n = new Date()
+    return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))
+  }
+  // n か月ずらした同じ日（無ければその月の末日）
+  const shift = (d: Date, n: number) => {
+    const y = d.getUTCFullYear(), m = d.getUTCMonth() + n
+    return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), lastDay(y, m))))
+  }
+  // 月末の日付は月末のままずらす（決算日の1年後・4か月後の期限）
+  const shiftKeepEnd = (d: Date, n: number) =>
+    isMonthEnd(d) ? new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n + 1, 0)) : shift(d, n)
+  // 契約の日 c に、審査基準日 k の結果通知書で契約できるか：c から1年7か月さかのぼった日が k より前
+  const canContract = (c: Date, k: Date) => c.getTime() >= k.getTime() && shift(c, -VALID_MONTHS).getTime() < k.getTime()
+  // 最後に契約できる日：1年7か月後の同じ日のあたりから1日ずつ戻って、契約できる最初の日
+  const lastValid = (k: Date) => {
+    let d = addDays(shift(k, VALID_MONTHS), 1)
+    while (!canContract(d, k)) d = addDays(d, -1)
+    return d
+  }
+
+  $('kk-calc').addEventListener('click', () => {
+    const out = $('kk-result')
+    const k = parse($<HTMLInputElement>('kk-kijun').value)
+    if (!k) { out.innerHTML = '<p class="kk-ng">審査基準日の日付を入れてください。</p>'; return }
+    const cRaw = $<HTMLInputElement>('kk-keiyaku').value
+    const c = cRaw ? parse(cRaw) : null
+    if (cRaw && !c) { out.innerHTML = '<p class="kk-ng">契約の予定日の形が正しくありません。</p>'; return }
+    if (c && c.getTime() < k.getTime()) { out.innerHTML = '<p class="kk-ng">契約の予定日が審査基準日より前になっています。日付を確かめてください。</p>'; return }
+
+    const t = today()
+    const end = lastValid(k)
+    const nextFy = shiftKeepEnd(k, YEAR_MONTHS)
+    const report = shiftKeepEnd(nextFy, REPORT_MONTHS)
+    const apply = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), 0)) // 有効期限の前の月の末日
+    const left = days(t, end)
+    const msgs: string[] = []
+    const rows: string[] = []
+
+    if (left < 0) {
+      msgs.push(`<p class="kk-ng">この結果通知書の有効期限（${fmt(end)}）を${-left}日過ぎています。新しい結果通知書を受け取るまでは、対象の公共工事（1件500万円以上、建築一式は1,500万円以上）の契約ができません。</p><p>次の決算（${fmt(nextFy)}）以降を審査基準日とする経審をまだ申請していなければ、決算変更届・経営状況分析・経審の申請を急ぎ、発注機関と経審の窓口に相談してください。</p>`)
+    } else {
+      msgs.push(`<p class="kk-ok">この結果通知書で契約できるのは ${fmt(end)} まで（今日から、あと${left}日）です。</p>`)
+    }
+
+    if (c) {
+      if (canContract(c, k)) {
+        msgs.push(`<p class="kk-ok">契約の予定日 ${fmt(c)} は、いまの結果通知書の有効期限の中です。</p>`)
+      } else {
+        msgs.push(`<p class="kk-ng">契約の予定日 ${fmt(c)} は、いまの結果通知書では有効期限（${fmt(end)}）を過ぎています。</p><p>その日に契約するには、${fmt(nextFy)}の決算（またはその後の決算）を審査基準日とする新しい結果通知書を、契約の日までに受け取っておく必要があります。</p>`)
+      }
+    }
+
+    rows.push(`<tr><th>審査基準日</th><td>${fmt(k)}</td></tr>`)
+    rows.push(`<tr><th>契約できる最後の日</th><td><strong>${fmt(end)}</strong><br><span class="muted small">審査基準日から1年7か月。結果通知書が届いた日からではありません</span></td></tr>`)
+    rows.push(`<tr><th>次の決算日</th><td>${fmt(nextFy)}<br><span class="muted small">審査基準日の1年後として出しています。決算期を変えたときは使えません</span></td></tr>`)
+    rows.push(`<tr><th>決算変更届の期限</th><td><strong>${fmt(report)}</strong>まで<br><span class="muted small">次の決算日から4か月以内（建設業法11条2項）。経審の申請の前に出します</span></td></tr>`)
+    rows.push(`<tr><th>経審の申請</th><td>目安：<strong>${fmt(report)}</strong>ごろ（決算から約4か月。九州地方整備局の手引の「3月決算は7月末を目安」）<br>遅くとも：<strong>${fmt(apply)}</strong>まで（北海道の案内の「3月決算は遅くても9月末」にならい、有効期限の前の月の末日）<br><span class="muted small">新しい結果通知書を ${fmt(end)} までに受け取るためです。その前に経営状況分析も受けます。審査の日数は窓口ごとに違うので、遅くともの日まで待たずに出してください</span></td></tr>`)
+
+    if (days(t, nextFy) < 0 && left >= 0) {
+      msgs.push(`<p>次の決算日（${fmt(nextFy)}）はもう過ぎています。決算変更届と経審の申請の準備が進んでいるかを確かめてください。</p>`)
+    }
+
+    out.innerHTML = `${msgs.join('')}<table>${rows.join('')}</table><p class="muted small">土日・祝日は考えていません。参考の計算です。災害の特例・決算期の変更・合併などがあるときや、契約の日が有効期限に近いときは、発注機関と経審の窓口（国土交通省の地方整備局・都道府県）に確かめてください。</p>`
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
