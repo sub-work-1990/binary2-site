@@ -1,0 +1,170 @@
+---
+// 接骨院・鍼灸院の看板・チラシの点検。載せている項目を選ぶと、あはき・柔整広告ガイドライン（令和7年2月18日）の
+// 該当箇所に照らして「書ける（条件つき）／書けない」と言い換えを出す。貼った文には「書けないかもしれない語」に目印を付けるだけで、判定はしない
+import ToolFrame from '../../components/ToolFrame.astro'
+
+// v：ok＝書ける（条件つき）／ng＝書けない。who：both／juse（柔道整復だけ）／ahaki（あはきだけ）。ref：指針の箇所
+const ITEMS = [
+  { id: 'shimei', v: 'ok', who: 'both', label: '施術者の氏名・「国家資格保有」・柔道整復師（はり師など）である旨', say: '書けます。', alt: '', ref: 'Ⅲ-3(1)' },
+  { id: 'meisho', v: 'ok', who: 'both', label: '施術所の名称・電話番号・所在地（地図・最寄駅からの道順・URL・QRコード・メールアドレス・FAX を含む）', say: '書けます。ただし名称に、医療機関と紛らわしい語（「クリニック」「メディカル」「治療所」「リハビリ」）、対象を限る語（「交通事故専門」「女性専門」）、施術内容や効能の語（「不妊鍼灸」「背骨専門」「骨盤矯正」「姿勢改善」）は使えません。電話番号の語呂合わせで技能を思わせるもの（「1374（痛みなし）」）も不可です。', alt: '「〇〇接骨院」「〇〇鍼灸院」「〇〇鍼灸治療院」「〇〇施術所」のような名称にする', ref: 'Ⅲ-3(2)②・Ⅲ-3(3)②' },
+  { id: 'jikan', v: 'ok', who: 'both', label: '施術日・施術時間・休みの日', say: '書けます。ただし「診療時間」「休診日」など「診」の字は使えません。実際と違う「年中無休」「24時間」はうその広告になります。', alt: '「施術時間」「受付時間」「施術曜日」「休療日」（ガイドラインが例に挙げる書き方）', ref: 'Ⅲ-3(4)・Ⅳ-3(1)' },
+  { id: 'yoyaku', v: 'ok', who: 'both', label: '予約制・予約優先・電話やメールでの予約受付', say: '書けます。', alt: '', ref: 'Ⅲ-4(3)' },
+  { id: 'yakan', v: 'ok', who: 'both', label: '休日・夜間も施術していること', say: '書けます。実際の施術日・時間と合っていることが前提です。', alt: '', ref: 'Ⅲ-4(3)・Ⅳ-3(1)' },
+  { id: 'shuccho', v: 'ok', who: 'both', label: '出張・訪問での施術（出張できる地域・施術者名）', say: '書けます。ただし「往診」「訪問診療」は使えません。', alt: '「出張施術」「訪問施術」「往療」', ref: 'Ⅲ-4(4)' },
+  { id: 'chusha', v: 'ok', who: 'both', label: '駐車場（有無・場所・台数・料金・写真）', say: '書けます。料金がかかるのに「無料駐車場あり」と書くと、うその広告になります。', alt: '', ref: 'Ⅲ-4(5)・Ⅳ-3(1)' },
+  { id: 'hoken', v: 'ok', who: 'both', label: '健康保険（療養費）が使えること', say: '医師の同意が要ることをあわせて書く場合に限り、書けます（はり・きゅう・マッサージは医師の同意、柔道整復は脱臼・骨折の患部の施術に医師の同意）。「どなたでも保険が使えます」は誇大な広告になります。', alt: '接骨院は「医療保険療養費支給申請ができます（脱臼・骨折の患部の施術は医師の同意が必要です）」、鍼灸院・マッサージ院は「医療保険療養費支給申請ができます（申請には医師の同意が必要です）」のように、同意の条件と一緒に書く', ref: 'Ⅲ-4(2)①・Ⅳ-3(1)②・あはき告示 第5号・柔整告示 第3号' },
+  { id: 'honetsugi', v: 'ok', who: 'juse', label: '「ほねつぎ」「接骨」', say: '柔道整復の施術所は書けます。', alt: '', ref: '柔整広告告示・概要 p.3〜4' },
+  { id: 'momiryoji', v: 'ok', who: 'ahaki', label: '「もみりようじ」「やいと」「えつ」「小児鍼」など告示にある施術の呼び名', say: 'あはきの施術所は、告示にある呼び名は書けます。告示にない施術名は書けません。', alt: '', ref: 'あはき広告告示・概要 p.3〜4' },
+  { id: 'todokede', v: 'ok', who: 'both', label: '施術所の開設を届け出ていること', say: '書けます。', alt: '', ref: 'Ⅲ-4(1)' },
+  { id: 'jiko', v: 'ng', who: 'both', label: '「交通事故取扱い」「自賠責保険取扱い」「労災保険取扱い」「各種保険取扱い」', say: '書けません（ガイドラインが書けない例として挙げています）。', alt: '保険については、上の「健康保険が使えること」の書き方（医師の同意の条件つき）だけにする', ref: 'Ⅲ-4(2)②' },
+  { id: 'seitai', v: 'ng', who: 'both', label: '「整体」「骨盤矯正」「小顔矯正」「〇〇流」など、法律や告示にない施術の名前・民間資格', say: '書けません。「整体」は施術の業態として、「骨盤矯正」は効能を含む名称として、書けない例に挙がっています。', alt: '施術の種類は「はり」「きゅう」「マッサージ」「柔道整復」など業務の種類で書く', ref: 'Ⅲ-3(2)②・概要 p.9・p.13' },
+  { id: 'shojo', v: 'ng', who: 'both', label: '「肩こり」「腰痛」「むち打ち」などの症状名や、「治る」「改善」「根本から」など効果の言葉', say: '看板・チラシには書けません。症状や効果は広告できる事項に入っておらず、「肩こり治る」のように効果を思わせる表現は認められないとされています。', alt: '症状や効果の説明は広告に載せない（来院した人への説明や、ホームページで事実を書く場合も効果を言い切らない）', ref: 'Ⅲ-1・Ⅱ-3(エ)・Ⅳ-1(2)' },
+  { id: 'ryokin', v: 'ng', who: 'both', label: '料金・「初回半額」「〇〇円引き」などの割引', say: '看板・チラシには書けません（料金は広告できる事項に入っていません）。ホームページでは、自費の施術は通常かかる費用を示すよう求められていますが、安さを過度に強調するのは載せるべきでないとされています。', alt: '料金はホームページに、施術ごとの通常の費用（決まらなければ最低額〜最高額）として載せる', ref: 'Ⅲ-1・Ⅵ-3(2)・Ⅵ-4(4)' },
+  { id: 'keireki', v: 'ng', who: 'both', label: '院長の経歴（出身校・学位・研修の修了・「有名選手のトレーナー」など）', say: '書けません。施術者の技能や経歴に関する広告は認められていません。', alt: '「柔道整復師（国家資格）〇〇〇〇」のように、資格と氏名だけにする', ref: 'Ⅳ-1(2)' },
+  { id: 'hikaku', v: 'ng', who: 'both', label: '「地域No.1」「口コミ1位」「県内で唯一」「高い技術」「痛くない鍼」', say: '書けません（他院との比べ・技能や施術方法の広告にあたります）。', alt: '比べる言葉・技能をほめる言葉は使わない', ref: 'Ⅳ-1(2)・Ⅳ-3・概要 p.13・p.15' },
+  { id: 'zettai', v: 'ng', who: 'both', label: '「絶対に治る」「絶対安全」「今すぐ来てください」', say: '書けません（看板・チラシでは広告できる事項に無く、ホームページでも根拠のない表現・早く受けるようにせかす表現は載せるべきでないとされています）。', alt: '', ref: 'Ⅲ-1・Ⅵ-4(1)・Ⅵ-4(4)' },
+  { id: 'geinoujin', v: 'ng', who: 'both', label: '芸能人・有名人がすすめている、通っていること', say: '書けません。', alt: '', ref: 'Ⅲ-5・概要 p.12' },
+  { id: 'photo', v: 'ng', who: 'both', label: '施術の前と後の写真・効果を思わせる写真', say: '看板・チラシには書けません。ホームページでも加工・修正した施術前後の写真は載せるべきでないとされています。', alt: '院内・外観・駐車場など、施術の効果と関係のない写真にする', ref: 'Ⅱ-3(イ)・Ⅵ-4(1)' },
+  { id: 'nintei', v: 'ng', who: 'both', label: '「厚生労働省認定」「〇〇県知事認可」', say: '書けません。', alt: '国家資格であることは「国家資格保有」と書ける', ref: 'Ⅲ-4(1)②・Ⅳ-3(1)①' },
+  { id: 'shin', v: 'ng', who: 'both', label: '「診療」「診察」「初診」「再診」「往診」', say: '書けません（医療機関と紛らわしい表記）。', alt: '「施術」「初検」「再検」「往療」', ref: 'Ⅲ-3(4)②' },
+]
+
+// 貼った文の目印。判定ではなく「確かめたほうがよい語」
+const WORDS = [
+  ['診', '「診療」「休診」「初診」「往診」など「診」の字は使えません'],
+  ['整体', '「整体」は書けない例に挙がっています'],
+  ['矯正', '「骨盤矯正」「小顔矯正」など効能を含む名称は書けません'],
+  ['保険取扱', '「各種保険取扱い」は書けません。医師の同意の条件つきで療養費の申請ができる旨だけ書けます'],
+  ['交通事故', '「交通事故取扱い」「交通事故専門」は書けません'],
+  ['労災', '「労災保険取扱い」は書けません'],
+  ['自賠責', '「自賠責保険取扱い」は書けません'],
+  ['クリニック', '医療機関と紛らわしい名称は使えません'],
+  ['メディカル', '医療機関と紛らわしい名称は使えません'],
+  ['リハビリ', '医療機関と紛らわしい名称は使えません'],
+  ['治る', '効果を思わせる表現は認められません'],
+  ['改善', '効果を思わせる表現は認められません'],
+  ['根本', '「根本治療」などは技能・効果の広告にあたります'],
+  ['専門', '「〇〇専門」は対象や施術内容を限る表現として書けない例があります'],
+  ['No.1', '他院との比べは書けません'],
+  ['ナンバーワン', '他院との比べは書けません'],
+  ['1位', '他院との比べは書けません'],
+  ['唯一', '他院との比べは書けません'],
+  ['日本一', '他院との比べは書けません'],
+  ['絶対', '根拠のない表現は書けません'],
+  ['痛くない', '技能・施術方法の広告にあたります'],
+  ['認定', '「厚生労働省認定」などは書けません'],
+  ['半額', '看板・チラシに料金・割引は書けません'],
+  ['割引', '看板・チラシに料金・割引は書けません'],
+  ['円', '看板・チラシに料金は書けません（駐車場の料金は書けます）'],
+  ['肩こり', '症状名は広告できる事項に入っていません'],
+  ['腰痛', '症状名は広告できる事項に入っていません'],
+  ['むち打ち', '症状名は広告できる事項に入っていません'],
+  ['トレーナー', '経歴は書けません'],
+]
+---
+<ToolFrame slug="sejutsu-kokoku-check">
+  <fieldset class="sk-group">
+    <legend class="tool-label">施術所の種類</legend>
+    <label><input type="radio" name="who" value="juse" checked /> 接骨院・整骨院（柔道整復）</label>
+    <label><input type="radio" name="who" value="ahaki" /> 鍼灸院・マッサージ院（あはき）</label>
+    <label><input type="radio" name="who" value="both" /> 両方</label>
+  </fieldset>
+  <fieldset class="sk-group">
+    <legend class="tool-label">どこに載せますか</legend>
+    <label><input type="radio" name="media" value="ad" checked /> 看板・チラシ・ポスター・折り込み</label>
+    <label><input type="radio" name="media" value="webad" /> SNS の広告・バナー広告・検索の有料広告</label>
+    <label><input type="radio" name="media" value="hp" /> 自院のホームページ</label>
+  </fieldset>
+  <fieldset class="sk-group">
+    <legend class="tool-label">載せている（載せたい）項目をすべて選んでください</legend>
+    <ul class="sk-list">
+      {ITEMS.map((it) => (
+        <li data-who={it.who}><label><input type="checkbox" name="item" value={it.id} /> {it.label}</label></li>
+      ))}
+    </ul>
+  </fieldset>
+  <label class="tool-label" for="sk-text">看板・チラシの文（任意。貼ると、確かめたほうがよい語に目印を付けます）</label>
+  <textarea id="sk-text" rows="4" class="sk-text" placeholder="例：〇〇整骨院　交通事故・各種保険取扱い　肩こり・腰痛　休診日：日曜"></textarea>
+  <button type="button" class="btn btn-primary btn-sm" id="sk-calc">点検する</button>
+  <div id="sk-result" class="tool-result" aria-live="polite"></div>
+  <script type="application/json" id="sk-data" set:html={JSON.stringify({ items: ITEMS, words: WORDS })} />
+</ToolFrame>
+
+<style is:global>
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-group { border: none; margin: 0 0 14px; padding: 0; min-width: 0; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-group legend { padding: 0; margin-bottom: 4px; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-group > label { display: inline-block; margin: 2px 14px 2px 0; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-list { list-style: none; padding: 0; margin: 0; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-list li { margin: 4px 0; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-text { width: 100%; box-sizing: border-box; margin: 4px 0 12px; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; overflow-wrap: anywhere; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-card p { margin: 4px 0; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-card.ng { border-left: 4px solid #d9534f; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] .sk-card.ok { border-left: 4px solid #3b8fd4; }
+  .tool-body[data-slug="sejutsu-kokoku-check"] mark { background: #fde2e1; padding: 0 2px; }
+</style>
+
+<script>
+  type Item = { id: string; v: 'ok' | 'ng'; who: string; label: string; say: string; alt: string; ref: string }
+  const data: { items: Item[]; words: [string, string][] } = JSON.parse(document.getElementById('sk-data')!.textContent || '{}')
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const val = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? ''
+  const HOKENJO = '施術所の届出をした保健所（都道府県・保健所のある市・特別区）'
+
+  // 施術所の種類に合わない項目（柔整だけ・あはきだけ）を隠す
+  const syncWho = () => {
+    const who = val('who')
+    document.querySelectorAll<HTMLLIElement>('.sk-list li').forEach((li) => {
+      const show = li.dataset.who === 'both' || who === 'both' || li.dataset.who === who
+      li.hidden = !show
+      if (!show) (li.querySelector('input') as HTMLInputElement).checked = false
+    })
+  }
+  document.querySelectorAll('input[name="who"]').forEach((r) => r.addEventListener('change', syncWho))
+  syncWho()
+
+  const card = (it: Item) =>
+    `<div class="sk-card ${it.v}"><p><strong>${it.v === 'ng' ? '書けない' : '書ける（条件つき）'}：${esc(it.label)}</strong></p>` +
+    `<p>${esc(it.say)}</p>` + (it.alt ? `<p>言い換え・書き方：${esc(it.alt)}</p>` : '') +
+    `<p class="muted small">ガイドラインの箇所：${esc(it.ref)}</p></div>`
+
+  document.getElementById('sk-calc')!.addEventListener('click', () => {
+    const result = document.getElementById('sk-result')!
+    const picked = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="item"]:checked')).map((c) => c.value)
+    const text = (document.getElementById('sk-text') as HTMLTextAreaElement).value.trim()
+    if (!picked.length && !text) {
+      result.innerHTML = '<ul class="tool-errors"><li>載せている項目を1つ以上選ぶか、看板・チラシの文を貼ってください。</li></ul>'
+      return
+    }
+    const media = val('media')
+    const items = data.items.filter((it) => picked.includes(it.id))
+    const ng = items.filter((it) => it.v === 'ng')
+    const ok = items.filter((it) => it.v === 'ok')
+    let html = ''
+    if (media === 'hp') {
+      html += '<p><strong>自院のホームページは、原則として広告とは扱われません。</strong>ただし、うその表示・他院との比べ・加工した施術前後の写真・不安をあおる表現・費用の安さの強調は載せるべきでないとされ、自費の施術は通常かかる費用を示すよう求められています（ガイドラインⅥ）。下の「書けない」は看板・チラシの基準なので、ホームページでは同じ考え方で表現を確かめる目安にしてください。ホームページへ誘うバナーや検索の有料広告は、広告になります。</p>'
+    } else if (media === 'webad') {
+      html += '<p><strong>SNS の広告・バナー広告・検索の有料広告は、看板・チラシと同じく広告に当たります</strong>（誘引性・特定性・認知性を満たす場合。ガイドラインⅥ-1）。下の点検は看板・チラシと同じ基準です。</p>'
+    }
+    if (items.length) {
+      html += `<p><strong>選んだ ${items.length} 項目のうち、書けない ${ng.length}・書ける（条件つき） ${ok.length}</strong>（参考の点検）</p>`
+      if (ng.length) html += '<h2>書けない項目（外すか、言い換える）</h2>' + ng.map(card).join('')
+      if (ok.length) html += '<h2>書ける項目（条件を確かめる）</h2>' + ok.map(card).join('')
+    }
+    if (text) {
+      const hits = data.words.filter(([w]) => text.includes(w))
+      if (hits.length) {
+        let marked = esc(text)
+        hits.forEach(([w]) => { marked = marked.split(esc(w)).join(`<mark>${esc(w)}</mark>`) })
+        html += `<h2>貼った文の目印（${hits.length} 語）</h2><div class="sk-card"><p>${marked.replace(/\n/g, '<br />')}</p></div><ul>` +
+          hits.map(([w, why]) => `<li><strong>${esc(w)}</strong>：${esc(why)}</li>`).join('') + '</ul>' +
+          '<p class="muted small">目印は語が含まれているかを見ただけで、書けないと決めたものではありません（例：名称の「〇〇鍼灸治療院」は使えます）。前後の文脈で確かめてください。</p>'
+      } else {
+        html += '<p>貼った文に、このツールが目印を付ける語は見つかりませんでした。<strong>ただし、それだけでは問題ないとは言えません。</strong>上の項目の選択とあわせて確かめてください。</p>'
+      }
+    }
+    html += `<p class="muted small">迷う表現は、${HOKENJO}に、看板・チラシの案を持って確かめてください。この点検は広告が法令に合っていると認めるものではありません。</p>`
+    result.innerHTML = html
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
