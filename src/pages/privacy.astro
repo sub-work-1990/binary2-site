@@ -16,14 +16,26 @@ import { SITE } from '../site'
       <h2>3. 第三者提供</h2>
       <p>法令に基づく場合を除き、ご本人の同意なく第三者に提供しません。</p>
       <h2>4. アクセス解析（外部送信）</h2>
-      <p>本サイトでは、サイトの改善と、どのサービスに関心を持っていただけたかを把握するために、Google LLC のアクセス解析ツール「Google アナリティクス」を利用しています。Google アナリティクスは Cookie 等を用いて、閲覧したページ、クリックしたボタン、おおよその地域、ブラウザやデバイスの種類などの情報を収集し、Google に送信します。これらの情報に、個人を特定する情報は含まれません。</p>
-      <p>収集された情報は Google のプライバシーポリシーに基づいて管理されます。詳しくは <a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> をご覧ください。<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="noopener">Google アナリティクス オプトアウト アドオン</a> を利用するか、ブラウザで Cookie を無効にすることで、収集を拒否できます。</p>
-      <p>あわせて、ページの表示速度の把握とサイトの改善のために、Cloudflare, Inc.（米国）のアクセス解析「Cloudflare Web Analytics」を利用しています。ページを開くと同社の計測用スクリプトが読み込まれ、閲覧したページ、参照元、おおよその地域（国）、ブラウザやデバイスの種類、ページの表示速度などの情報が Cloudflare に送信されます。同社の説明では、この計測は Cookie などを使わず、訪問者を個人として追跡しないものとされています。詳しくは <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics の説明</a> と <a href="https://www.cloudflare.com/ja-jp/privacypolicy/" rel="noopener">Cloudflare のプライバシーポリシー</a> をご覧ください。</p>
+      <p>本サイトのページを開くと、次の情報が利用者の端末から外部の事業者へ送信されます（電気通信事業法の外部送信規律の考え方に沿って公表します）。</p>
+      <h3>Google アナリティクス</h3>
+      <table class="info-table"><tbody>
+        <tr><th>送信先（取り扱う者）</th><td>Google LLC（米国）</td></tr>
+        <tr><th>送信される情報</th><td>閲覧したページの URL とタイトル、参照元、押したボタン・リンクの名前と行き先、ページの中で表示された見出し、使ったツールの名前、Cookie に保存される端末ごとの識別子、ブラウザ・端末の種類、IP アドレス（Google はこれからおおよその地域を推定します）。フォームに入力した内容は送りません。</td></tr>
+        <tr><th>利用目的</th><td>当方：サイトの改善と、どのサービスに関心を持っていただけたかの把握のため。Google：受け取った情報を自社のサービスの提供・改善などにも使うことがあります（<a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a>）。</td></tr>
+        <tr><th>止める方法</th><td>Google が提供する <a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="noopener">Google アナリティクス オプトアウト アドオン</a> を入れると、Google アナリティクスへの送信を止められます。</td></tr>
+      </tbody></table>
+      <h3>Cloudflare Web Analytics</h3>
+      <table class="info-table"><tbody>
+        <tr><th>送信先（取り扱う者）</th><td>Cloudflare, Inc.（米国）</td></tr>
+        <tr><th>送信される情報</th><td>閲覧したページの URL（同社の説明では、URL の「?」より後は記録しません）、参照元、ブラウザ・OS・端末の種類、ページの表示の速さ（読み込みにかかった時間など）、閲覧した国（同社の集計に表示されます）。同社の説明では、Cookie や端末への保存は使わず、訪問者を個人として追跡しません。</td></tr>
+        <tr><th>利用目的</th><td>当方：ページの表示の速さと閲覧の状況を把握し、サイトを改善するため。同社での取扱いは <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics の説明</a> と <a href="https://www.cloudflare.com/ja-jp/privacypolicy/" rel="noopener">Cloudflare のプライバシーポリシー</a> をご覧ください。</td></tr>
+        <tr><th>止める方法</th><td>同社によるオプトアウトの仕組みはありません。ブラウザの拡張機能などで static.cloudflareinsights.com からの読み込みを止めると送信されません。</td></tr>
+      </tbody></table>
       <h2>5. 開示・訂正・削除</h2>
       <p>ご本人からの開示・訂正・利用停止・削除のご請求には、本人確認のうえ遅滞なく対応します。</p>
       <h2>6. お問い合わせ窓口</h2>
       <p>{SITE.formspreeId ? (SITE.email ? `お問い合わせフォーム、または ${SITE.email} までご連絡ください。` : 'お問い合わせフォームよりご連絡ください。') : (SITE.email || '準備中')}</p>
-      <p class="muted small">制定日：2026年12月6日（同日改定：アクセス解析について追記。2026年12月14日改定：事前登録について追記。2026年12月16日改定：Cloudflare Web Analytics について追記）</p>
+      <p class="muted small">制定日：2026年12月6日（同日改定：アクセス解析について追記。2026年12月14日改定：事前登録について追記。2026年12月16日改定：Cloudflare Web Analytics について追記。2026年12月20日改定：アクセス解析（外部送信）を表にまとめ、送信される情報を詳しくした）</p>
     </div>
   </section>
 </Base>
