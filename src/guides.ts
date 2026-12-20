@@ -108,4 +108,13 @@ export const GUIDES: GuideItem[] = [
     tool: { label: '接骨院・鍼灸院の広告ガイドライン チェック', href: '/tools/sejutsu-kokoku-check/' },
     service: { label: '施術所広告チェック（準備中のサービス）', href: '/lab/sejutsu-ad-check/', lead: '広告文を貼るだけで、書けない表現の指摘と言い換え案をまとめて受け取りたい方へ。' },
   },
+  {
+    slug: 'nyusatsu-shikaku-koushin',
+    title: '入札参加資格の更新と期限の管理｜国・県・市で違う有効期間と定期受付、逃したときの扱い',
+    description: '入札参加資格の更新で気にする3つの期限（有効期間・定期受付・証明書の発行日）、全省庁統一資格・国土交通省・埼玉県の日程の例、更新を逃したときの失効の例、建設工事の経審の有効期限、まとめて管理する表の列と計算の例、申請の共通化の動きをまとめました。',
+    publishedAt: '2026-12-21',
+    tool: { label: '経審の有効期限の計算（建設工事）', href: '/tools/keishin-yuko-kigen/' },
+    service: { label: '入札アラートAI（準備中のサービス）', href: '/lab/nyusatsu-alert/', lead: '資格を取ったあと、自社に合う入札案件を毎朝メールで受け取りたい方へ。' },
+  },
 ]
+
