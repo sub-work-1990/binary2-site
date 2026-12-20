@@ -1,0 +1,164 @@
+---
+// カスハラ対策の措置の点検。指針（令和8年厚生労働省告示第51号）4(1)〜(5) の10項目を1問ずつ聞き、
+// 「まだ」「一部・あいまい」の項目に、指針の「措置を講じていると認められる例」と小さな店での最小の形を出す（ブラウザの中だけ）
+import ToolFrame from '../../components/ToolFrame.astro'
+
+// group：指針の項目、q：質問、ok：指針の「認められる例」の要旨、min：数人の店での最小の形（例）、where：使える公的な資料
+const ITEMS = [
+  {
+    id: 'hoshin', group: '(1) 方針の明確化・周知 イ',
+    q: 'カスハラには毅然と対応し、働く人を守る、というお店（会社）の方針を決めて、スタッフ（店長などを含む）に伝えていますか',
+    ok: '方針を社内報・パンフレット・社内のサイトなどに載せて配る、研修で伝える',
+    min: '「当店は、スタッフへのカスタマーハラスメントに毅然と対応し、スタッフを守ります」という方針を紙1枚に書き、休憩室に貼る・朝礼で伝える・グループのチャットに流す',
+    where: '厚生労働省の企業マニュアルの「方針の明確化・周知」の章（方針の例文があります）',
+  },
+  {
+    id: 'naiyo', group: '(1) 方針の明確化・周知 ロ',
+    q: 'どんな言動がカスハラにあたるか（例：長時間の拘束、土下座の要求、大声・暴言、SNSでのさらし）と、起きたときにどうするか（だれに知らせる・どこで打ち切る）を決めて、スタッフに伝えていますか',
+    ok: '対処の内容を決めて、カスハラの内容と合わせて周知する。対応マニュアルに書いて配る、研修で伝える',
+    min: '「こういうときはカスハラとして扱う」の例を5つほどと、「1人で対応しない・店長を呼ぶ・〇分を超えたら打ち切りを伝える」などの手順をA4の表にして、レジ裏に置く',
+    where: '企業マニュアルの初期対応の手順と、類型ごとの対応例',
+  },
+  {
+    id: 'madoguchi', group: '(2) 相談の体制 イ',
+    q: 'カスハラを受けたスタッフが相談できる人（窓口）を決めて、スタッフに伝えていますか',
+    ok: '相談の担当者を決める、相談の制度を作る、外部の機関に相談への対応を頼む',
+    min: '店長（店長が当事者のときはオーナー）を窓口にし、名前と連絡先（電話・チャット）を方針の紙に書いておく。社労士・顧問の窓口や業界団体の相談窓口を使ってもよい',
+    where: '企業マニュアルの「相談対応体制」の章',
+  },
+  {
+    id: 'taio', group: '(2) 相談の体制 ロ',
+    q: '窓口の人が、相談を受けたときにどうするか（聞き方・記録・だれと連携するか）を分かっていて、「カスハラか迷う」段階の相談も受けるようにしていますか',
+    ok: '相談を受けたときの対応の流れ（関係する人との連携）を決める、マニュアルに沿って対応する、窓口の人に研修をする',
+    min: '窓口の人が使う「聞くことメモ」（いつ・どこで・だれに・何を言われた・その後どうしたい）を1枚作り、「迷ったら早めに相談して」と方針の紙に書き添える',
+    where: '企業マニュアルの本社への報告・相談（共有する項目の一覧）',
+  },
+  {
+    id: 'jijitsu', group: '(3) 起きたあとの対応 イ',
+    q: 'カスハラの相談があったとき、何があったかを早く正確に確かめるやり方（その場で確かめる、本人や周りの人から聞く、防犯カメラ・録音を見る）を決めていますか',
+    ok: 'その場での確認、相談した人・周りの人・行為者からの聞き取り、録音・録画の確認。確かめにくいときは調停の申請なども考える',
+    min: '「その日のうちに、本人と一緒にいたスタッフから聞いてメモにする」「防犯カメラの映像は消える前に保存する」と決めておく',
+    where: '企業マニュアルの「事後の対応」の章（事実確認の流れ）',
+  },
+  {
+    id: 'hairyo', group: '(3) 起きたあとの対応 ロ',
+    q: 'カスハラがあったと分かったら、被害を受けたスタッフを守ること（店長が代わりに対応する、その客の担当から外す、休ませる、心の相談先を案内する）をすぐにできるようにしていますか',
+    ok: '管理監督者が代わりに対応する、行為者から引き離す、担当や配置を変える、メンタルヘルスの相談の機会を作る、警察に通報する、弁護士に相談する',
+    min: '「店長が代わる・その客の担当から外す・その日は休憩を取らせる」を手順の表に書き、心の相談先（厚生労働省の「こころの耳」など）を貼っておく',
+    where: '企業マニュアルの「事後の対応」の章',
+  },
+  {
+    id: 'saihatsu', group: '(3) 起きたあとの対応 ハ',
+    q: '起きたあと、同じことが起きないように、方針を伝え直したり、原因（商品・案内・接客の問題）を直したりしていますか。カスハラかどうか分からなかったときも含みます',
+    ok: '方針や対処の内容を載せ直す・研修をし直す、原因になった商品や接客の問題を直す',
+    min: '起きた月のミーティングで、何があったか（名前は出さない）と、案内の掲示や手順をどう直すかを5分話し、手順の表を直す',
+    where: '企業マニュアルの「事後の対応」の章',
+  },
+  {
+    id: 'yokushi', group: '(4) 抑止のための措置',
+    q: '何度も過大な要求をする、暴力・脅しなど特に悪質な言動に対して、どう対処するか（警察に通報する、警告する、出入りを断る、取引をやめる）を前もって決めて、スタッフに伝え、その対処ができるようにしていますか',
+    ok: '特に悪質な言動への対処の方針を決めて周知し、関係する人との連携の体制を作る。対処の例は、警察への通報、警告文、法令の範囲での取引・サービスの停止、出入り禁止、仮処分の申立てなど',
+    min: '「暴力・脅し・居座りは警察に通報」「繰り返す客にはオーナーの名前で警告し、出入りを断る」と決め、だれが判断するか（オーナー）と最寄りの警察署の番号を手順の表に書く',
+    where: '企業マニュアルの「抑止のための措置」の章',
+  },
+  {
+    id: 'privacy', group: '(5) 併せて講ずべき措置 イ',
+    q: '相談した人・カスハラを受けた人のプライバシー（相談の中身や、性的指向・病気などの個人の情報）を守ること、守っていることを、スタッフに伝えていますか',
+    ok: 'プライバシーを守るためのマニュアルを作る、窓口の人に研修をする、守っていることを周知する',
+    min: '「相談の中身は窓口の人とオーナーだけが知り、本人の了解なしにほかの人に話さない」と方針の紙に書く',
+    where: '企業マニュアルの「その他の措置」の章',
+  },
+  {
+    id: 'furieki', group: '(5) 併せて講ずべき措置 ロ',
+    q: 'カスハラを相談したこと、事実の確認に協力したこと、労働局に相談・調停を申し立てたことなどを理由に、クビにしたり不利な扱いをしたりしない、と決めて、スタッフに伝えていますか',
+    ok: '就業規則などに書く、社内報・パンフレット・社内のサイトなどで周知する',
+    min: '「相談したことを理由に、シフトを減らす・辞めさせるなどの不利な扱いはしません」と方針の紙に書く（就業規則があればそこにも）',
+    where: '企業マニュアルの「その他の措置」の章',
+  },
+]
+---
+<ToolFrame slug="kasuhara-sochi-check">
+  <fieldset class="ks-group">
+    <legend class="tool-label">パート・アルバイトを含めて、人を雇っていますか</legend>
+    <label><input type="radio" name="koyo" value="yes" checked /> 雇っている</label>
+    <label><input type="radio" name="koyo" value="no" /> いまは雇っていない（家族だけ・1人で営業など）</label>
+    <label><input type="radio" name="koyo" value="unsure" /> 迷う（業務委託の人だけ、など）</label>
+  </fieldset>
+  <p class="muted small">それぞれ、いまのお店（会社）にいちばん近いものを選んでください。口頭で決めただけで、スタッフが知らないものは「一部・あいまい」にしてください。</p>
+  <ol class="ks-list">
+    {ITEMS.map((it) => (
+      <li class="ks-item">
+        <fieldset class="ks-group">
+          <legend><span class="muted small">{it.group}</span><br />{it.q}</legend>
+          <label><input type="radio" name={`q-${it.id}`} value="ok" /> できている</label>
+          <label><input type="radio" name={`q-${it.id}`} value="part" /> 一部・あいまい</label>
+          <label><input type="radio" name={`q-${it.id}`} value="no" /> まだ</label>
+        </fieldset>
+      </li>
+    ))}
+  </ol>
+  <button type="button" class="btn btn-primary btn-sm" id="ks-calc">点検する</button>
+  <div id="ks-result" class="tool-result" aria-live="polite"></div>
+  <script type="application/json" id="ks-data" set:html={JSON.stringify(ITEMS)} />
+</ToolFrame>
+
+<style is:global>
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-group { border: none; margin: 0 0 14px; padding: 0; min-width: 0; }
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-group legend { padding: 0; margin-bottom: 4px; }
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-group label { display: inline-block; margin: 2px 14px 2px 0; }
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-list { padding-left: 1.4em; margin: 0 0 16px; }
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-item { margin-bottom: 6px; }
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-card p { margin: 4px 0; }
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-card.no { border-left: 4px solid #d9534f; }
+  .tool-body[data-slug="kasuhara-sochi-check"] .ks-card.part { border-left: 4px solid #e0a800; }
+</style>
+
+<script>
+  type Item = { id: string; group: string; q: string; ok: string; min: string; where: string }
+  const items: Item[] = JSON.parse(document.getElementById('ks-data')!.textContent || '[]')
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const val = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? ''
+  const MADOGUCHI = '都道府県労働局の雇用環境・均等部（室）か総合労働相談コーナー（無料）'
+
+  const card = (it: Item, kind: 'no' | 'part') =>
+    `<div class="ks-card ${kind}"><p><strong>${esc(it.group)}</strong>（${kind === 'no' ? 'まだ' : '一部・あいまい'}）</p>` +
+    `<p>指針で認められる例：${esc(it.ok)}</p>` +
+    `<p>小さな店での最小の形（例）：${esc(it.min)}</p>` +
+    `<p class="muted small">使える資料：${esc(it.where)}</p></div>`
+
+  document.getElementById('ks-calc')!.addEventListener('click', () => {
+    const result = document.getElementById('ks-result')!
+    const missing = items.filter((it) => !val(`q-${it.id}`))
+    if (missing.length) {
+      result.innerHTML = `<ul class="tool-errors"><li>答えていない質問が ${missing.length} 問あります（${missing.map((it) => esc(it.group)).join('、')}）。すべてに答えてください。</li></ul>`
+      return
+    }
+    const no = items.filter((it) => val(`q-${it.id}`) === 'no')
+    const part = items.filter((it) => val(`q-${it.id}`) === 'part')
+    const okCount = items.length - no.length - part.length
+    const koyo = val('koyo')
+
+    let html = ''
+    if (koyo === 'no') {
+      html += `<p><strong>いまは人を雇っていないとのことですが、この答えだけでは「対策は要らない」とは言えません。</strong>措置の義務は、人を雇う事業主にかかります。家族に給料を払って働いてもらっている、近いうちに人を雇う、といった場合は対象になりうるので、${MADOGUCHI}で確かめてください。下の点検は、人を雇うときの準備として使えます。</p>`
+    } else if (koyo === 'unsure') {
+      html += `<p><strong>雇っているかどうか迷う場合は、ここでは判断しません。</strong>業務委託の契約でも、働き方の実態によっては雇用とみなされることがあります。契約書と働き方のメモ（指示の受け方・時間の決め方・報酬の決め方）を持って、${MADOGUCHI}に確かめてください。下の点検は、雇っている場合の準備として使えます。</p>`
+    }
+    html += `<p><strong>10項目のうち、できている ${okCount}・一部・あいまい ${part.length}・まだ ${no.length}</strong>（参考の点検）</p>`
+    if (!no.length && !part.length) {
+      html += '<p>指針の10項目は、答えのうえではすべてそろっています。方針の紙や手順の表が古くなっていないか、新しく入ったスタッフにも伝わっているかを、年に1回は見直してください。全部できていても、法令に合っていると認めるものではありません。</p>'
+    } else {
+      if (no.length) html += '<h2>まだの項目（先にそろえる）</h2>' + no.map((it) => card(it, 'no')).join('')
+      if (part.length) html += '<h2>一部・あいまいな項目</h2>' + part.map((it) => card(it, 'part')).join('')
+      html += '<h2>まとめてそろえるなら</h2><ul>' +
+        '<li>(1)(2)(4)(5) の多くは、<strong>方針の紙1枚</strong>（方針・窓口の名前と連絡先・プライバシーを守ること・相談しても不利な扱いをしないこと）と、<strong>手順の表1枚</strong>（カスハラの例・1人で対応しない・打ち切りの目安・悪質なときの通報と出入り禁止）にまとめられます。</li>' +
+        '<li>(3) は起きたときの対応です。前もって「だれが・いつまでに・何を確かめ、スタッフをどう守るか」を手順の表に書いておくと、その場で迷いません。</li>' +
+        '<li>厚生労働省の企業マニュアル（令和8年度改訂版）には方針の例文と対応の流れがあり、厚生労働省のポスターを掲示に使えます。都道府県によってはカスハラ防止の条例とひな形があるので、お店のある都道府県のページも見てください。</li>' +
+        '</ul>'
+    }
+    html += `<p class="muted small">分からないところや、起きてしまったカスハラへの対応は、${MADOGUCHI}に相談できます。暴力や脅しなど身の危険があるときは、すぐに警察（110番）へ。</p>`
+    result.innerHTML = html
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
