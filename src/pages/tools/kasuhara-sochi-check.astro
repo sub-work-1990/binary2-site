@@ -131,7 +131,7 @@ const ITEMS = [
     const result = document.getElementById('ks-result')!
     const missing = items.filter((it) => !val(`q-${it.id}`))
     if (missing.length) {
-      result.innerHTML = `<ul class="tool-errors"><li>答えていない質問が ${missing.length} つあります（${missing.map((it) => esc(it.group)).join('、')}）。すべてに答えてください。</li></ul>`
+      result.innerHTML = `<ul class="tool-errors"><li>答えていない質問が ${missing.length} 問あります（${missing.map((it) => esc(it.group)).join('、')}）。すべてに答えてください。</li></ul>`
       return
     }
     const no = items.filter((it) => val(`q-${it.id}`) === 'no')
