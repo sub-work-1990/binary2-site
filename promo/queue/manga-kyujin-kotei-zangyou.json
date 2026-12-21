@@ -1,0 +1,17 @@
+{
+  "manga": "kyujin-kotei-zangyou",
+  "posts": [
+    {
+      "date": "2027-01-04",
+      "service": "manga",
+      "text": "求人票の「月給30万円（残業代込み）」だけでは足りません。固定残業代を除いた基本給、何時間分でいくらか、超えた分は追加で払うこと、の3つを書き分けます。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/kyujin-kotei-zangyou/",
+      "images": [
+        "/manga/kyujin-kotei-zangyou/manga.jpg",
+        "/manga/kyujin-kotei-zangyou/card.jpg"
+      ],
+      "video": "/manga/kyujin-kotei-zangyou/short.mp4"
+    }
+  ]
+}

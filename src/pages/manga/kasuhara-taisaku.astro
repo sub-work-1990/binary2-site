@@ -1,0 +1,25 @@
+---
+// 解説漫画 第19話：カスハラ対策の義務化。データは src/data/manga/kasuhara-taisaku.ts
+// 本文は台本 /mnt/project-files/manga/episodes/019-kasuhara/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="kasuhara-taisaku">
+  <p>2026年10月1日から、お客さまなどからの著しい迷惑行為（カスタマーハラスメント）への対策が、<strong>人を雇うすべての事業主の義務</strong>になりました（労働施策総合推進法の改正）。パート・アルバイトだけのお店でも対象です。</p>
+  <h3>カスハラとは</h3>
+  <p>次の3つをすべて満たすものです。</p>
+  <ol>
+    <li>顧客や取引先など（顧客等）の言動で</li>
+    <li>社会通念上許される範囲を超えたもので</li>
+    <li>働く人の就業環境が害されるもの</li>
+  </ol>
+  <h3>会社がすること</h3>
+  <ul>
+    <li>会社の<strong>方針を決めて、社員に知らせる</strong></li>
+    <li><strong>相談窓口</strong>をつくり、相談に適切に対応できるようにする</li>
+    <li>起きたら事実を確かめ、<strong>迅速・適切に対応</strong>する（一人で対応させない、など）</li>
+    <li>対応の手順を決めるなど、<strong>抑止のための措置</strong>をとる</li>
+    <li>相談した人の<strong>プライバシーを守り</strong>、相談したことを理由に<strong>不利益に扱わない</strong></li>
+  </ul>
+  <p>何をどこまでするかは厚生労働省の指針（令和8年厚生労働省告示第51号）に書かれています。自社で足りている所・足りない所は、無料の「<a href={u('/tools/kasuhara-sochi-check/')}>カスハラ対策の措置チェック</a>」で10の質問から点検できます。</p>
+</MangaFrame>

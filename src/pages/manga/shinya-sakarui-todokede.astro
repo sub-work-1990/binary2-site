@@ -1,0 +1,19 @@
+---
+// 解説漫画 第21話：深夜酒類提供飲食店営業の届出。データは src/data/manga/shinya-sakarui-todokede.ts
+// 本文は台本 /mnt/project-files/manga/episodes/021-shinya-sakarui/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="shinya-sakarui-todokede">
+  <p>午前0時を過ぎてもお酒を出すお店は、風営法の手続きが要ります。</p>
+  <h3>届出が要るお店</h3>
+  <ul>
+    <li><strong>午前0時から午前6時</strong>にお酒を出す飲食店は「深夜における酒類提供飲食店営業」の届出をします</li>
+    <li>ふだんから主食（ごはん・パン・めんなど）を出すことが中心の店は当たりません</li>
+    <li>営業を始める日の<strong>10日前まで</strong>に、営業所のある地域の<strong>警察署（生活安全課）</strong>へ届け出ます</li>
+    <li>住居専用地域など、深夜の酒類提供の営業ができない地域があります（地域は都道府県によって違います）</li>
+  </ul>
+  <h3>届出の店は接待できない</h3>
+  <p>スタッフが特定のお客さまのそばで続けて談笑する・お酌をして回る・一緒に歌うなどの「接待」は、届出の店ではできません。接待をするなら<strong>風俗営業（1号）の許可</strong>が要り、許可の店は原則として<strong>午前0時から6時までは営業できません</strong>（神奈川県の例では、年末年始と一部の地域は午前1時まで）。「接待もしたい、朝までも開けたい」は、そのままでは両立しません。</p>
+  <p>接し方・営業時間・お酒・設備を答えると、許可か届出かの目安を出す無料の「<a href={u('/tools/fueiho-kyoka-check/')}>風営法の許可？届出？チェック</a>」があります。許可の店の料金の表示は「<a href={u('/manga/snack-ryokin/')}>口で伝えてるから大丈夫？</a>」の回もどうぞ。最後は必ず、営業所の警察署で確かめてください。</p>
+</MangaFrame>

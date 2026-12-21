@@ -1,0 +1,17 @@
+{
+  "manga": "minpaku-teiki-zero",
+  "posts": [
+    {
+      "date": "2027-01-01",
+      "service": "manga",
+      "text": "民泊の定期報告は、偶数月の15日までに前の2か月分。泊めた日数・人数・延べ人数・国籍別の内訳を出します。予約ゼロの0日でも報告が要るので要注意。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/minpaku-teiki-zero/",
+      "images": [
+        "/manga/minpaku-teiki-zero/manga.jpg",
+        "/manga/minpaku-teiki-zero/card.jpg"
+      ],
+      "video": "/manga/minpaku-teiki-zero/short.mp4"
+    }
+  ]
+}

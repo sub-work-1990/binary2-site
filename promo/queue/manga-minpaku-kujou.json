@@ -1,0 +1,17 @@
+{
+  "manga": "minpaku-kujou",
+  "posts": [
+    {
+      "date": "2027-01-03",
+      "service": "manga",
+      "text": "民泊に近所から苦情が来たら、深夜でも早朝でもすぐ対応するのが決まり。管理業者が駆けつけるのは30分以内が目安です。騒音やごみのルールは前もって宿泊者に伝えておくのが一番の予防。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/minpaku-kujou/",
+      "images": [
+        "/manga/minpaku-kujou/manga.jpg",
+        "/manga/minpaku-kujou/card.jpg"
+      ],
+      "video": "/manga/minpaku-kujou/short.mp4"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "manga": "minpaku-gomi",
+  "posts": [
+    {
+      "date": "2027-01-05",
+      "service": "manga",
+      "text": "民泊でゲストが出したごみは「事業のごみ」。ホストが責任をもって処理し、家庭ごみとしては出せないのが基本です。出し方は自治体の案内で、分別の案内はゲストに。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/minpaku-gomi/",
+      "images": [
+        "/manga/minpaku-gomi/manga.jpg",
+        "/manga/minpaku-gomi/card.jpg"
+      ],
+      "video": "/manga/minpaku-gomi/short.mp4"
+    }
+  ]
+}

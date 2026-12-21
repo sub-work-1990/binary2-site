@@ -1,0 +1,17 @@
+{
+  "manga": "minpaku-honnin-kakunin",
+  "posts": [
+    {
+      "date": "2027-01-07",
+      "service": "manga",
+      "text": "無人チェックインの民泊でも本人確認は必要。会わなくてもよいけれど、顔とパスポートが画面ではっきり見えて、家の中の端末からつないでいると分かる方法で、一人ひとり確認します。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/minpaku-honnin-kakunin/",
+      "images": [
+        "/manga/minpaku-honnin-kakunin/manga.jpg",
+        "/manga/minpaku-honnin-kakunin/card.jpg"
+      ],
+      "video": "/manga/minpaku-honnin-kakunin/short.mp4"
+    }
+  ]
+}

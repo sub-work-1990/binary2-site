@@ -1,0 +1,17 @@
+{
+  "manga": "zairyu-card-kakunin",
+  "posts": [
+    {
+      "date": "2027-01-06",
+      "service": "manga",
+      "text": "外国人を雇う前に、在留カードの表の「就労制限の有無」と裏の「資格外活動許可」を確認。留学生は原則週28時間まで。確認を怠ると、知らなかったでも会社が罰せられます。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/zairyu-card-kakunin/",
+      "images": [
+        "/manga/zairyu-card-kakunin/manga.jpg",
+        "/manga/zairyu-card-kakunin/card.jpg"
+      ],
+      "video": "/manga/zairyu-card-kakunin/short.mp4"
+    }
+  ]
+}

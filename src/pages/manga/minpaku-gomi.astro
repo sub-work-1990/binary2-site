@@ -1,0 +1,17 @@
+---
+// 解説漫画 第16話：民泊のごみ。データは src/data/manga/minpaku-gomi.ts
+// 本文は台本 /mnt/project-files/manga/episodes/016-minpaku-gomi/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="minpaku-gomi">
+  <p>民泊で宿泊者が出したごみは、住んでいる人の家庭ごみとは扱いが違います。</p>
+  <h3>事業のごみになる</h3>
+  <ul>
+    <li>宿泊者のごみは「事業活動に伴って生じた廃棄物」で、<strong>ホストが責任をもって処理</strong>します（観光庁のガイドライン）</li>
+    <li>家庭ごみとしては出せないのが基本です。たとえば堺市は、家庭ごみとしては処分できず、自分で持ち込むか、<strong>許可を持つ業者に委託</strong>するなどの方法を案内しています（缶・びん・ペットボトルなどは産業廃棄物として別の許可業者へ）</li>
+    <li>出し方・分け方は自治体ごとに違うので、民泊の住所の自治体の案内を確かめてください</li>
+  </ul>
+  <h3>宿泊者への説明</h3>
+  <p>宿泊者には、その市町村の分別と捨て方を前もって説明します。ごみの出し方は、近所からの苦情のよくある原因のひとつです（苦情への対応は「<a href={u('/manga/minpaku-kujou/')}>朝に折り返せばいい？</a>」の回）。</p>
+</MangaFrame>
