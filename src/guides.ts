@@ -116,5 +116,19 @@ export const GUIDES: GuideItem[] = [
     tool: { label: '経審の有効期限の計算（建設工事）', href: '/tools/keishin-yuko-kigen/' },
     service: { label: '入札アラートAI（準備中のサービス）', href: '/lab/nyusatsu-alert/', lead: '資格を取ったあと、自社に合う入札案件を毎朝メールで受け取りたい方へ。' },
   },
+  {
+    slug: 'hojokin-sagashikata',
+    title: '補助金の探し方｜ミラサポplus・jGrants・自治体の使い分けと、申請前に用意すること',
+    description: '中小企業・個人事業主が補助金を探すサイトの使い分け（ミラサポplus・jGrants・自治体）、申請の前に用意するgBizIDプライム、交付決定前の発注は対象外・入金は事業のあとという流れ、公募要領で最初に見るところをまとめました。',
+    publishedAt: '2026-12-21',
+    service: { label: '補助金アラート（準備中のサービス）', href: '/lab/hojokin-alert/', lead: '自社に合う補助金だけを、毎朝メールで受け取りたい方へ。' },
+  },
+  {
+    slug: 'minpaku-shukuhakuzei-tokyo',
+    title: '東京都の宿泊税が民泊にも｜2027年4月から3%・13,000円未満は非課税、登録は2026年12月末までに',
+    description: '東京都の宿泊税が2027年4月1日の宿泊分から民泊（住宅宿泊事業・特区民泊）にもかかります。何が変わるか、特別徴収義務者の登録などの民泊の事業者がやること、宿泊料金に含むもの・含まないもの（清掃料など）、準備のチェックリストをまとめました。',
+    publishedAt: '2026-12-21',
+    tool: { label: '民泊の年180日カウンター', href: '/tools/minpaku-180/' },
+    service: { label: 'みんぱく台帳（準備中のサービス）', href: '/lab/minpaku-daicho/', lead: '宿泊の記録を1つの台帳にそろえて、毎月の手続きの数字を集めやすくしたい方へ。' },
+  },
 ]
-
