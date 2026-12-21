@@ -10,7 +10,14 @@
       "images": [
         "/manga/freelance-hatchu/manga.jpg",
         "/manga/freelance-hatchu/card.jpg"
-      ]
+      ],
+      "tags": {
+        "x": [
+          "#フリーランス新法",
+          "#フリーランス"
+        ],
+        "threads": "フリーランス"
+      }
     }
   ]
 }

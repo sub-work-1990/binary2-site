@@ -11,7 +11,13 @@
         "/manga/gaikokujin-todokede/manga.jpg",
         "/manga/gaikokujin-todokede/card.jpg"
       ],
-      "video": "/manga/gaikokujin-todokede/short.mp4"
+      "video": "/manga/gaikokujin-todokede/short.mp4",
+      "tags": {
+        "x": [
+          "#外国人雇用"
+        ],
+        "threads": "外国人雇用"
+      }
     }
   ]
 }

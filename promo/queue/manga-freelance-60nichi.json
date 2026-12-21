@@ -11,7 +11,14 @@
         "/manga/freelance-60nichi/manga.jpg",
         "/manga/freelance-60nichi/card.jpg"
       ],
-      "video": "/manga/freelance-60nichi/short.mp4"
+      "video": "/manga/freelance-60nichi/short.mp4",
+      "tags": {
+        "x": [
+          "#フリーランス新法",
+          "#フリーランス"
+        ],
+        "threads": "フリーランス"
+      }
     }
   ]
 }

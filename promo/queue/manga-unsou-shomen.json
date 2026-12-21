@@ -11,7 +11,14 @@
         "/manga/unsou-shomen/manga.jpg",
         "/manga/unsou-shomen/card.jpg"
       ],
-      "video": "/manga/unsou-shomen/short.mp4"
+      "video": "/manga/unsou-shomen/short.mp4",
+      "tags": {
+        "x": [
+          "#物流",
+          "#運送業"
+        ],
+        "threads": "物流"
+      }
     }
   ]
 }

@@ -4,7 +4,8 @@ import fs from 'node:fs'
 import { imageFile, imageUrl, loadConfig } from './lib.mjs'
 
 // ---- X（OAuth 2.0 ユーザーコンテキスト。X_ACCESS_TOKEN は直前のステップで x-refresh.mjs が用意する） ----
-export async function postToX(text, images = []) {
+// replyTo を渡すと、その投稿への返信にする（自分の投稿への返信＝リンクを本文の下に出すときだけ使う。他人への自動返信はしない）
+export async function postToX(text, images = [], replyTo = undefined) {
   const token = process.env.X_ACCESS_TOKEN
   if (!token) throw new Error('X_ACCESS_TOKEN が未設定です（x-auth.mjs で X_REFRESH_TOKEN を登録したか確認）')
   let mediaIds = []
@@ -21,7 +22,11 @@ export async function postToX(text, images = []) {
   const res = await fetch('https://api.x.com/2/tweets', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(mediaIds.length ? { text, media: { media_ids: mediaIds } } : { text }),
+    body: JSON.stringify({
+      text,
+      ...(mediaIds.length ? { media: { media_ids: mediaIds } } : {}),
+      ...(replyTo ? { reply: { in_reply_to_tweet_id: replyTo } } : {}),
+    }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(`X ${res.status}: ${JSON.stringify(body)}`)
@@ -49,7 +54,9 @@ async function uploadToX(token, img) {
 // 「invalid link attachment」（subcode 4279047）になる（2026-12-17 に実際に起きた）。そのときは1回だけ待って出し直し、
 // それでもだめなら URL を外した本文（plainText）で出して、その日の投稿を落とさない
 // 動画（video。public/ からの .mp4）は VIDEO のコンテナ。取り込みに時間がかかるので長めに待ち、だめなら images（無ければ文字）で出し直す
-export async function postToThreads(text, images = [], plainText = null, video = undefined) {
+// topicTag はトピックタグ（API の topic_tag。1投稿に1つ。タグのフィードや検索から、フォロワー以外にも見つけてもらう）。
+// タグを付けたコンテナが作れなかったときは、タグなしで作り直してその日の投稿を落とさない
+export async function postToThreads(text, images = [], plainText = null, video = undefined, topicTag = '') {
   const token = process.env.THREADS_TOKEN
   if (!token) throw new Error('THREADS_TOKEN が未設定です')
   const api = 'https://graph.threads.net/v1.0'
@@ -59,14 +66,26 @@ export async function postToThreads(text, images = [], plainText = null, video =
     if (!res.ok || !c.id) throw new Error(`Threads作成 ${res.status}: ${JSON.stringify(c)}`)
     return c.id
   }
+  // 投稿そのもの（カルーセルの子以外）のコンテナ。タグが原因で断られたら、タグなしでもう1回だけ作る
+  let tag = topicTag
+  const post = async (params) => {
+    if (!tag) return container(params)
+    try {
+      return await container({ ...params, topic_tag: tag })
+    } catch (e) {
+      console.error(`[warn] Threads がトピックタグ「${tag}」付きのコンテナを作れなかったので、タグなしで作り直します: ${String(e.message).slice(0, 200)}`)
+      tag = ''
+      return container(params)
+    }
+  }
   const config = images.length || video ? loadConfig() : null // 画像・動画の URL（サイトのアドレス）を作るときだけ使う
   const create = async (body) => {
-    if (video) return container({ media_type: 'VIDEO', video_url: imageUrl(config, video), text: body })
-    if (images.length === 0) return container({ media_type: 'TEXT', text: body })
-    if (images.length === 1) return container({ media_type: 'IMAGE', image_url: imageUrl(config, images[0]), text: body })
+    if (video) return post({ media_type: 'VIDEO', video_url: imageUrl(config, video), text: body })
+    if (images.length === 0) return post({ media_type: 'TEXT', text: body })
+    if (images.length === 1) return post({ media_type: 'IMAGE', image_url: imageUrl(config, images[0]), text: body })
     const children = []
     for (const img of images) children.push(await container({ media_type: 'IMAGE', image_url: imageUrl(config, img), is_carousel_item: 'true' }))
-    return container({ media_type: 'CAROUSEL', children: children.join(','), text: body })
+    return post({ media_type: 'CAROUSEL', children: children.join(','), text: body })
   }
   const publish = async (body) => {
     const id = await create(body)

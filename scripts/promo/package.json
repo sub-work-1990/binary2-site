@@ -5,7 +5,7 @@
   "description": "binary2のSNS自動投稿（X・Threads）と投稿案の自動作成、新着の自動投稿",
   "scripts": {
     "check": "node check.mjs",
-    "test": "node --test stats.test.mjs news.test.mjs",
+    "test": "node --test lib.test.mjs stats.test.mjs news.test.mjs",
     "stats": "node stats.mjs",
     "post": "node post.mjs",
     "generate": "node generate.mjs",

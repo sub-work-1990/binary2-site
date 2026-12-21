@@ -11,7 +11,14 @@
         "/manga/sejutsu-koukoku/manga.jpg",
         "/manga/sejutsu-koukoku/card.jpg"
       ],
-      "video": "/manga/sejutsu-koukoku/short.mp4"
+      "video": "/manga/sejutsu-koukoku/short.mp4",
+      "tags": {
+        "x": [
+          "#接骨院",
+          "#鍼灸院"
+        ],
+        "threads": "接骨院"
+      }
     }
   ]
 }
