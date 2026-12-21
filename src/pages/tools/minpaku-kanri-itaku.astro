@@ -21,8 +21,8 @@ import ToolFrame from '../../components/ToolFrame.astro'
 
     <fieldset class="mk-box">
       <legend>3. 人を泊めている間、届け出た本人は</legend>
-      <label><input type="radio" name="mk-place" value="home" /> この住宅の中にいる（外出は買い物など1時間ほどまで）</label>
-      <label><input type="radio" name="mk-place" value="near" /> この住宅とは別の自宅にいる（外出は買い物など1時間ほどまで）</label>
+      <label><input type="radio" name="mk-place" value="home" /> 泊める住戸・棟の中にいる（外出は買い物など1時間ほどまで）</label>
+      <label><input type="radio" name="mk-place" value="near" /> 別の自宅にいる（母屋と離れ、同じ建物の別の部屋も、こちら。外出は買い物など1時間ほどまで）</label>
       <label><input type="radio" name="mk-place" value="long" /> 仕事・旅行などで、続けて長く離れることがある</label>
       <label><input type="radio" name="mk-place" value="guestout" /> 長く離れるのは、宿泊者が全員出かけている間だけ</label>
       <label><input type="radio" name="mk-place" value="family" /> 本人はいないが、家族・従業員・友人がいる</label>
@@ -33,9 +33,9 @@ import ToolFrame from '../../components/ToolFrame.astro'
       <fieldset class="mk-box">
         <legend>4. 本人の自宅（ふだん生活している家）の場所</legend>
         <label><input type="radio" name="mk-dist" value="same" /> この住宅と同じ建物・同じ敷地の中</label>
-        <label><input type="radio" name="mk-dist" value="next" /> この住宅の隣（隣接している）</label>
-        <label><input type="radio" name="mk-dist" value="far" /> それ以外（近所・別の町など）</label>
-        <label><input type="radio" name="mk-dist" value="unsure" /> 隣と言えるか迷う</label>
+        <label><input type="radio" name="mk-dist" value="next" /> 隣にある（間に視界や音をさえぎる物がなく、すぐ行き来でき、離れていても道路1本分ほどまで）</label>
+        <label><input type="radio" name="mk-dist" value="far" /> それより離れている（近所・別の町など）</label>
+        <label><input type="radio" name="mk-dist" value="unsure" /> 隣と言えるか迷う（塀や建物でさえぎられている、道路をはさむなど）</label>
       </fieldset>
       <fieldset class="mk-box">
         <legend>5. 自宅にいて、この住宅の騒音などに気づけるか</legend>
@@ -116,14 +116,18 @@ import ToolFrame from '../../components/ToolFrame.astro'
     else {
       if (who === 'joint') ask.push('連名の届出では、だれが家にいれば「不在」に当たらないかを、このツールでは判定できません。')
       if (place === 'home') self.push('泊めている間は本人が届出住宅にいて、外出は買い物などの短いものだけなので、「不在」に当たらない見込みです（一時的な不在は原則1時間、事情により2時間程度まで）。')
-      if (place === 'long') need.push('仕事・旅行などで続けて長く離れるのは「一時的な不在」に当たらず、不在として扱われます（法第11条第1項第2号、観光庁 FAQ）。宿泊者がいる間は本人が必ずいる形にできないなら、委託が必要です。')
-      if (place === 'family') need.push('家族・従業員・友人がいても、届け出た本人がいなければ「不在」です（法第11条第1項第2号、観光庁 FAQ）。')
-      if (place === 'guestout') ask.push('宿泊者が全員出かけている間だけ離れるのは、委託が必要な「不在」には当たらないと考えられます（観光庁 FAQ）。ただし、宿泊者が戻る時刻を確実に知って、その前に帰れるかが問題になります。どう確かめるかを決めて、窓口に相談してください。')
+      if (who === 'joint') {
+        // 連名の一部だけがいる場合の扱いは資料に見つからないので、居場所では「必要」と言い切らない
+        if (['long', 'family'].includes(place) || (near && dist === 'far')) ask.push('届け出た人が全員いない時間があるなら「不在」に当たり、委託が必要になります。だれか1人がいる場合の扱いを確かめてください。')
+      }
+      if (who === 'person' && place === 'long') need.push('仕事・旅行などで続けて長く離れるのは「一時的な不在」に当たらず、不在として扱われます（法第11条第1項第2号、観光庁 FAQ）。宿泊者がいる間は本人が必ずいる形にできないなら、委託が必要です。')
+      if (who === 'person' && place === 'family') need.push('家族・従業員・友人がいても、届け出た本人がいなければ「不在」です（法第11条第1項第2号、観光庁 FAQ）。')
+      if (place === 'guestout') ask.push('宿泊者が全員出かけている間だけ離れるのは、委託が必要な「不在」には当たらないと考えられます（観光庁 FAQ）。ただ、だれか1人でも残る・先に戻ると「不在」になるおそれがあるので、このツールでは「できる見込み」とは出しません。外出中かどうかをどう確かめるかを決めて、窓口に相談してください。')
       if (place === 'unsure') ask.push('本人の居場所や外出のしかたが決まらないと、「不在」に当たるかを判定できません。')
-      if (near && dist === 'far') need.push('自宅が届出住宅と同じ建物・同じ敷地・隣のどれでもないので、自宅にいても「不在」です（法第11条第1項第2号）。')
+      if (who === 'person' && near && dist === 'far') need.push('自宅が届出住宅と同じ建物・同じ敷地・隣のどれでもないので、自宅にいても「不在」です（法第11条第1項第2号）。')
       if (near && dist !== 'far') {
         if (noise === 'ng') need.push('同じ敷地や隣に住んでいても、騒音などに気づけないことが明らかなときは、自分で管理できる例外に当たりません。')
-        if (total !== null && total > MAX_ROOMS && rooms <= MAX_ROOMS) need.push(`自分で管理する居室の合計が${total}室で、5室を超えています。近くに住んでいても、この例外は使えません。`)
+        if (total !== null && total > MAX_ROOMS && rooms <= MAX_ROOMS) need.push(`自分で管理する居室の合計が${total}室で、5室を超えています。自宅にいるだけでは、全部を自分で管理することはできません。少なくとも5室を超える分は委託が必要です。この住宅かほかの届出住宅を管理業者に委託して、自分で管理する居室を合計5室以下にする形も、窓口で確かめてください（法第11条第1項第2号、施行規則第9条第4項、国の施行要領）。`)
         if (dist === 'unsure') ask.push('自宅が「隣接」していると言えるかは、図面や地図で窓口に確かめてください。隣接に当たらなければ委託が必要です。')
         if (noise === 'unsure') ask.push('自宅から騒音などに気づけるかは、敷地の広さや建物の離れ方で見ます。図面を持って窓口に確かめてください。')
         self.push('自宅が届出住宅と同じ建物・敷地か隣にあり、自分で管理する居室の合計も5室以下なので、本人が自宅にいる間は委託が必要ない例外に当たる見込みです。自宅を続けて長く空けるときは、この例外は使えません。')
@@ -144,8 +148,8 @@ import ToolFrame from '../../components/ToolFrame.astro'
       cards.push(card('理由', need))
       if (ask.length) cards.push(card('ほかに確かめること', ask))
       cards.push(card('次にすること', [
-        '国土交通大臣の登録を受けた住宅宿泊管理業者を1つ選び、管理の仕事を<strong>全部まとめて</strong>委託します。いくつかの業者に分けることや、一部だけ自分に残す契約はできません（清掃などの一部を管理業者が再委託することはできます）。',
-        '契約の前に、届出書と添付書類の内容を管理業者に知らせます。管理業者の情報は届出に書く事項なので、届出の後に決める・替えるときは前もって変更の届出をします（<a href="${BASE}/tools/minpaku-henko-todoke/">変更届の振り分けと期限</a>）。',
+        '国土交通大臣の登録を受けた住宅宿泊管理業者を1つ選び、管理の仕事を<strong>全部まとめて</strong>委託します。いくつかの業者に分けることや、一部を除いた契約はできません。全部を委託したうえで、管理業者の責任のもとで一部を自分ですることはできます（役割と責任を契約書に書いておきます）。',
+        `契約の前に、届出書と添付書類の内容を管理業者に知らせます。管理業者の情報は届出に書く事項なので、届出の後に決める・替えるときは前もって変更の届出をします（<a href="${BASE}/tools/minpaku-henko-todoke/">変更届の振り分けと期限</a>）。`,
         '委託しないまま泊めると、50万円以下の罰金の対象です（法第75条）。',
         '委託しても、2か月ごとの定期報告（法第14条）の義務は事業者に残ります。',
       ]))
