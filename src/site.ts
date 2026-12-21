@@ -37,6 +37,28 @@ export const SERVICES = [
     status: '開発中',
   },
   {
+    name: '民泊の定期報告アシスト',
+    lab: 'minpaku-report', // 紹介ページ（/lab/<slug>/、中身は src/lab.ts）
+    tagline: '予約一覧を貼るだけで、2か月ごとの定期報告の数字を集計',
+    body: 'Airbnb や Booking.com などの予約一覧を貼ると、AIが日付と人数を読み取り、宿泊日数・宿泊者数・延べ宿泊者数・国籍別の人数を報告の期間ごとに集計します。締切と年180日の上限が近いこともメールでお知らせします。',
+    price: '無料プランあり（届出住宅1件まで）・月額1,980円（税込、3件まで）',
+    tags: ['Nuxt 4', 'Claude API', 'Stripe'],
+    image: '/works/minpaku-report.webp',
+    url: 'https://minpaku-report.meru-soft.com/',
+    status: '公開中',
+  },
+  {
+    name: '在留期限リマインダー',
+    lab: 'zairyu-reminder', // 紹介ページ（/lab/<slug>/、中身は src/lab.ts）
+    tagline: '外国人スタッフの在留期限を、期限の前にメールで',
+    body: '在留カードを撮るだけで在留資格と在留期限を登録し、90日・60日・30日・14日前と当日に担当者へメールでお知らせします。カードの写真と番号は保存しません。',
+    price: '無料プランあり（スタッフ2人まで）・有料プランは準備中（月額2,980円・税込の予定）',
+    tags: ['Nuxt 4', 'Claude API', 'Stripe'],
+    image: '/works/zairyu-reminder.webp',
+    url: 'https://zairyu-reminder.meru-soft.com/',
+    status: '公開中',
+  },
+  {
     name: 'Yoru Menu',
     lab: 'yoru-menu', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '夜のお店向け 多言語メニュー＆料金ページ',
@@ -60,58 +82,58 @@ export const SERVICES = [
   },
   {
     name: '施術所広告チェック',
-    lab: 'sejutsu-ad-check', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
+    lab: 'sejutsu-ad-check', // 紹介ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '接骨院・鍼灸院・整体院の広告文をAIがチェック',
     body: '広告文を貼るだけで、厚労省の広告ガイドラインで使えない表現をAIが洗い出し、そのまま使える言い換え案まで作ります。',
-    price: '月額2,980円（税込・予定）・無料プランあり（予定）',
+    price: '無料プランあり・有料プランは準備中（月額2,980円・税込の予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/sejutsu-ad-check.webp',
-    url: '',
-    status: '近日公開',
+    url: 'https://sejutsu-ad-check.meru-soft.com/',
+    status: '公開中',
   },
   {
     name: '求人票チェック',
-    lab: 'kyujin-check', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
+    lab: 'kyujin-check', // 紹介ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '求人票の法令違反・書き漏れをAIが指摘',
     body: '求人原稿を貼るだけで、年齢・性別の制限や固定残業代の書き方、2024年4月の労働条件明示ルールで必要な項目の漏れを指摘し、直した原稿を作ります。',
-    price: '月額1,980円（税込・予定）・無料プランあり（予定）',
+    price: '無料プランあり・有料プランは準備中（月額1,980円・税込の予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/kyujin-check.webp',
-    url: '',
-    status: '近日公開',
+    url: 'https://kyujin-check.meru-soft.com/',
+    status: '公開中',
   },
   {
     name: 'やさしい掲示',
-    lab: 'tagengo-keiji', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
+    lab: 'tagengo-keiji', // 紹介ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '外国人スタッフに伝わる職場の掲示物を作成',
     body: '貼り紙や作業手順を撮影するだけで、ふりがな付きの「やさしい日本語」とベトナム語・英語などの母語を並べたA4の掲示物を作ります。',
-    price: '月額1,980円（税込・予定）・無料プランあり（予定）',
+    price: '無料プランあり・有料プランは準備中（月額1,980円・税込の予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/tagengo-keiji.webp',
-    url: '',
-    status: '近日公開',
+    url: 'https://tagengo-keiji.meru-soft.com/',
+    status: '公開中',
   },
   {
     name: 'ハウスガイド',
-    lab: 'minpaku-guide', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
+    lab: 'minpaku-guide', // 紹介ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '民泊・小さな宿のハウスルールを多言語に',
     body: '騒音・ゴミ・設備・緊急時のルールを日本語で書くだけで、英語・中国語・韓国語などの案内ページと、部屋に貼るQRコードの印刷シートを作ります。',
-    price: '月額1,980円（税込・予定）・無料プランあり（予定）',
+    price: '無料プランあり・有料プランは準備中（月額1,980円・税込の予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/minpaku-guide.webp',
-    url: '',
-    status: '近日公開',
+    url: 'https://minpaku-guide.meru-soft.com/',
+    status: '公開中',
   },
   {
     name: 'パブコメウォッチ',
-    lab: 'pubcome-watch', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
-    tagline: '関係するパブリックコメントだけを毎朝メールで',
-    body: '業界のキーワードを登録しておくと、e-Govに出た意見募集・結果公示から一致するものを毎朝届け、何が変わるのかをAIが3文で要約します。',
-    price: '月額2,980円（税込・予定）・無料プランあり（予定）',
+    lab: 'pubcome-watch', // 紹介ページ（/lab/<slug>/、中身は src/lab.ts）
+    tagline: '関係するパブリックコメントだけをメールで',
+    body: '業界のキーワードを登録しておくと、e-Govに出た意見募集・結果公示から一致するものだけをメールで届けます。毎朝の配信と、何が変わるのかのAIの3文要約は有料プランで予定しています。',
+    price: '無料プランあり（週1回配信）・有料プランは準備中（月額2,980円・税込の予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/pubcome-watch.webp',
-    url: '',
-    status: '近日公開',
+    url: 'https://pubcome-watch.meru-soft.com/',
+    status: '公開中',
   },
 ]
 

@@ -89,7 +89,10 @@ for (const { file, item } of lab) {
   if (item?.kind !== undefined && !['service', 'idea'].includes(item.kind)) fail(file, `kind は service か idea（${item.kind}）`)
   if (!Array.isArray(item.problem) || item.problem.length < 3) fail(file, 'problem は3つ以上')
   if (!Array.isArray(item.features) || item.features.length < 3) fail(file, 'features は3つ以上')
-  if (!/予定/.test(item.plan ?? '')) fail(file, 'plan（料金）には「予定」と書く')
+  // 有料プランを受け付けているサービス（live.paid が open）だけ、料金を確定で書いてよい
+  if (item.live?.paid !== 'open' && !/予定/.test(item.plan ?? '')) fail(file, 'plan（料金）には「予定」と書く')
+  if (item.live && !/^https:\/\/[a-z0-9-]+\.meru-soft\.com$/.test(item.live.url ?? '')) fail(file, `live.url は https://<名前>.meru-soft.com（末尾の / なし）にする（${item.live.url}）`)
+  if (item.live && item.kind !== 'service') fail(file, 'live を入れるのは kind が service のものだけ')
 }
 // 解説漫画：画像3枚・本文のページ・根拠（公的機関を1つ以上）・まとめカード。流れは src/manga.ts
 for (const { file, item } of manga) {
@@ -118,6 +121,15 @@ for (const [kind, list] of [['tools', tools], ['lab', lab], ['manga', manga]]) {
     seen.add(item?.slug)
   }
 }
+
+// 公開中のサービスへの案内に「準備中」と書かない（公開しても「準備中」のままだと、来た人が登録せずに帰る）
+const liveSlugs = lab.filter(({ item }) => item?.live).map(({ item }) => item.slug)
+const guidesFile = 'src/guides.ts'
+const guides = (await import(pathToFileURL(path.join(ROOT, guidesFile)).href)).GUIDES
+for (const { file, links } of [
+  ...[...tools, ...manga].map(({ file, item }) => ({ file, links: [item?.related, item?.service] })),
+  ...guides.map((g) => ({ file: `${guidesFile}（${g.slug}）`, links: [g.service] })),
+]) for (const l of links) if (/準備中|準備しています/.test(`${l?.label ?? ''}${l?.lead ?? ''}`) && liveSlugs.some((s) => l.href === `/lab/${s}/`)) fail(file, `公開中のサービスの案内に「準備中」とあります（${l.lead ?? ''}${l.label}）`)
 
 // ビルド結果：アイデアの段階の準備中ページは noindex（作ってある service の LP は検索に出す）、ツールは closed だけ noindex
 const di = process.argv.indexOf('--dist')

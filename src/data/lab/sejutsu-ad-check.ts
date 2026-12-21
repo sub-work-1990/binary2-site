@@ -3,6 +3,7 @@ import type { LabItem } from '../../lab'
 export default {
   slug: 'sejutsu-ad-check',
   kind: 'service',
+  live: { url: 'https://sejutsu-ad-check.meru-soft.com', free: 'AIチェックは月3回まで', paid: 'soon' },
   image: '/works/sejutsu-ad-check.webp',
   name: '施術所広告チェック',
   tagline: '接骨院・鍼灸院・整体院の広告文を、ガイドラインに照らしてチェック',
@@ -17,7 +18,7 @@ export default {
     'それぞれに、そのまま使える言い換え案',
     '直した全文をまとめて作成',
   ],
-  plan: '無料プランあり（予定）・月額2,980円（税込・予定）',
+  plan: '無料プランあり（月3回まで）・有料プランは準備中（月額2,980円・税込の予定）',
   basis: [{ label: '厚生労働省「あん摩マッサージ指圧師、はり師、きゅう師、柔道整復師」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/newpage_48702.html' }],
   startedAt: '2026-12-16',
   order: 3,

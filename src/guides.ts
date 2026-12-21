@@ -44,7 +44,7 @@ export const GUIDES: GuideItem[] = [
     title: '民泊の外国語の案内は義務？法7条・9条の8項目と英語のハウスルール文例',
     description: '民泊で外国人の宿泊者に外国語で伝える義務と英語の文例。設備・交通・災害時の連絡先・騒音・ごみ・火災など8項目を観光庁のガイドラインに沿って表にし、置き方（紙・タブレット・電話）、2026年7月の技術的助言、置く前のチェックリストもまとめました。',
     publishedAt: '2026-12-19',
-    service: { label: 'ハウスガイド（準備中のサービス）', href: '/lab/minpaku-guide/', lead: 'ハウスルールを日本語で書くだけで、英語・中国語・韓国語の案内ページと部屋に貼るシートを作りたい方へ。' },
+    service: { label: 'ハウスガイド（無料プランあり）', href: '/lab/minpaku-guide/', lead: 'ハウスルールを日本語で書くだけで、英語・中国語・韓国語の案内ページと部屋に貼るシートを作りたい方へ。' },
   },
   {
     slug: 'minpaku-teiki-houkoku',
@@ -52,7 +52,7 @@ export const GUIDES: GuideItem[] = [
     description: '住宅宿泊事業法の定期報告（2か月ごと）の締切カレンダー、宿泊日数・宿泊者数・延べ宿泊者数・国籍別の数え方の例、0件の報告、予約サイトの一覧から数えるときにずれやすいところ、出す前のチェックリストをまとめました。',
     publishedAt: '2026-12-19',
     tool: { label: '民泊の年180日カウンター', href: '/tools/minpaku-180/' },
-    service: { label: '民泊の定期報告アシスト（準備中のサービス）', href: '/lab/minpaku-report/', lead: '予約一覧を貼るだけで、定期報告の数字と年180日をまとめて集計したい方へ。' },
+    service: { label: '民泊の定期報告アシスト（無料プランあり）', href: '/lab/minpaku-report/', lead: '予約一覧を貼るだけで、定期報告の数字と年180日をまとめて集計したい方へ。' },
   },
   {
     slug: 'nyusatsu-sagashikata',
@@ -67,7 +67,7 @@ export const GUIDES: GuideItem[] = [
     description: '固定残業代（みなし残業）付きで求人を出すときに指針が求める明示の3項目、そのまま直して使える書き方の例、自社の数字で割増と最低賃金を確かめる計算例、出す前のチェックリストをまとめました。',
     publishedAt: '2026-12-19',
     tool: { label: '固定残業代の求人票チェック', href: '/tools/kotei-zangyou-kyujin/' },
-    service: { label: '求人票チェック（準備中のサービス）', href: '/lab/kyujin-check/', lead: '求人票全体の書き漏れや問題のある表現を、まとめて確かめたい方へ。' },
+    service: { label: '求人票チェック（無料プランあり）', href: '/lab/kyujin-check/', lead: '求人票全体の書き漏れや問題のある表現を、まとめて確かめたい方へ。' },
   },
   {
     slug: 'minpaku-shukuhakusha-meibo',
@@ -75,7 +75,7 @@ export const GUIDES: GuideItem[] = [
     description: '住宅宿泊事業法の宿泊者名簿に書く項目（氏名・住所・職業・宿泊日、外国人は国籍・旅券番号）と旅館業との違い、全員分の記入例、本人確認（対面・ビデオ）、旅券の写しと見せてもらえないときの対応（英語の文例）、3年の保存、名簿から定期報告の国籍別を数える例、チェックリストをまとめました。',
     publishedAt: '2026-12-20',
     tool: { label: '民泊の年180日カウンター', href: '/tools/minpaku-180/' },
-    service: { label: '民泊の定期報告アシスト（準備中のサービス）', href: '/lab/minpaku-report/', lead: '予約一覧を貼るだけで、定期報告の宿泊日数・宿泊者数・延べ宿泊者数をまとめて集計したい方へ。' },
+    service: { label: '民泊の定期報告アシスト（無料プランあり）', href: '/lab/minpaku-report/', lead: '予約一覧を貼るだけで、定期報告の宿泊日数・宿泊者数・延べ宿泊者数をまとめて集計したい方へ。' },
   },
   {
     slug: 'minpaku-180nichi-kazoekata',
@@ -83,7 +83,7 @@ export const GUIDES: GuideItem[] = [
     description: '住宅宿泊事業法の年180日を正しく数える方法。「1日」は正午から翌日の正午、「1年」は4月1日の正午からという決まりと例、同じ夜の2組・年度をまたぐ予約の数え方、ノーショーなど数えない日、条例でさらに短くなる地域、180日を超えたいときの選択肢をまとめました。',
     publishedAt: '2026-12-20',
     tool: { label: '民泊の年180日カウンター', href: '/tools/minpaku-180/' },
-    service: { label: 'みんぱく台帳（準備中のサービス）', href: '/lab/minpaku-daicho/', lead: '予約サイトのカレンダーをつなぐだけで、物件ごとの年180日の残りと定期報告の期間を自動でそろえたい方へ。' },
+    service: { label: '民泊の定期報告アシスト（無料プランあり）', href: '/lab/minpaku-report/', lead: '予約一覧を貼るだけで、年度の宿泊日数と定期報告の数字をまとめて集計し、180日に近づいたらメールで知りたい方へ。' },
   },
   {
     slug: 'zairyu-kigen-kanri',
@@ -91,14 +91,14 @@ export const GUIDES: GuideItem[] = [
     description: '在留カードで確かめるところ、在留期間の更新を申請できる時期（6か月以上なら満了日のおおむね3か月前から）、満了日までに申請したときの特例期間（最長2か月）の数え方と例、雇う側の台帳の列と知らせるタイミング、不法就労助長罪をまとめました。',
     publishedAt: '2026-12-20',
     tool: { label: '在留期間更新の申請はいつから？特例期間の計算', href: '/tools/zairyu-koushin-kigen/' },
-    service: { label: '在留期限リマインダー（準備中のサービス）', href: '/lab/zairyu-reminder/', lead: '在留カードを撮るだけで在留期限を登録し、90日前から担当者にメールで知らせてほしい方へ。' },
+    service: { label: '在留期限リマインダー（無料プランあり）', href: '/lab/zairyu-reminder/', lead: '在留カードを撮るだけで在留期限を登録し、90日前から担当者にメールで知らせてほしい方へ。' },
   },
   {
     slug: 'kyujin-nenrei-seigen',
     title: '求人の年齢制限はどこまでOK？6つの例外と理由の書き方・言い換えの例',
     description: '募集・採用の年齢制限は労働施策総合推進法で原則禁止。認められる6つの例外（定年を上限・法令・キャリア形成・技能の継承・芸術芸能・高年齢者など）と付けられる上限・下限、例外を使うときの理由の示し方、「35歳まで」「若い方歓迎」の言い換え、性別の表現、出す前のチェックリストをまとめました。',
     publishedAt: '2026-12-20',
-    service: { label: '求人票チェック（準備中のサービス）', href: '/lab/kyujin-check/', lead: '求人原稿を貼るだけで、年齢・性別の表現と書き漏れをまとめて確かめたい方へ。' },
+    service: { label: '求人票チェック（無料プランあり）', href: '/lab/kyujin-check/', lead: '求人原稿を貼るだけで、年齢・性別の表現と書き漏れをまとめて確かめたい方へ。' },
   },
   {
     slug: 'sekkotsuin-koukoku',
@@ -106,7 +106,7 @@ export const GUIDES: GuideItem[] = [
     description: '接骨院・整骨院・鍼灸院・マッサージ院の看板やチラシに書ける事項（告示の一覧）と、厚生労働省の広告ガイドライン（令和7年2月18日）で書けない例、ホームページ・SNS の広告の扱い、保険（療養費）の書き方、言い換えの例、出す前のチェックリストをまとめました。',
     publishedAt: '2026-12-20',
     tool: { label: '接骨院・鍼灸院の広告ガイドライン チェック', href: '/tools/sejutsu-kokoku-check/' },
-    service: { label: '施術所広告チェック（準備中のサービス）', href: '/lab/sejutsu-ad-check/', lead: '広告文を貼るだけで、書けない表現の指摘と言い換え案をまとめて受け取りたい方へ。' },
+    service: { label: '施術所広告チェック（無料プランあり）', href: '/lab/sejutsu-ad-check/', lead: '広告文を貼るだけで、書けない表現の指摘と言い換え案をまとめて受け取りたい方へ。' },
   },
   {
     slug: 'nyusatsu-shikaku-koushin',

@@ -16,7 +16,7 @@ const CONCEPT = [
   { icon: 'home-p3', title: '現場の「ちょっと面倒」を減らす。', body: '法律やガイドラインで決まっている確認、書類づくり、外国語での案内。毎回同じなのに気を抜けない作業を、AIが読み取り、チェックし、言い換えます。' },
 ]
 ---
-<Base description="メルーソフト（MeruSoft）は、AIとWebで小さな業務課題を解くサービスをつくる少人数の開発スタジオです。準備中のサービス、事業者向けの無料ツール、サービスを作りたい方との共同開発をご案内しています。">
+<Base description="メルーソフト（MeruSoft）は、AIとWebで小さな業務課題を解くサービスをつくる少人数の開発スタジオです。無料プランで使えるサービス、事業者向けの無料ツール、サービスを作りたい方との共同開発をご案内しています。">
   <section id="top" class="home-hero">
     <div class="container home-hero-inner">
       <div class="home-hero-text">
@@ -74,7 +74,7 @@ const CONCEPT = [
       <div class="service-grid">
         {SERVICES.map((s) => (
           <article class="service-card reveal">
-            <a class="service-img" href={s.url || (s.lab ? u(`/lab/${s.lab}/`) : undefined)} data-track="service_click" data-label={s.name}>
+            <a class="service-img" href={s.lab ? u(`/lab/${s.lab}/`) : s.url || undefined} data-track="service_click" data-label={s.name}>
               <img src={u(s.image)} alt={`${s.name} の画面`} width="960" height="600" loading="lazy" />
             </a>
             <div class="service-body">
@@ -86,7 +86,7 @@ const CONCEPT = [
               <p class="muted small">{s.body}</p>
               <p class="price small">{s.price}</p>
               {s.url
-                ? <a href={s.url} class="btn btn-primary btn-sm" rel="noopener" data-track="service_click" data-label={s.name}>サービスサイトへ</a>
+                ? <span class="service-actions"><a href={`${s.url}login`} class="btn btn-primary btn-sm" data-track="service_click" data-label={`${s.name}（登録）`}>無料で使いはじめる</a>{s.lab && <a href={u(`/lab/${s.lab}/`)} class="btn btn-ghost btn-sm" data-track="service_click" data-label={`${s.name}（詳しく）`}>詳しく見る</a>}</span>
                 : s.lab
                   ? <a href={u(`/lab/${s.lab}/`)} class="btn btn-ghost btn-sm" data-track="service_click" data-label={`${s.name}（公開前）`}>詳しく見る・事前登録</a>
                   : <button type="button" class="btn btn-ghost btn-sm" data-track="service_click" data-label={`${s.name}（公開前）`} onclick="this.textContent='公開までもう少しお待ちください'">公開を待つ</button>}

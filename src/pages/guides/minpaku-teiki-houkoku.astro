@@ -4,11 +4,13 @@
 // 根拠は観光庁（定期報告の方法・定期報告に関するQA）・世田谷区・新宿区・埼玉県の一次情報（2026-12-19 確認）。
 // 当てはめは言い切らず、届出先の自治体の窓口へ案内する。
 import GuideFrame from '../../components/GuideFrame.astro'
+import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
 import { u } from '../../site'
 
 const CHECKED_AT = '2026年12月19日'
 ---
 <GuideFrame slug="minpaku-teiki-houkoku">
+  <MinpakuDeadline />
   <p>住宅宿泊事業法で届け出た民泊は、<strong>2か月ごとに宿泊の実績を報告する</strong>決まりがあります（定期報告）。宿泊が1件もなかった期間も省けません。予約サイトの一覧から「2か月のうちに何日泊めて、何人が泊まり、延べで何人か」を数え直すのは、思ったより手間がかかります。</p>
   <p>この記事では、①締切のカレンダー、②4つの報告項目と数え方（例つき）、③予約サイトの一覧から数えるときにずれやすいところ、④報告の出し方、⑤出す前のチェックリストをまとめます。自分で確かめるための整理です。自治体によって案内が足されていることがあるので、迷ったら届出先の自治体の窓口に確かめてください。（{CHECKED_AT}に観光庁・自治体の案内で確認）</p>
 

@@ -1,34 +1,35 @@
 ---
-// 準備中サービスの一覧（需要検証ダミー）
+// サービスの紹介ページの一覧（公開中・公開を準備中・アイデアの段階）
 import Base from '../../layouts/Base.astro'
-import { LAB } from '../../lab'
+import { LAB, labBadge } from '../../lab'
 import { u } from '../../site'
 const open = LAB.filter((i) => !i.closed)
 const groups = [
-  { title: '公開を準備中のサービス', items: open.filter((i) => i.kind === 'service') },
+  { title: '公開中のサービス（無料プランあり）', items: open.filter((i) => i.live) },
+  { title: '公開を準備中のサービス', items: open.filter((i) => i.kind === 'service' && !i.live) },
   { title: 'アイデアの段階のサービス', items: open.filter((i) => i.kind !== 'service') },
 ].filter((g) => g.items.length > 0)
 ---
-<Base title="準備中のサービス" description="メルーソフトで準備中のサービスです。気になるものがあれば事前登録してください。登録の数をもとに、作るものを決めます。" breadcrumbs={[{ name: '準備中のサービス', path: '/lab/' }]}>
+<Base title="サービスの一覧" description="メルーソフトのサービスの一覧です。無料プランですぐ使える公開中のサービスと、事前登録を受け付けている準備中のサービスをまとめています。" breadcrumbs={[{ name: 'サービスの一覧', path: '/lab/' }]}>
   <section class="section page">
     <div class="container narrow">
       <p class="eyebrow mono">Lab</p>
-      <h1 class="page-title">準備中のサービス</h1>
-      <p class="muted">まだご利用いただけないサービスです。気になるものがあれば事前登録してください。登録の数とご意見をもとに、作るものと中身を決めます。</p>
+      <h1 class="page-title">サービスの一覧</h1>
+      <p class="muted">公開中のサービスは、メールアドレスだけの登録で無料プランから使えます。準備中のサービスはまだご利用いただけないので、気になるものがあれば事前登録してください。登録の数とご意見をもとに、作るものと中身を決めます。</p>
       {groups.map((g) => (<>
       <h2 class="lab-group">{g.title}</h2>
       <ul class="line-list lab-list">
         {g.items.map((i) => (
           <li>
             <a href={u(`/lab/${i.slug}/`)} data-track="cta_click" data-label={`lab_index_${i.slug}`}>
-              <strong>{i.name}</strong><span class="badge">準備中</span>
+              <strong>{i.name}</strong><span class="badge">{labBadge(i)}</span>
             </a>
             <p class="muted small">{i.tagline}（{i.audience}向け）</p>
           </li>
         ))}
       </ul>
       </>))}
-      {open.length === 0 && <p class="muted">いま準備中のサービスはありません。</p>}
+      {open.length === 0 && <p class="muted">いまご案内できるサービスはありません。</p>}
     </div>
   </section>
 </Base>

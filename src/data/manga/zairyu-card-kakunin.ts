@@ -18,7 +18,7 @@ export default {
     '白石さん「知らなかったでも」「会社が罰せられるの」',
     'ミオ「期限も控えます！」',
   ],
-  related: { label: '在留期限リマインダー（準備中）を見る', href: '/lab/zairyu-reminder/' },
+  related: { label: '在留期限リマインダー（無料プランあり）を見る', href: '/lab/zairyu-reminder/' },
   basis: [
     { label: '出入国在留管理庁「外国人を雇用する事業主の皆様へ 不法就労防止にご協力ください」（在留カードの確認・資格外活動許可）', url: 'https://www.moj.go.jp/isa/content/001349112.pdf' },
     { label: '厚生労働省「外国人雇用状況の届出について」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/gaikokujin/todokede' },
@@ -30,7 +30,7 @@ export default {
       '「就労不可」でも裏面の「資格外活動許可」欄に許可があれば働ける。原則週28時間以内（風俗営業等は不可、掛け持ちは合計で）',
       '在留カードの確認を怠るなど過失があれば、不法就労と知らなかったでも事業主は処罰を免れない',
     ],
-    cta: '在留期限を登録して期限の前に知らせる →「在留期限リマインダー」（準備中）',
+    cta: '在留期限を登録して期限の前に知らせる →「在留期限リマインダー」（無料プランあり）',
     source: '出入国在留管理庁「不法就労防止にご協力ください」',
   },
   publishedAt: '2026-12-21',

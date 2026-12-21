@@ -1,12 +1,12 @@
 ---
 // 業界別の窓口ページ（/<slug>/）。中身は src/data/areas/<slug>.ts、仕組みは src/areas.ts。
-// その業界の準備中のサービス・無料ツール・解説漫画をまとめ、「業務に合わせた仕組みの相談」の窓口を置く。
+// その業界のサービス・無料ツール・解説漫画をまとめ、「業務に合わせた仕組みの相談」の窓口を置く。
 // 並ぶものは slug の頭（prefixes）で自動で決まる。法令の中身はここに書き足さず、各ページの説明文から引く
 import Base from '../layouts/Base.astro'
 import ContactForm from '../components/ContactForm.astro'
 import { SITE, u } from '../site'
 import { SYSTEM_TOPIC } from '../contact'
-import { LAB } from '../lab'
+import { LAB, labBadge } from '../lab'
 import { TOOLS } from '../tools'
 import { MANGA } from '../manga'
 import { GUIDES } from '../guides'
@@ -21,7 +21,7 @@ const inArea = (slug: string) => areaOf(slug)?.slug === area.slug
 // 看板のプロダクト（あれば窓口の中心に置き、ほかのサービスの一覧からは外す）
 const flag = area.flagship
 const flagLab = flag ? LAB.find((i) => i.slug === flag.lab && !i.closed) : undefined
-const services = LAB.filter((i) => !i.closed && inArea(i.slug) && i.slug !== flagLab?.slug)
+const services = LAB.filter((i) => !i.closed && inArea(i.slug) && i.slug !== flagLab?.slug).sort((a, b) => Number(!!b.live) - Number(!!a.live))
 const tools = TOOLS.filter((t) => !t.closed && inArea(t.slug))
 // 漫画は話の番号の小さい順（基本の話から読めるように）
 const manga = MANGA.filter((m) => inArea(m.slug)).sort((a, b) => a.no - b.no)
@@ -35,7 +35,7 @@ const key = `area_${area.slug}`
 const steps = [
   { title: '下のフォームから送る', body: 'いまのやり方と、面倒なところを一言で。まとまっていなくて大丈夫です。' },
   { title: 'メールで詳しく伺う', body: '人数や拠点の数、使っている表計算やシステム、だれが作業しているかを伺います。' },
-  { title: '作る範囲と金額を決める', body: '最初に作る範囲を決めて、固定の金額でお見積もりします。準備中のサービスで足りるときは、そちらをご案内します。' },
+  { title: '作る範囲と金額を決める', body: '最初に作る範囲を決めて、固定の金額でお見積もりします。公開中・準備中のサービスで足りるときは、そちらをご案内します。' },
 ]
 
 const faqs = [
@@ -57,8 +57,11 @@ const no = () => String(++n).padStart(2, '0')
       <p class="lead">{brand(area.lead)}</p>
       <div class="hero-actions">
         {flagLab
-          ? <a href={u(`/lab/${flagLab.slug}/#signup`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_flagship`}>{flagLab.name}に事前登録</a>
+          ? flagLab.live
+            ? <a href={`${flagLab.live.url}/login`} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_flagship_app`}>{flagLab.name}を無料で使う</a>
+            : <a href={u(`/lab/${flagLab.slug}/#signup`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_flagship`}>{flagLab.name}に事前登録</a>
           : tools[0] && <a href={u(`/tools/${tools[0].slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_tool`}>無料ツールを使う</a>}
+        {!flagLab?.live && services[0]?.live && <a href={u(`/lab/${services[0].slug}/`)} class="btn btn-ghost" data-track="cta_click" data-label={`${key}_hero_lab_${services[0].slug}`}>{services[0].name}（無料プランあり）</a>}
         <a href="#area-contact" class:list={['btn', flagLab || tools[0] ? 'btn-ghost' : 'btn-primary']} data-track="cta_click" data-label={`${key}_hero_contact`}>仕組みを相談する</a>
       </div>
     </div>
@@ -72,8 +75,8 @@ const no = () => String(++n).padStart(2, '0')
         <p class="area-vision-body">{flag.body}</p>
         {flagLab.image && (
           <figure class="lab-figure">
-            <a href={u(`/lab/${flagLab.slug}/`)} data-track="cta_click" data-label={`${key}_flagship_image`}><img class="lab-shot" src={u(flagLab.image)} alt={`${flagLab.name} の画面（開発中）`} width="960" height="600" loading="lazy" /></a>
-            <figcaption class="muted small">{flagLab.name}の開発中の画面です。公開までに変わることがあり、まだご利用いただけません。</figcaption>
+            <a href={u(`/lab/${flagLab.slug}/`)} data-track="cta_click" data-label={`${key}_flagship_image`}><img class="lab-shot" src={u(flagLab.image)} alt={`${flagLab.name} の画面${flagLab.live ? '' : '（開発中）'}`} width="960" height="600" loading="lazy" /></a>
+            <figcaption class="muted small">{flagLab.live ? `${flagLab.name}の画面の例です。` : `${flagLab.name}の開発中の画面です。公開までに変わることがあり、まだご利用いただけません。`}</figcaption>
           </figure>
         )}
         <div class="area-pillars">
@@ -85,7 +88,7 @@ const no = () => String(++n).padStart(2, '0')
           ))}
         </div>
         <p class="area-flagship-cta">
-          <a href={u(`/lab/${flagLab.slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_flagship_lp`}>{flagLab.name}の詳しい説明・事前登録</a>
+          <a href={u(`/lab/${flagLab.slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_flagship_lp`}>{flagLab.name}の詳しい説明{flagLab.live ? '' : '・事前登録'}</a>
           <span class="muted small">{flagLab.plan}</span>
         </p>
       </div>
@@ -114,13 +117,13 @@ const no = () => String(++n).padStart(2, '0')
     <section id="area-services" class="section">
       <div class="container narrow">
         <p class="eyebrow mono">{no()} — Services</p>
-        <h2>{flagLab ? '先に出す小さなサービス' : '準備中のサービス'}</h2>
-        <p class="muted">まだご利用いただけません。事前登録いただくと、公開のときにお知らせします。</p>
+        <h2>{flagLab ? '先に使える小さなサービス' : 'サービス'}</h2>
+        <p class="muted">{services.some((i) => i.live) && '「公開中」のものは、メールアドレスだけの登録で無料プランから使えます。'}{services.some((i) => !i.live) && '「準備中」のものはまだご利用いただけません。事前登録いただくと、公開のときにお知らせします。'}</p>
         <ul class="line-list lab-list">
           {services.map((i) => (
             <li>
               <a href={u(`/lab/${i.slug}/`)} data-track="cta_click" data-label={`${key}_lab_${i.slug}`}>
-                <strong>{i.name}</strong><span class="badge">準備中</span>
+                <strong>{i.name}</strong><span class="badge">{labBadge(i)}</span>
               </a>
               <p class="muted small">{i.tagline}（{i.plan}）</p>
             </li>
