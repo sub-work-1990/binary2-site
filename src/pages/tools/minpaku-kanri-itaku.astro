@@ -1,0 +1,173 @@
+---
+// 民泊の管理業者への委託が必要かの判定（住宅宿泊事業法11条1項）。
+// 委託が必要（居室5超／法人／本人が不在）・窓口で確かめる（迷う・位置や騒音が微妙）・自分で管理できる見込み、の3つに分ける。
+// 必要の理由が1つでもあれば「必要」を優先し、「必要ない」とは言い切らない（窓口の確かめを必ず添える）
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="minpaku-kanri-itaku">
+  <div class="mk-grid">
+    <fieldset class="mk-box">
+      <legend>1. 届出をする（した）のは</legend>
+      <label><input type="radio" name="mk-who" value="person" checked /> 個人</label>
+      <label><input type="radio" name="mk-who" value="corp" /> 法人（会社など）</label>
+      <label><input type="radio" name="mk-who" value="joint" /> 2人以上の連名</label>
+      <label><input type="checkbox" id="mk-registered" /> 自分（自社）が国土交通大臣の登録を受けた住宅宿泊管理業者で、この住宅を自分で管理する</label>
+    </fieldset>
+
+    <div>
+      <label class="tool-label" for="mk-rooms">2. この住宅の居室の数（宿泊者が使う、独立した部屋。3LDK を全部貸すなら一般に3）</label>
+      <input type="number" id="mk-rooms" min="1" max="99" step="1" inputmode="numeric" />
+    </div>
+
+    <fieldset class="mk-box">
+      <legend>3. 人を泊めている間、届け出た本人は</legend>
+      <label><input type="radio" name="mk-place" value="home" /> 泊める住戸・棟の中にいる（外出は買い物など1時間ほどまで）</label>
+      <label><input type="radio" name="mk-place" value="near" /> 別の自宅にいる（母屋と離れ、同じ建物の別の部屋も、こちら。外出は買い物など1時間ほどまで）</label>
+      <label><input type="radio" name="mk-place" value="long" /> 仕事・旅行などで、続けて長く離れることがある</label>
+      <label><input type="radio" name="mk-place" value="guestout" /> 長く離れるのは、宿泊者が全員出かけている間だけ</label>
+      <label><input type="radio" name="mk-place" value="family" /> 本人はいないが、家族・従業員・友人がいる</label>
+      <label><input type="radio" name="mk-place" value="unsure" /> 迷う・どれにも当てはまらない</label>
+    </fieldset>
+
+    <div id="mk-near" class="mk-grid" hidden>
+      <fieldset class="mk-box">
+        <legend>4. 本人の自宅（ふだん生活している家）の場所</legend>
+        <label><input type="radio" name="mk-dist" value="same" /> この住宅と同じ建物・同じ敷地の中</label>
+        <label><input type="radio" name="mk-dist" value="next" /> 隣にある（間に視界や音をさえぎる物がなく、すぐ行き来でき、離れていても道路1本分ほどまで）</label>
+        <label><input type="radio" name="mk-dist" value="far" /> それより離れている（近所・別の町など）</label>
+        <label><input type="radio" name="mk-dist" value="unsure" /> 隣と言えるか迷う（塀や建物でさえぎられている、道路をはさむなど）</label>
+      </fieldset>
+      <fieldset class="mk-box">
+        <legend>5. 自宅にいて、この住宅の騒音などに気づけるか</legend>
+        <label><input type="radio" name="mk-noise" value="ok" /> 気づける</label>
+        <label><input type="radio" name="mk-noise" value="ng" /> 敷地が広い・住戸が離れているなどで、気づけないのが明らか</label>
+        <label><input type="radio" name="mk-noise" value="unsure" /> 迷う</label>
+      </fieldset>
+      <div>
+        <label class="tool-label" for="mk-total">6. 自分で管理する居室の合計（この住宅と、ほかの届出住宅で自分が管理する分）</label>
+        <input type="number" id="mk-total" min="1" max="999" step="1" inputmode="numeric" />
+      </div>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="mk-calc">委託が必要か確かめる</button>
+  <div id="mk-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .mk-grid { display: grid; gap: 0.75rem; margin-bottom: 1rem; min-width: 0; }
+  .mk-grid[hidden] { display: none; }
+  #mk-near { margin-bottom: 0; }
+  .mk-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; min-width: 0; }
+  .mk-box legend { font-weight: 600; padding: 0 0.25rem; }
+  .mk-box label { overflow-wrap: anywhere; }
+  :global(#mk-result .mk-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#mk-result .mk-ng) { color: #b3261e; font-weight: 600; }
+  :global(#mk-result .mk-ask) { color: #8a5a00; font-weight: 600; }
+  :global(#mk-result .mk-card) { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+  :global(#mk-result .mk-card h3) { font-size: 1rem; margin: 0 0 0.4rem; }
+  :global(#mk-result .mk-card ul) { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+</style>
+
+<script>
+  const MAX_ROOMS = 5 // 法11条1項1号・2号の「居室の数」の基準。5を超えると（6室から）委託が必要
+
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const radio = (name: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? ''
+  const count = (id: string) => {
+    const v = $<HTMLInputElement>(id).value.trim()
+    const n = Number(v)
+    return v !== '' && Number.isInteger(n) && n >= 1 ? n : null
+  }
+  const card = (title: string, items: string[]) => `<div class="mk-card"><h3>${title}</h3><ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul></div>`
+
+  // 別の自宅にいるときだけ、場所・騒音・合計の質問を出す
+  document.querySelectorAll('input[name="mk-place"]').forEach((el) => el.addEventListener('change', () => {
+    $('mk-near').hidden = radio('mk-place') !== 'near'
+  }))
+
+  $('mk-calc').addEventListener('click', () => {
+    const out = $('mk-result')
+    const error = (msg: string) => { out.innerHTML = `<p class="mk-ng">${msg}</p>` }
+    const who = radio('mk-who')
+    const place = radio('mk-place')
+    const near = place === 'near'
+    const registered = $<HTMLInputElement>('mk-registered').checked
+    const rooms = count('mk-rooms')
+    if (rooms === null) return error('この住宅の居室の数を、1以上の整数で入れてください。')
+    if (!registered && !place) return error('人を泊めている間、本人がどこにいるかを選んでください。')
+    const dist = radio('mk-dist')
+    const noise = radio('mk-noise')
+    const total = count('mk-total')
+    if (!registered && near && !dist) return error('本人の自宅の場所を選んでください。')
+    if (!registered && near && dist !== 'far') {
+      if (!noise) return error('自宅にいて、この住宅の騒音などに気づけるかを選んでください。')
+      if (total === null) return error('自分で管理する居室の合計を、1以上の整数で入れてください。')
+      if (total < rooms) return error('居室の合計は、この住宅の居室の数以上にしてください（この住宅の分も含めて数えます）。')
+    }
+
+    const need: string[] = []
+    const ask: string[] = []
+    const self: string[] = []
+
+    if (rooms > MAX_ROOMS) need.push(`居室が${rooms}室で、5室を超えています。本人が家にいても委託が必要です（住宅宿泊事業法第11条第1項第1号）。`)
+    if (who === 'corp') need.push('法人が事業者のときは、従業員が常駐していても、従業員は事業者本人に当たらないため、原則として委託が必要です（観光庁 FAQ）。')
+    else {
+      if (who === 'joint') ask.push('連名の届出では、だれが家にいれば「不在」に当たらないかを、このツールでは判定できません。')
+      if (place === 'home') self.push('泊めている間は本人が届出住宅にいて、外出は買い物などの短いものだけなので、「不在」に当たらない見込みです（一時的な不在は原則1時間、事情により2時間程度まで）。')
+      if (who === 'joint') {
+        // 連名の一部だけがいる場合の扱いは資料に見つからないので、居場所では「必要」と言い切らない
+        if (['long', 'family'].includes(place) || (near && dist === 'far')) ask.push('届け出た人が全員いない時間があるなら「不在」に当たり、委託が必要になります。だれか1人がいる場合の扱いを確かめてください。')
+      }
+      if (who === 'person' && place === 'long') need.push('仕事・旅行などで続けて長く離れるのは「一時的な不在」に当たらず、不在として扱われます（法第11条第1項第2号、観光庁 FAQ）。宿泊者がいる間は本人が必ずいる形にできないなら、委託が必要です。')
+      if (who === 'person' && place === 'family') need.push('家族・従業員・友人がいても、届け出た本人がいなければ「不在」です（法第11条第1項第2号、観光庁 FAQ）。')
+      if (place === 'guestout') ask.push('宿泊者が全員出かけている間だけ離れるのは、委託が必要な「不在」には当たらないと考えられます（観光庁 FAQ）。ただ、だれか1人でも残る・先に戻ると「不在」になるおそれがあるので、このツールでは「できる見込み」とは出しません。外出中かどうかをどう確かめるかを決めて、窓口に相談してください。')
+      if (place === 'unsure') ask.push('本人の居場所や外出のしかたが決まらないと、「不在」に当たるかを判定できません。')
+      if (who === 'person' && near && dist === 'far') need.push('自宅が届出住宅と同じ建物・同じ敷地・隣のどれでもないので、自宅にいても「不在」です（法第11条第1項第2号）。')
+      if (near && dist !== 'far') {
+        if (noise === 'ng') need.push('同じ敷地や隣に住んでいても、騒音などに気づけないことが明らかなときは、自分で管理できる例外に当たりません。')
+        if (total !== null && total > MAX_ROOMS && rooms <= MAX_ROOMS) need.push(`自分で管理する居室の合計が${total}室で、5室を超えています。自宅にいるだけでは、全部を自分で管理することはできません。少なくとも5室を超える分は委託が必要です。この住宅かほかの届出住宅を管理業者に委託して、自分で管理する居室を合計5室以下にする形も、窓口で確かめてください（法第11条第1項第2号、施行規則第9条第4項、国の施行要領）。`)
+        if (dist === 'unsure') ask.push('自宅が「隣接」していると言えるかは、図面や地図で窓口に確かめてください。隣接に当たらなければ委託が必要です。')
+        if (noise === 'unsure') ask.push('自宅から騒音などに気づけるかは、敷地の広さや建物の離れ方で見ます。図面を持って窓口に確かめてください。')
+        self.push('自宅が届出住宅と同じ建物・敷地か隣にあり、自分で管理する居室の合計も5室以下なので、本人が自宅にいる間は委託が必要ない例外に当たる見込みです。自宅を続けて長く空けるときは、この例外は使えません。')
+      }
+    }
+
+    const cards: string[] = []
+    const desk = '相談先は、住宅のある自治体の民泊の窓口（保健所など）です。間取り図、自宅と住宅の位置が分かる地図、泊めている間の本人の予定、ほかに届け出た住宅の一覧を持っていくと話が早く進みます。'
+    if (registered) {
+      cards.push('<p><span class="mk-ok">登録を受けた住宅宿泊管理業者が自分で管理するなら、ほかの業者への委託は必要ない見込みです。</span></p>')
+      cards.push(card('理由と確かめること', [
+        '住宅宿泊管理業者である事業者が、自分で住宅宿泊管理業務を行うときは、委託の義務の対象から外れます（法第11条第1項ただし書）。',
+        '登録が有効か（登録の更新の時期）を確かめてください。登録を受けていないなら、上のチェックを外して確かめ直してください。',
+        desk,
+      ]))
+    } else if (need.length) {
+      cards.push('<p><span class="mk-ng">住宅宿泊管理業者への委託が必要です（この入力の場合）。</span></p>')
+      cards.push(card('理由', need))
+      if (ask.length) cards.push(card('ほかに確かめること', ask))
+      cards.push(card('次にすること', [
+        '国土交通大臣の登録を受けた住宅宿泊管理業者を1つ選び、管理の仕事を<strong>全部まとめて</strong>委託します。いくつかの業者に分けることや、一部を除いた契約はできません。全部を委託したうえで、管理業者の責任のもとで一部を自分ですることはできます（役割と責任を契約書に書いておきます）。',
+        `契約の前に、届出書と添付書類の内容を管理業者に知らせます。管理業者の情報は届出に書く事項なので、届出の後に決める・替えるときは前もって変更の届出をします（<a href="${BASE}/tools/minpaku-henko-todoke/">変更届の振り分けと期限</a>）。`,
+        '委託しないまま泊めると、50万円以下の罰金の対象です（法第75条）。',
+        '委託しても、2か月ごとの定期報告（法第14条）の義務は事業者に残ります。',
+      ]))
+    } else if (ask.length) {
+      cards.push('<p><span class="mk-ask">この入力だけでは決められません。泊め始める前に、窓口で確かめてください。</span></p>')
+      cards.push(card('確かめること', [...ask, desk, '確かめるまでは「委託は必要ない」と考えないでください。必要なのに委託しないと、50万円以下の罰金の対象です（法第75条）。']))
+    } else {
+      cards.push('<p><span class="mk-ok">自分で管理できる見込みです（この入力の場合）。</span></p>')
+      cards.push(card('理由', self))
+      cards.push(card('自分で管理するなら、することは全部自分に来ます', [
+        '宿泊者の衛生と安全の確保、外国人の宿泊者への外国語での案内、宿泊者名簿、騒音・ごみなどの説明、近所からの苦情への対応（法第5条〜第10条）。',
+        '2か月ごとの定期報告（法第14条。偶数月の15日まで、宿泊が0件でも報告）。',
+        '出張・旅行・入院などで長く家を空ける予定が入ったら、その間は泊めないか、前もって管理業者に委託します。',
+        `この答えだけでは「委託は必要ない」と決まったわけではありません。${desk}`,
+      ]))
+    }
+
+    out.innerHTML = `${cards.join('')}<p class="muted small">住宅宿泊事業法の届出をした民泊だけの参考です。旅館業の許可・特区民泊は別の決まりです。自治体の条例で決まりが加わることもあります。</p>`
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
