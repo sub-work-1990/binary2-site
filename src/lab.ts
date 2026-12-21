@@ -26,6 +26,14 @@ export interface LabItem {
   // よくある質問（ページの下と FAQPage の構造化データに出す）。「いつから」「料金」「だれ向け」は自動で足すので、
   // ここにはその業務の質問だけを書く（根拠の basis に書いてある事実の範囲で。法律の判断を言い切らない）
   faqs?: { q: string; a: string }[]
+  // 先行版（無料で先に試してもらう）の申し込み。あるときは事前登録のかわりに「先行版の申し込み」と「払ってよい値段の1問」を出す。
+  // 値段の答えは GA4 の lab_signup の label（<slug>:<value>）にだけ入れ、フォーム（Formspree）には送らない（取得する情報を増やさないため）
+  earlyAccess?: {
+    title: string // 例：先行版（無料・2週間）
+    points: string[] // 先行版で何が届くか・期間・始める時期（予定と書く）
+    priceOptions: { value: string; label: string }[] // 払ってよい値段の選択肢。value は GA4 の label に入る英数字
+    sample?: { image: string; alt: string; caption: string } // 届くメールの見本（public/ からのパス）
+  }
 }
 
 // よくある質問：業務の質問（faqs）＋どのページにも出す3つ（公開の時期・料金・だれ向け）。ページの Q&A と FAQPage で同じ文にする

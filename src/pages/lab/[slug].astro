@@ -30,6 +30,9 @@ const hasArt = existsSync(join(process.cwd(), 'public', art))
 const title = item.seoTitle ? `${item.seoTitle}｜${item.name}` : `${item.name}（準備中）`
 const description = `${item.tagline}。${item.audience}向けに準備中のサービスで、事前登録を受け付けています。料金：${item.plan}`
 const faqs = labFaqs(item)
+// 先行版の申し込みがあるページは、事前登録のかわりに先行版の申し込みを出す（ops#141）
+const early = item.earlyAccess
+const ctaText = early ? '先行版に申し込む（無料）' : '事前登録する'
 const area = areaOf(item.slug)
 // 構造化データ：提供予定のサービス（Service）と、ページに出している Q&A（FAQPage）。評価・価格の確定値は無いので入れない
 const service = {
@@ -53,7 +56,7 @@ const service = {
           <h1>{item.name}</h1>
           <p class="lead">{item.tagline}</p>
           <div class="hero-actions">
-            <a href="#signup" class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_hero`}>事前登録する</a>
+            <a href="#signup" class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_hero`}>{ctaText}</a>
           </div>
         </div>
         {hasArt && <img class="lab-art" src={u(art)} alt="" width="1200" height="800" />}
@@ -92,6 +95,22 @@ const service = {
     </div>
   </section>
 
+  {early && (
+    <section id="early" class="section">
+      <div class="container narrow">
+        <p class="eyebrow mono">Early access</p>
+        <h2>{early.title}を受け付けています</h2>
+        <ul class="line-list">
+          {early.points.map((p) => <li>{p}</li>)}
+        </ul>
+        {early.sample && <figure class="lab-figure lab-mail-sample"><a href={u(early.sample.image)} data-track="cta_click" data-label={`lab_${item.slug}_mail_sample`}><img class="lab-shot" src={u(early.sample.image)} alt={early.sample.alt} width="1020" height="1506" loading="lazy" /></a><figcaption class="muted small">{early.sample.caption}（画像を押すと大きく見られます）</figcaption></figure>}
+        <div class="hero-actions">
+          <a href="#signup" class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_early`}>{ctaText}</a>
+        </div>
+      </div>
+    </section>
+  )}
+
   <section id="faq" class="section">
     <div class="container narrow">
       <p class="eyebrow mono">03 — FAQ</p>
@@ -110,9 +129,14 @@ const service = {
   <section id="signup" class="section contact">
     <div class="container narrow">
       <p class="eyebrow mono">04 — Sign up</p>
-      <h2>公開したらお知らせします</h2>
-      <p class="muted">メールアドレスを登録いただくと、公開したときに1通だけお知らせします。</p>
-      <PreSignup slug={item.slug} name={item.name} closed={item.closed} />
+      {early ? <>
+        <h2>{early.title}に申し込む</h2>
+        <p class="muted">メールアドレスを登録いただくと、先行版を始めるときにご案内を1通お送りします。</p>
+      </> : <>
+        <h2>公開したらお知らせします</h2>
+        <p class="muted">メールアドレスを登録いただくと、公開したときに1通だけお知らせします。</p>
+      </>}
+      <PreSignup slug={item.slug} name={item.name} closed={item.closed} early={early ? { title: early.title, priceOptions: early.priceOptions } : undefined} />
     </div>
   </section>
 
