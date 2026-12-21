@@ -17,7 +17,7 @@ export default {
     'それぞれに、そのまま使える言い換え案',
     '直した全文をまとめて作成',
   ],
-  plan: '無料プランあり（予定）・月額980円（税込・予定）',
+  plan: '無料プランあり（予定）・月額2,980円（税込・予定）',
   basis: [{ label: '厚生労働省「あん摩マッサージ指圧師、はり師、きゅう師、柔道整復師」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/newpage_48702.html' }],
   startedAt: '2026-12-16',
   order: 3,

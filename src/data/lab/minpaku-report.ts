@@ -18,7 +18,7 @@ export default {
     '報告の締切が近づいたらメールでお知らせ',
     '年度の宿泊日数が150日・170日・180日に達したらメールでお知らせ（自治体の条例で日数や期間がさらに短い場合は、その自治体の決まりを確かめてください）',
   ],
-  plan: '無料プランあり（予定）・月額980円（予定）',
+  plan: '無料プランあり（予定）・月額1,980円（予定）',
   basis: [
     { label: '観光庁「電子宿泊者名簿・定期報告方法」', url: 'https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html' },
     { label: '埼玉県「定期報告について」（偶数月15日まで・0日でも報告）', url: 'https://www.pref.saitama.lg.jp/a0806/minpaku/jutaku-shukuhaku12.html' },

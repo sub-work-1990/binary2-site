@@ -63,7 +63,7 @@ export const SERVICES = [
     lab: 'sejutsu-ad-check', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '接骨院・鍼灸院・整体院の広告文をAIがチェック',
     body: '広告文を貼るだけで、厚労省の広告ガイドラインで使えない表現をAIが洗い出し、そのまま使える言い換え案まで作ります。',
-    price: '月額980円（税込・予定）・無料プランあり（予定）',
+    price: '月額2,980円（税込・予定）・無料プランあり（予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/sejutsu-ad-check.webp',
     url: '',
@@ -74,7 +74,7 @@ export const SERVICES = [
     lab: 'kyujin-check', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '求人票の法令違反・書き漏れをAIが指摘',
     body: '求人原稿を貼るだけで、年齢・性別の制限や固定残業代の書き方、2024年4月の労働条件明示ルールで必要な項目の漏れを指摘し、直した原稿を作ります。',
-    price: '月額980円（税込・予定）・無料プランあり（予定）',
+    price: '月額1,980円（税込・予定）・無料プランあり（予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/kyujin-check.webp',
     url: '',
@@ -85,7 +85,7 @@ export const SERVICES = [
     lab: 'tagengo-keiji', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '外国人スタッフに伝わる職場の掲示物を作成',
     body: '貼り紙や作業手順を撮影するだけで、ふりがな付きの「やさしい日本語」とベトナム語・英語などの母語を並べたA4の掲示物を作ります。',
-    price: '月額980円（税込・予定）・無料プランあり（予定）',
+    price: '月額1,980円（税込・予定）・無料プランあり（予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/tagengo-keiji.webp',
     url: '',
@@ -96,7 +96,7 @@ export const SERVICES = [
     lab: 'minpaku-guide', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '民泊・小さな宿のハウスルールを多言語に',
     body: '騒音・ゴミ・設備・緊急時のルールを日本語で書くだけで、英語・中国語・韓国語などの案内ページと、部屋に貼るQRコードの印刷シートを作ります。',
-    price: '月額980円（税込・予定）・無料プランあり（予定）',
+    price: '月額1,980円（税込・予定）・無料プランあり（予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/minpaku-guide.webp',
     url: '',
@@ -107,7 +107,7 @@ export const SERVICES = [
     lab: 'pubcome-watch', // 公開前の説明・事前登録ページ（/lab/<slug>/、中身は src/lab.ts）
     tagline: '関係するパブリックコメントだけを毎朝メールで',
     body: '業界のキーワードを登録しておくと、e-Govに出た意見募集・結果公示から一致するものを毎朝届け、何が変わるのかをAIが3文で要約します。',
-    price: '月額980円（税込・予定）・無料プランあり（予定）',
+    price: '月額2,980円（税込・予定）・無料プランあり（予定）',
     tags: ['Nuxt 4', 'Claude API', 'Stripe'],
     image: '/works/pubcome-watch.webp',
     url: '',

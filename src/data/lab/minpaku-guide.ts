@@ -17,7 +17,7 @@ export default {
     '宿泊者はQRコードやURLからスマホで見られる',
     '部屋に貼るA4の印刷用シート',
   ],
-  plan: '無料プランあり（予定）・月額980円（税込・予定）',
+  plan: '無料プランあり（予定）・月額1,980円（税込・予定）',
   basis: [{ label: '観光庁「民泊制度ポータルサイト」', url: 'https://www.mlit.go.jp/kankocho/minpaku/' }],
   startedAt: '2026-12-16',
   order: 6,
