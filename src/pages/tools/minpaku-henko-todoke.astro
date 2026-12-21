@@ -1,0 +1,187 @@
+---
+// 民泊の変更届・廃業届の振り分けと期限。変えること（複数可）と変わる日から、
+// 30日以内の変更届（法3条4項）／前もっての変更届（同項・第2項第6号＝委託する管理業者）／
+// 自治体への報告（届出事項でない添付書類だけの変更。名古屋市の扱い）／新規の届出（所在地＝第4号は変更届の対象外）／
+// 廃業等の届出（法3条6項。死亡は知った日から）に振り分け、期限の日付・消防と保健所への相談・罰則を出す
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="minpaku-henko-todoke">
+  <div class="mh-grid">
+    <fieldset class="mh-box">
+      <legend>変えること・起きたこと（いくつでも）</legend>
+      <p class="mh-group">届け出た事項が変わる</p>
+      <label><input type="checkbox" name="mh-item" value="name" /> 事業者の氏名・名称・住所が変わった（引っ越し・結婚・商号の変更など）</label>
+      <label><input type="checkbox" name="mh-item" value="officer" /> 法人の役員が変わった</label>
+      <label><input type="checkbox" name="mh-item" value="guardian" /> 事業者が未成年で、法定代理人（親など）の氏名・住所が変わった・法定代理人が替わった</label>
+      <label><input type="checkbox" name="mh-item" value="office" /> 営業所・事務所を設けた・移した</label>
+      <label><input type="checkbox" name="mh-item" value="contact" /> 届け出た連絡先（電話番号など）が変わった</label>
+      <label><input type="checkbox" name="mh-item" value="size" /> 宿泊室の数・面積など住宅の規模が変わる（増築・間取りの変更・貸す部屋の増減）</label>
+      <label><input type="checkbox" name="mh-item" value="toAbsent" /> 家主が住んでいる（不在にならない）形から、不在になる形に変える</label>
+      <label><input type="checkbox" name="mh-item" value="toPresent" /> 不在になる形から、家主が住む（不在にならない）形に変える</label>
+      <label><input type="checkbox" name="mh-item" value="kanri" /> 委託する住宅宿泊管理業者を替える・新しく委託する・委託をやめる</label>
+      <p class="mh-group">書類だけが変わる・表記だけが変わる</p>
+      <label><input type="checkbox" name="mh-item" value="zumen" /> 図面だけが変わる（規模は同じで、台所の配置などが変わる）</label>
+      <label><input type="checkbox" name="mh-item" value="landlord" /> 借りている住宅の賃貸人（転貸人）が変わった</label>
+      <label><input type="checkbox" name="mh-item" value="contract" /> 管理業者との管理受託契約の中身が変わった（更新・再委託先の変更など）</label>
+      <label><input type="checkbox" name="mh-item" value="hyoki" /> 建物名の変更・住居表示の実施で、住所の表記だけが変わった</label>
+      <p class="mh-group">住宅を移る・やめる</p>
+      <label><input type="checkbox" name="mh-item" value="move" /> 別の住宅に移って民泊をする</label>
+      <label><input type="checkbox" name="mh-item" value="haishi" /> 民泊をやめる（事業の廃止）</label>
+      <label><input type="checkbox" name="mh-item" value="death" /> 事業者（個人）が亡くなった</label>
+      <label><input type="checkbox" name="mh-item" value="corp" /> 事業者の法人が合併で消える・破産した・解散した</label>
+      <p class="mh-group">迷うとき</p>
+      <label><input type="checkbox" name="mh-item" value="unsure" /> どれに当たるか分からない変更がある</label>
+    </fieldset>
+
+    <label class="tool-label" for="mh-date">変わる日・変えた日（亡くなった場合は、亡くなったことを知った日）</label>
+    <input type="date" id="mh-date" />
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="mh-calc">手続きと期限を出す</button>
+  <div id="mh-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .mh-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+  .mh-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; min-width: 0; }
+  .mh-box legend { font-weight: 600; padding: 0 0.25rem; }
+  .mh-box label { overflow-wrap: anywhere; }
+  .mh-group { margin: 0.5rem 0 0; font-weight: 600; color: #2b5d8a; font-size: 0.95em; }
+  :global(#mh-result .mh-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#mh-result .mh-ng) { color: #b3261e; font-weight: 600; }
+  :global(#mh-result .mh-card) { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+  :global(#mh-result .mh-card h3) { font-size: 1rem; margin: 0 0 0.4rem; }
+  :global(#mh-result .mh-card ul) { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+</style>
+
+<script>
+  const DAY = 86400_000
+  const LIMIT_DAYS = 30 // 法3条4項・6項：その日から三十日以内（初日不算入＝翌日を1日目として30日目まで）
+  const FINE_CHANGE = '30万円以下の罰金（法第76条第1号）'
+  const FINE_CLOSE = '20万円以下の過料（法第79条）'
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const parse = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00Z') : null)
+  const W = ['日', '月', '火', '水', '木', '金', '土']
+  const fmt = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`
+  const today = () => {
+    const n = new Date()
+    return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))
+  }
+  const leftText = (limit: Date) => {
+    const left = Math.round((limit.getTime() - today().getTime()) / DAY)
+    if (left < 0) return `<span class="mh-ng">期限を${-left}日過ぎています。気づいた時点で、できるだけ早く出してください。</span>`
+    if (left === 0) return '<span class="mh-ng">今日が期限です。</span>'
+    return `<span class="mh-ok">期限まであと${left}日です。</span>`
+  }
+
+  const LABEL: Record<string, string> = {
+    name: '事業者の氏名・名称・住所',
+    officer: '法人の役員',
+    guardian: '未成年の事業者の法定代理人',
+    office: '営業所・事務所',
+    contact: '連絡先',
+    size: '住宅の規模',
+    toAbsent: '家主が不在になる形への変更',
+    toPresent: '家主が住む形への変更',
+    kanri: '委託する住宅宿泊管理業者',
+    zumen: '図面だけの変更',
+    landlord: '賃貸人（転貸人）の変更',
+    contract: '管理受託契約の中身の変更',
+    hyoki: '住所の表記だけの変更',
+  }
+
+  $('mh-calc').addEventListener('click', () => {
+    const out = $('mh-result')
+    const items = new Set(Array.from(document.querySelectorAll<HTMLInputElement>('input[name="mh-item"]:checked')).map((el) => el.value))
+    if (items.size === 0) { out.innerHTML = '<p class="mh-ng">変えること・起きたことを1つ以上選んでください。</p>'; return }
+    const d = parse($<HTMLInputElement>('mh-date').value)
+    if (!d) { out.innerHTML = '<p class="mh-ng">日付を入れてください。</p>'; return }
+
+    const limit30 = new Date(d.getTime() + LIMIT_DAYS * DAY)
+    const before = new Date(d.getTime() - DAY)
+    const cards: string[] = []
+
+    // 家主が不在になる形に変えるなら、管理業者への委託（法11条1項2号）＝委託の事項の変更なので前もっての届出
+    const advance = items.has('kanri') || items.has('toAbsent')
+    if (advance) {
+      const why = items.has('kanri') ? '' : '<li>家主が不在になる形に変えるなら、住宅宿泊管理業者への委託が必要です（法第11条第1項第2号。不在が一時的な場合などを除く）。新しく委託する管理業者の事項も、前もって届け出ます。</li>'
+      cards.push(`<div class="mh-card"><h3>前もっての変更届（変える前に出す）</h3>
+        <p><strong>${fmt(before)}まで</strong>（変える日より前）　${leftText(before)}</p>
+        <ul>
+          <li>委託する住宅宿泊管理業者に関する事項は、変えようとするときに「あらかじめ」届け出ます（住宅宿泊事業法第3条第4項）。契約を切り替えてからでは遅いので、新しい管理業者と日付を決めた時点で出します。</li>
+          ${why}
+          <li>名古屋市の例では、管理業者が住宅に駆けつけるまでの時間・手段などを書いた書類も添えます。添付書類は自治体の案内で確かめてください。</li>
+          <li>委託をやめて家主が住む形にするときも、委託の事項が変わるので前もって出すのが確実です。扱いは自治体の窓口で確かめてください。</li>
+          <li>出さない・うその届出は${FINE_CHANGE}の対象です。</li>
+        </ul></div>`)
+    }
+
+    const within = ['name', 'officer', 'guardian', 'office', 'contact', 'size', 'toAbsent', 'toPresent'].filter((k) => items.has(k))
+    if (within.length) {
+      const fire = items.has('size') || items.has('toAbsent') || items.has('toPresent')
+      cards.push(`<div class="mh-card"><h3>30日以内の変更届：${within.map((k) => LABEL[k]).join('・')}</h3>
+        <p><strong>${fmt(limit30)}まで</strong>（変わった日の翌日を1日目として30日目）　${leftText(limit30)}</p>
+        <ul>
+          <li>届け出た事項が変わったら、その日から30日以内に変更の届出をします（住宅宿泊事業法第3条第4項）。原則として民泊制度運営システムから出します。</li>
+          ${within.includes('name') ? '<li>事業者の住所の変更は、ここ（30日以内の変更届）です。民泊をする住宅そのものが変わるときは、変更届ではなく新規の届出です。</li>' : ''}
+          ${fire ? '<li><strong>消防と保健所に先に相談</strong>：住宅の規模の変更と、家主が不在になる・不在でなくなる変更は、名古屋市では消防法令適合通知書の提出が要るとしています。家主が不在になるかと宿泊室の床面積で、要る消防用設備（自動火災報知設備など）が変わるためです。工事や切り替えの前に、消防署と住宅のある自治体の民泊の窓口に相談してください。</li>' : ''}
+          ${items.has('size') ? '<li>居室の数が5室を超えるようになると、家主が住んでいても住宅宿泊管理業者への委託が必要です（法第11条第1項第1号、観光庁「住宅宿泊管理業務の委託」）。委託する管理業者の事項は、変える前に届け出ます。</li>' : ''}
+          ${items.has('toPresent') && !items.has('kanri') ? '<li>家主が住む形にして管理業者への委託をやめるなら、委託の事項が変わるので、やめる前に届け出るのが確実です（法第3条第4項「あらかじめ」）。委託を続けるなら、委託の届出は変わりません。</li>' : ''}
+          ${items.has('size') ? '<li>図面（宿泊室・居室の面積や数）が変わるときは、名古屋市では前もって保健センターに相談するよう求めています。</li>' : ''}
+          <li>関係する添付書類の中身が変わったら、変更後の書類も一緒に出します。</li>
+          <li>出さない・うその届出は${FINE_CHANGE}の対象です。</li>
+        </ul></div>`)
+    }
+
+    const report = ['zumen', 'landlord', 'contract', 'hyoki'].filter((k) => items.has(k))
+    if (report.length) {
+      cards.push(`<div class="mh-card"><h3>自治体への報告（変更の届出ではない）：${report.map((k) => LABEL[k]).join('・')}</h3>
+        <ul>
+          <li>届け出た事項は変わらず、添付書類の中身や表記だけが変わる場合は、法の変更の届出には当たりません。名古屋市では管轄の保健センターに「変更事項に係る報告書」を変更後の書類（図面・転貸の承諾書・管理受託契約書の写しなど）と一緒に出す扱いです。</li>
+          <li>報告の名前・出す時期・添付書類は自治体ごとに違います。この答えだけでは「何も出さなくてよい」とは言えないので、住宅のある自治体（保健所・保健センターなど）の案内で確かめてください。</li>
+          ${items.has('zumen') && items.has('size') ? '<li>住宅の規模も変わるなら、上の30日以内の変更届になります（図面だけの報告では済みません）。</li>' : ''}
+        </ul></div>`)
+    }
+
+    if (items.has('move')) {
+      cards.push(`<div class="mh-card"><h3>新しい住宅で新規の届出（変更届では済まない）</h3>
+        <ul>
+          <li>住宅の所在地は、変更の届出の対象に入っていません（住宅宿泊事業法第3条第4項）。別の住宅で民泊をするなら、その住宅で新規の届出をします（名古屋市の案内でも「移転の場合は新規の届出」）。新規の届出が済むまで、新しい住宅では営業できません。</li>
+          <li>元の住宅で民泊をやめるなら、元の住宅は<strong>廃業等の届出</strong>（やめた日から30日以内）も出します。</li>
+          <li>新しい住宅の届出には、消防法令適合通知書など、始めるときと同じ書類が要ります。住宅のある自治体の窓口に前もって相談してください。</li>
+        </ul></div>`)
+    }
+
+    const close: string[] = []
+    if (items.has('haishi')) close.push('<li>事業をやめたときは、個人の事業者は本人が、法人はその法人を代表する役員が、やめた日から30日以内に出します。</li>')
+    if (items.has('death')) close.push('<li>事業者（個人）が亡くなったときは、相続人が、亡くなったことを<strong>知った日</strong>から30日以内に出します。</li>')
+    if (items.has('corp')) close.push('<li>法人が合併で消えたときは、消えた法人を代表する役員だった人、破産で解散したときは破産管財人、そのほかの解散は清算人が、その日から30日以内に出します。</li>')
+    if (close.length || items.has('move')) {
+      cards.push(`<div class="mh-card"><h3>廃業等の届出（30日以内）</h3>
+        <p><strong>${fmt(limit30)}まで</strong>　${leftText(limit30)}</p>
+        <ul>
+          ${close.join('')}
+          ${items.has('move') && !close.length ? '<li>元の住宅で民泊をやめる場合、やめた日から30日以内に出します（上の日付は、入れた日をやめた日として数えたものです）。</li>' : ''}
+          <li>届出の根拠は住宅宿泊事業法第3条第6項です。原則として民泊制度運営システムから出します。</li>
+          <li>出さない・うその届出は${FINE_CLOSE}の対象です。</li>
+          <li>予約サイトの掲載の取り下げと、残っている予約の扱いも忘れずに。</li>
+        </ul></div>`)
+    }
+
+    if (items.has('unsure')) {
+      cards.push(`<div class="mh-card"><h3>迷う変更は窓口へ（ここでは判定しません）</h3>
+        <ul>
+          <li>住宅のある自治体の民泊の窓口（保健所・保健センター・観光の担当など）に、変える前に相談してください。</li>
+          <li>持っていくもの：届出番号、届け出た内容の控え、変えたいことのメモと日付、図面（間取りが変わるなら）、管理受託契約書や賃貸借契約書（関係するなら）。</li>
+          <li>届出の期限は「変わった日から30日以内」か、管理業者の変更なら「変える前」です。迷っている間に期限が過ぎないよう、早めに相談します。</li>
+        </ul></div>`)
+    }
+
+    if (items.has('death') && items.size > 1) {
+      cards.push('<p class="muted small">亡くなった場合の期限は、亡くなったことを知った日から数えます。ほかの変更と日付が違うときは、それぞれの日を入れて計算し直してください。</p>')
+    }
+
+    out.innerHTML = `${cards.join('')}<p class="muted small">期限の日が土日・祝日に当たるときの扱いは窓口で確かめ、前の開庁日までに出すと確実です。手続きの振り分けの参考です。個別の当てはめは、住宅のある自治体の民泊の窓口で確かめてください。</p>`
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
