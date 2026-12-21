@@ -1,7 +1,7 @@
 ---
 // 読みもの：住宅宿泊事業（民泊）の届出事項が変わったときの手続き。変えることごとの表（30日以内の変更届・管理業者の乗り換えの事前の届出・
 // 報告で済むもの・新規の届出になるもの）、期限の日付の例、管理業者の乗り換えの逆算、家主居住型から不在型への切り替えの順番、罰則。
-// 根拠は住宅宿泊事業法（衆議院の法律の本文）・観光庁の民泊制度ポータル・名古屋市・神戸市・目黒区・川崎市・横浜市消防局の案内（2026-12-21 確認）。
+// 根拠は住宅宿泊事業法（衆議院の法律の本文）・観光庁の民泊制度ポータル・名古屋市・神戸市・目黒区・横浜市の案内（2026-12-21 確認）。
 // 手続きの名前・添付書類・消防の扱いは自治体で違うので言い切らず、住宅のある自治体の窓口と消防署に寄せる。
 import GuideFrame from '../../components/GuideFrame.astro'
 import { u } from '../../site'
@@ -56,7 +56,7 @@ const CHECKED_AT = '2026年12月21日'
   <ol>
     <li><strong>消防署と保健所に相談する</strong>：図面（宿泊室・届出住宅の面積が分かるもの）を持って行く。横浜市消防局の案内では、家主居住型で宿泊室の面積が50㎡以下なら消防法令上は「住宅」の扱い（住宅用火災警報器）ですが、家主不在型は面積にかかわらず「旅館・ホテル」の扱いになり、自動火災報知設備などが要ります</li>
     <li><strong>設備の工事をする</strong>：延べ面積300㎡未満などの小さな建物では、特定小規模施設用自動火災報知設備（無線式・電池式の感知器）で足りる場合があります（消防庁のリーフレット）。共同住宅の一室は建物全体の扱いにも関わるので、管理組合・消防署と相談します</li>
-    <li><strong>消防法令適合通知書を受け取る</strong>：手続きの名前は自治体で違います（横浜市は交付申請と使用開始（変更）届・設置届、川崎市は使用開始届を準用した手続き）</li>
+    <li><strong>消防法令適合通知書を受け取る</strong>：手続きの名前は自治体で違います（横浜市では、消防法令適合通知書の交付申請に加えて、防火対象物使用開始（変更）届出書と消防用設備等の設置届も出す）</li>
     <li><strong>管理業者と管理受託契約を結ぶ</strong>：開始日は、不在で受け入れを始める日</li>
     <li><strong>変更の届出を出す</strong>：委託先のことは事前なので、不在で受け入れを始める前に。名古屋市では消防法令適合通知書を添えます</li>
     <li><strong>宿泊者への案内と標識を直す</strong>：緊急時の連絡先を管理業者にするなど。標識の差し替えが要るかは窓口で確かめる</li>
@@ -96,7 +96,6 @@ const CHECKED_AT = '2026年12月21日'
     <li><a href="https://www.city.nagoya.jp/jigyou/eisei/1034658/1011461/1011464.html" rel="noopener">名古屋市「住宅宿泊事業（民泊）変更事項に係る報告」</a></li>
     <li><a href="https://www.city.kobe.lg.jp/a84140/business/todokede/hokenfukushikyoku/minpaku/minpaku-todokede.html" rel="noopener">神戸市「住宅宿泊事業（民泊）の届出」（変更の事前と事後の区分・新規の届出になる場合・廃業）</a></li>
     <li><a href="https://www.city.meguro.tokyo.jp/seikatsueisei/kusei/onlineservice/henkoutodokesho.html" rel="noopener">目黒区「住宅宿泊事業 届出事項変更届出書」</a></li>
-    <li><a href="https://www.city.kawasaki.jp/280/cmsfiles/contents/0000094/94113/1_hajimeyoutosurukatahe.pdf" rel="noopener">川崎市「住宅宿泊事業を始めようとする方へ」（ガイドラインの引用・事業者が変わるときの扱い・消防の手続き）</a></li>
     <li><a href="https://www.city.yokohama.lg.jp/business/bunyabetsu/shobo-kyukyu/kanri/tatemono/jyuutakusyukuhaku.html" rel="noopener">横浜市「住宅宿泊事業（民泊）の消防法令上の取扱い」（家主居住型・家主不在型）</a></li>
     <li><a href="https://www.fdma.go.jp/mission/prevention/suisin/items/minpaku_leaf_horei_r803.pdf" rel="noopener">消防庁「民泊における消防用設備等」（リーフレット）</a></li>
   </ul>
