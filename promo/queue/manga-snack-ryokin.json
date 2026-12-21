@@ -11,7 +11,14 @@
         "/manga/snack-ryokin/manga.jpg",
         "/manga/snack-ryokin/card.jpg"
       ],
-      "video": "/manga/snack-ryokin/short.mp4"
+      "video": "/manga/snack-ryokin/short.mp4",
+      "tags": {
+        "x": [
+          "#スナック",
+          "#インバウンド"
+        ],
+        "threads": "スナック"
+      }
     }
   ]
 }

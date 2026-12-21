@@ -11,7 +11,14 @@
         "/manga/minpaku-kanri-itaku/manga.jpg",
         "/manga/minpaku-kanri-itaku/card.jpg"
       ],
-      "video": "/manga/minpaku-kanri-itaku/short.mp4"
+      "video": "/manga/minpaku-kanri-itaku/short.mp4",
+      "tags": {
+        "x": [
+          "#民泊",
+          "#民泊運営"
+        ],
+        "threads": "民泊"
+      }
     }
   ]
 }

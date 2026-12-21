@@ -67,21 +67,41 @@ export function buildLink(config, post, platform) {
 }
 
 /**
- * リンクを付けるか。X は URL 付き投稿が1本0.2ドルなので link: true の投稿だけ（週 xLinkPostsPerWeek 本まで）。
- * Threads は無料なので、リンク先（path かサービスの url）があれば毎回付ける
+ * リンクを付けるか。X は本文に URL を入れず、link: true の投稿だけ自分への返信でリンクを出す（xReplyText）。
+ * 無料のアカウントでは URL 付きの投稿がほぼ表示されない（Buffer の調べ：2025-03 以降、リンク付き投稿のエンゲージメント率が0%）ため、
+ * 本文は URL なしで広く見てもらい、リンクは返信に回す。返信も URL 付きなので1本0.2ドル（週 xLinkPostsPerWeek 本まで）。
+ * Threads は無料なので、リンク先（path かサービスの url）があれば毎回本文に付ける
  */
 export function hasLink(config, post, platform) {
   if (platform === 'threads') return Boolean(post.path || config.services[post.service]?.url)
-  return Boolean(post.link)
+  return false
+}
+
+/**
+ * タグ。X はハッシュタグ（本文の後ろに1〜2個）、Threads はトピックタグ（API の topic_tag。1投稿に1つ）。
+ * 投稿に tags があればそれを、無ければサービスの tags を使う。どちらも、対象者が実際に検索・フォローする語にする
+ */
+export function tagsFor(config, post) {
+  const t = post.tags ?? config.services[post.service]?.tags ?? {}
+  return { x: t.x ?? [], threads: t.threads ?? '' }
 }
 
 export function composeText(config, post, platform) {
+  if (platform === 'x') {
+    const tags = tagsFor(config, post).x
+    return tags.length ? `${post.text}\n\n${tags.join(' ')}` : post.text
+  }
   if (!hasLink(config, post, platform)) return post.text
   // 本文で「詳しくは〜」と案内していなければ、URLの前に「詳しくは」を添えて唐突にならないようにする
   // 見るのは最後の一文だけ（途中の「詳しく書く」などに反応しないように）
   const last = post.text.trim().split(/(?<=[。！？])/).filter((x) => x.trim()).pop() ?? ''
   const lead = /詳しく/.test(last) ? '' : '詳しくは '
   return `${post.text}\n${lead}${buildLink(config, post, platform)}`
+}
+
+/** X で本文のすぐ下に出す、自分への返信（リンク）。link: true の投稿だけ。無ければ null */
+export function xReplyText(config, post) {
+  return post.link ? `詳しくはこちら\n${buildLink(config, post, 'x')}` : null
 }
 
 /**
@@ -142,6 +162,16 @@ export function weekKey(date) {
   return d.toISOString().slice(0, 10)
 }
 
+/** タグの形の検査。X は #で始まる空白なしの語を2つまで、Threads のトピックタグは1〜50文字で . と & を含まない（Threads API の決まり） */
+export function tagErrors(tags) {
+  const errors = []
+  if (!Array.isArray(tags.x) || tags.x.length > 2) errors.push('tags.x はハッシュタグ2つまでの配列で書く')
+  else for (const t of tags.x) if (typeof t !== 'string' || !/^#[^\s#＃.&]+$/.test(t)) errors.push(`ハッシュタグ「${t}」は # で始まり空白を含まない語で書く`)
+  const th = tags.threads
+  if (typeof th !== 'string' || [...th].length > 50 || /[.&#＃]/.test(th)) errors.push(`Threads のトピックタグ「${th}」は # を付けず、50文字以内で . と & を含まない語で書く`)
+  return errors
+}
+
 /** キュー全体の検査。問題があればメッセージの配列を返す */
 export function validate(config, posts, today = todayJst()) {
   const errors = []
@@ -177,13 +207,16 @@ export function validate(config, posts, today = todayJst()) {
       if (typeof p.video !== 'string' || !/^\/([a-z0-9-]+\/)*[a-z0-9-]+\.mp4$/.test(p.video)) errors.push(`${where}: video「${p.video}」は public/ からの .mp4 のパスで書く（例 /manga/<slug>/short.mp4）`)
       else if (p.date >= today && !fs.existsSync(imageFile(p.video))) errors.push(`${where}: video「${p.video}」のファイルが public/ にない`)
     }
+    if (p.tags !== undefined && (typeof p.tags !== 'object' || Array.isArray(p.tags))) errors.push(`${where}: tags は { x: ["#…"], threads: "…" } の形で書く`)
     if (typeof p.text !== 'string') continue
+    if (/[#＃][^\s#＃]/.test(p.text)) errors.push(`${where}: ハッシュタグは本文に書かず tags に書く（X の本文の後ろに自動で付く）`)
+    errors.push(...tagErrors(tagsFor(config, p)).map((e) => `${where}: ${e}`))
     if (/https?:\/\//.test(p.text)) errors.push(`${where}: URLは本文に書かず link: true にする（UTMを自動で付けるため）`)
     for (const w of config.bannedPhrases) {
       if (p.text.includes(w)) errors.push(`${where}: 使わない表現「${w}」が入っている`)
     }
     const xl = xLength(composeText(config, p, 'x'))
-    if (xl > 280) errors.push(`${where}: Xの文字数オーバー（${xl}/280。全角は1文字2で数える）`)
+    if (xl > 280) errors.push(`${where}: Xの文字数オーバー（${xl}/280。ハッシュタグ込み・全角は1文字2で数える）`)
     const tl = [...composeText(config, p, 'threads')].length
     if (tl > 500) errors.push(`${where}: Threadsの文字数オーバー（${tl}/500）`)
     const key = p.text.replace(/\s/g, '')

@@ -11,7 +11,14 @@
         "/manga/minpaku-meibo/manga.jpg",
         "/manga/minpaku-meibo/card.jpg"
       ],
-      "video": "/manga/minpaku-meibo/short.mp4"
+      "video": "/manga/minpaku-meibo/short.mp4",
+      "tags": {
+        "x": [
+          "#民泊",
+          "#民泊運営"
+        ],
+        "threads": "民泊"
+      }
     }
   ]
 }

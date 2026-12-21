@@ -22,9 +22,15 @@ if (fs.existsSync(outFile)) {
 const dates = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
 // generate: false のもの（解説漫画など、画像付きで別に足す投稿）は、毎週の文章の投稿案に入れない
 const serviceIds = Object.keys(config.services).filter((id) => config.services[id].generate !== false)
-// 1日1サービス。毎週ずらして同じ曜日に同じサービスが続かないようにする
-const offset = Math.round(new Date(`${monday}T00:00:00Z`).getTime() / (7 * 86400000)) % serviceIds.length
-const plan = dates.map((date, i) => ({ date, service: serviceIds[(i + offset) % serviceIds.length] }))
+// 1日1サービス。config.focus（アカウントの軸。いまは民泊）に週 perWeek 本を1日おきに回し、残りの日はほかのサービスを順番に。
+// 毎週ずらして、同じ曜日に同じサービスが続かないようにする
+const week = Math.round(new Date(`${monday}T00:00:00Z`).getTime() / (7 * 86400000))
+const focus = (config.focus?.services ?? []).filter((id) => serviceIds.includes(id))
+const focusDays = new Set(focus.length ? [0, 2, 4, 6, 1, 3, 5].slice(0, Math.min(config.focus.perWeek ?? 0, 7)) : [])
+const others = serviceIds.filter((id) => !focus.includes(id))
+let fi = (week * focusDays.size) % Math.max(focus.length, 1)
+let oi = (week * (7 - focusDays.size)) % Math.max(others.length, 1)
+const plan = dates.map((date, i) => ({ date, service: focusDays.has(i) ? focus[fi++ % focus.length] : others[oi++ % others.length] }))
 
 // X のリンク（link: true）は url のあるサービスだけ、週の上限まで。Threads は lib.mjs が毎回リンクを付ける
 // 別のファイル（告知・漫画など promo/queue/<名前>.json）でその週に使っている分は先に引く。作り直す週のファイル自身は数えない
@@ -42,24 +48,28 @@ const recent = loadQueue()
   .join('\n')
 
 const SYSTEM = `あなたは個人の開発スタジオ「メルーソフト」の公式SNS（XとThreads）の投稿を書く担当です。
-メルーソフトはAIを使った小さな業務向けWebサービスを作っています。投稿の目的は、各サービスの対象者に役立つ情報を届け、困ったときに思い出してもらうことです。
+メルーソフトはAIを使った小さな業務向けWebサービスを作っています。アカウントの軸は「民泊のホストと小さな会社が、法令や手続きのうっかりを防ぐ実務のコツ」です。
+フォロワーがまだ少ないので、知らない人のタイムラインやタグ・検索に出たときに、最初の1行で手を止めてもらい、保存やフォローをしたくなる投稿にします。
+
+型（毎回この形）:
+- 1行目はフック。対象者が「自分のことだ」と思う一文を全角30文字以内で。よくある思い込み・見落としやすい期限・具体的な数字・問いかけのどれか（例「民泊の定期報告、宿泊0件の月も要ります。」「求人票の「固定残業代込み」、それだけだと足りません。」）。
+- 1行目のあとは改行し、答えを短い行か「・」の箇条書き2〜3点で。1行は全角25文字前後まで。
+- 最後の1行は、保存して見返したくなる一言か、読み手が答えやすい問いかけ（例「あなたの宿では、どう数えていますか。」）。
+- 全体で全角120文字以内（改行込み）。中身は対象者がすぐ使える知識を1つだけ。
 
 書き方:
 - 日本語、です・ます調。落ち着いた実務的な文体。絵文字と顔文字は使わない。
-- 1投稿は全角110文字以内。最初の一文で、誰のどんな話かが分かるようにする。
-- 中身は対象者がすぐ使える知識（手順、注意点、言い換えの例など）を1つだけ。
 - 法令や制度に触れるときは、確実に正しい一般的な内容だけを書く。条文番号・施行日・数字は確信があるときだけ書き、迷ったら書かない。断定的な法的判断はしない。
-- ハッシュタグは付けないか、対象者が実際に検索する語を1つだけ。トレンド語は使わない。
-- 本文の末尾にはサイトのURLが自動で付く（Threadsは毎回、Xは link が true の投稿だけ）。URLが付いても付かなくても自然に読める本文にする。
-- サービス名は、link が true の投稿だけで自然に1回出す。link が false の投稿では宣伝せず、リンクを指す言葉（「下記」「こちら」など）も書かない（Threadsでは「詳しくは」を添えて自動で付く）。
-- 「公開準備中」と書かれたサービスは、まだ使えない。link が true の投稿で触れるときは「準備中で事前登録を受け付けています」のように書き、今すぐ使えるように書かない。料金に触れるなら「予定」と書く。
+- ハッシュタグは本文に書かない（サービスごとに決めたタグが自動で付く）。
+- 本文に URL は書かない。リンクは自動で付く（Threads は本文の後ろに毎回、X は link が true の投稿だけ本文のすぐ下の返信に）。URLが付いても付かなくても自然に読める本文にする。
+- サービス名は、link が true の投稿だけで自然に1回出す。link が false の投稿では宣伝せず、リンクを指す言葉（「下記」「こちら」「リプ欄」など）も書かない。
+- 「公開準備中」「開発中」と書かれたサービスは、まだ使えない。link が true の投稿で触れるときは「準備中で事前登録を受け付けています」のように書き、今すぐ使えるように書かない。料金に触れるなら「予定」と書く。
 
 禁止:
 - 架空の利用者の声・体験談・実績・数字（利用者数、満足度など）。メルーソフトはまだ利用者の実績を持っていない。
-- 「最安」「No.1」「日本一」「絶対」「必ず」などの誇大表現、「今だけ」「残りわずか」「先着」などの煽り。
+- 「最安」「No.1」「日本一」「絶対」「必ず」などの誇大表現、「今だけ」「残りわずか」「先着」などの煽り。「知らないと損」「9割が知らない」のような根拠のない煽りのフックも使わない。
 - 他社や他サービスへの言及、批判。
-- 過去の投稿と同じ内容や言い回し。
-- URLを本文に書くこと（リンクは自動で付く）。`
+- 過去の投稿と同じ内容や言い回し。`
 
 const services = serviceIds
   .map((id) => {
@@ -86,7 +96,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
       {
         role: 'user',
         content: `# サービス\n${services}\n\n# 直近の投稿（重複させない）\n${recent || 'なし'}\n\n# 今回の割り当て（この順・この日付・このserviceで1本ずつ）\n${plan
-          .map((p) => `- ${p.date} ${p.service}${p.link ? '（link: true。サービス名を1回出し、「詳しくはこちら。」のような一文で終える。URLはその直後に自動で付く）' : ''}`)
+          .map((p) => `- ${p.date} ${p.service}${p.link ? '（link: true。サービス名を1回出す。リンクは自動で付く）' : ''}`)
           .join('\n')}${feedback}`,
       },
     ],

@@ -11,7 +11,14 @@
         "/manga/kyujin-nenrei/manga.jpg",
         "/manga/kyujin-nenrei/card.jpg"
       ],
-      "video": "/manga/kyujin-nenrei/short.mp4"
+      "video": "/manga/kyujin-nenrei/short.mp4",
+      "tags": {
+        "x": [
+          "#採用担当",
+          "#人事"
+        ],
+        "threads": "採用"
+      }
     }
   ]
 }
