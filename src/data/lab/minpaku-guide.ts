@@ -3,6 +3,7 @@ import type { LabItem } from '../../lab'
 export default {
   slug: 'minpaku-guide',
   kind: 'service',
+  live: { url: 'https://minpaku-guide.meru-soft.com', free: '物件1件・翻訳は月3回まで', paid: 'soon' },
   image: '/works/minpaku-guide.webp',
   name: 'ハウスガイド',
   tagline: '民泊・小さな宿のハウスルールを、多言語の案内に',
@@ -17,7 +18,7 @@ export default {
     '宿泊者はQRコードやURLからスマホで見られる',
     '部屋に貼るA4の印刷用シート',
   ],
-  plan: '無料プランあり（予定）・月額1,980円（税込・予定）',
+  plan: '無料プランあり（1物件まで）・有料プランは準備中（月額1,980円・税込の予定）',
   basis: [{ label: '観光庁「民泊制度ポータルサイト」', url: 'https://www.mlit.go.jp/kankocho/minpaku/' }],
   startedAt: '2026-12-16',
   order: 6,

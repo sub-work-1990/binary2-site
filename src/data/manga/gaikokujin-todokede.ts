@@ -21,7 +21,7 @@ export default {
     'ミオ「期限を入れておきます！」',
   ],
   related: { label: '届出の期限を日付で出す（無料ツール）', href: '/tools/gaikokujin-todokede-kigen/' },
-  service: { lead: '届出のあとも、在留期限の切れ目を見落としたくない方へ。', label: '在留期限リマインダー（準備中のサービス）', href: '/lab/zairyu-reminder/' },
+  service: { lead: '届出のあとも、在留期限の切れ目を見落としたくない方へ。', label: '在留期限リマインダー（無料プランあり）', href: '/lab/zairyu-reminder/' },
   basis: [
     { label: '厚生労働省「外国人雇用状況の届出について」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/gaikokujin/todokede' },
   ],

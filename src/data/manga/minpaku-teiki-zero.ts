@@ -19,7 +19,7 @@ export default {
     '白石さん「国のシステムで」「ネットから出せるの」',
     '緑川さん「締め日を登録します！」',
   ],
-  related: { label: '民泊の定期報告アシスト（準備中）を見る', href: '/lab/minpaku-report/' },
+  related: { label: '民泊の定期報告アシスト（無料プランあり）を見る', href: '/lab/minpaku-report/' },
   basis: [
     { label: '観光庁「住宅宿泊事業法施行要領（ガイドライン）」（令和6年12月24日改正。定期報告の項目・0日でも報告）', url: 'https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf' },
     { label: '観光庁「電子宿泊者名簿・定期報告方法」', url: 'https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html' },
@@ -32,7 +32,7 @@ export default {
       '報告するのは、泊めた日数・宿泊者数・延べ宿泊者数・国籍別の宿泊者数の内訳',
       '貸していない・休業中などで0日でも報告が要る。原則として国の「民泊制度運営システム」から出す',
     ],
-    cta: '予約の一覧を貼るだけで報告の数字をまとめる →「民泊の定期報告アシスト」（準備中）',
+    cta: '予約の一覧を貼るだけで報告の数字をまとめる →「民泊の定期報告アシスト」（無料プランあり）',
     source: '観光庁 住宅宿泊事業法施行要領（ガイドライン）、埼玉県「定期報告について」',
   },
   publishedAt: '2026-12-21',

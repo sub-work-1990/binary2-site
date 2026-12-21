@@ -20,8 +20,8 @@ export default {
   ],
   related: { label: '固定残業代の書き方と計算をチェック（無料ツール）', href: '/tools/kotei-zangyou-kyujin/' },
   service: {
-    lead: '求人票の文を貼るだけで、固定残業代・年齢・性別の表現や労働条件の書き漏れをまとめて点検するサービスを準備しています。',
-    label: '求人票チェック（準備中）を見る',
+    lead: '求人票の文を貼るだけで、固定残業代・年齢・性別の表現や労働条件の書き漏れをまとめて点検できます。',
+    label: '求人票チェック（無料プランあり）を見る',
     href: '/lab/kyujin-check/',
   },
   basis: [

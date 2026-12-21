@@ -3,6 +3,8 @@ import type { LabItem } from '../../lab'
 export default {
   slug: 'zairyu-reminder',
   kind: 'service',
+  image: '/works/zairyu-reminder.webp',
+  live: { url: 'https://zairyu-reminder.meru-soft.com', free: 'スタッフ2人まで・在留カードのAI読み取りは月3回まで', paid: 'soon' },
   name: '在留期限リマインダー',
   tagline: '在留カードを撮るだけで、外国人スタッフの在留期限を登録し、期限の前にメールで知らせる',
   audience: '外国人のスタッフを1〜20人ほど雇う小さな会社・店舗',
@@ -17,7 +19,7 @@ export default {
     '満了日までに更新を申請したと登録すると、特例期間の終わり（満了日から2か月後。その前に結果が出ればその日まで）を期限として知らせる',
     'カードの真偽は判定しない（出入国在留管理庁の読み取りアプリの使い方を案内）',
   ],
-  plan: '無料プランあり（スタッフ2人まで・予定）・月額2,980円（スタッフ20人まで・予定）',
+  plan: '無料プランあり（スタッフ2人まで）・有料プランは準備中（月額2,980円・スタッフ20人までの予定）',
   basis: [
     { label: '出入国在留管理庁「在留期間更新許可申請」（特例期間）', url: 'https://www.moj.go.jp/isa/applications/procedures/16-3.html' },
     { label: '厚生労働省「外国人雇用状況の届出について」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/gaikokujin/todokede' },
@@ -26,6 +28,6 @@ export default {
   seoTitle: '外国人スタッフの在留期限を管理し、期限の前にメールで通知',
   faqs: [
     { q: '在留期限を過ぎたスタッフは働けますか？', a: '在留期間の満了日までに更新を申請していれば（在留期間が30日以下の人を除く）、結果が出る日か満了日から2か月が経つ日の早いほうまでは、前の在留資格のまま在留できます。申請していなければ、期限を過ぎると働けません。' },
-    { q: '在留カードの画像は保存されますか？', a: '保存しない予定です。写真から在留資格・在留期限・就労制限の有無を読み取って登録し、画像とカード番号は残しません。' },
+    { q: '在留カードの画像は保存されますか？', a: '保存しません。写真から在留資格・在留期限・就労制限の有無を読み取って登録し、画像とカード番号は残しません。' },
   ],
 } satisfies LabItem

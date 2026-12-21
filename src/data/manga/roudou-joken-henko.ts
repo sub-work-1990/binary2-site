@@ -20,8 +20,8 @@ export default {
   ],
   related: { label: '書く項目を洗い出す（無料ツール）', href: '/tools/roudou-joken-meiji/' },
   service: {
-    lead: '求人票や募集の文面もまとめて見直したい方へ。法律に触れそうな表現と書き漏れを指摘するサービスを準備しています。',
-    label: '求人票チェック（準備中）を見る',
+    lead: '求人票や募集の文面もまとめて見直したい方へ。法律に触れそうな表現と書き漏れを指摘するサービスです。',
+    label: '求人票チェック（無料プランあり）を見る',
     href: '/lab/kyujin-check/',
   },
   basis: [

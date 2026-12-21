@@ -427,3 +427,8 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .area-roadmap .badge { margin-left: 8px; }
 .area-roadmap p { margin: 4px 0 0; }
 @media (max-width: 720px) { .area-pillars { grid-template-columns: 1fr; gap: 18px; } }
+
+/* 民泊の定期報告の次の締切（MinpakuDeadline） */
+.minpaku-deadline { margin: 20px 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 4px; font-size: .92rem; }
+.lab-live-note { margin-top: 12px; }
+.service-actions { display: flex; flex-wrap: wrap; gap: 8px; }

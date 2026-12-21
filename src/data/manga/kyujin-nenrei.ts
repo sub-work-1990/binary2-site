@@ -18,7 +18,7 @@ export default {
     '白石さん「例外でも理由を示すの」「面接で年齢で落とすのもダメ」',
     'ミオ「出す前にチェックします！」',
   ],
-  related: { label: '求人票チェック（準備中）を見る', href: '/lab/kyujin-check/' },
+  related: { label: '求人票チェック（無料プランあり）を見る', href: '/lab/kyujin-check/' },
   basis: [
     { label: '厚生労働省「募集・採用における年齢制限禁止について」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/topics/tp070831-1.html' },
     { label: 'ハローワークインターネットサービス「年齢制限該当事由について」', url: 'https://www.hellowork.mhlw.go.jp/enterprise/age_limit.html' },
@@ -30,7 +30,7 @@ export default {
       '例外は6つ：定年を上限に・法令の制限・長く働く若年者（新卒と同じ扱いの正社員）・技能の継承・芸術芸能・高年齢者などの雇用促進',
       '例外で65歳未満の上限年齢を付けるときは、求人票などで理由を示す。書類選考や面接で年齢を基準に落とすのも禁止',
     ],
-    cta: '求人票の文を貼って、年齢・性別の表現と労働条件の書き漏れを点検 →「求人票チェック」（準備中）',
+    cta: '求人票の文を貼って、年齢・性別の表現と労働条件の書き漏れを点検 →「求人票チェック」（無料プランあり）',
     source: '厚生労働省「募集・採用における年齢制限禁止について」',
   },
   publishedAt: '2026-12-19',

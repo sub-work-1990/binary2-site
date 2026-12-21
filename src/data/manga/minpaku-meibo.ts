@@ -18,7 +18,7 @@ export default {
     '白石さん「パスポートの写しも」「名簿と一緒に保存よ」',
     'ミオ「報告の人数も」「名簿から数えましょう！」',
   ],
-  related: { label: '民泊の定期報告アシスト（準備中）を見る', href: '/lab/minpaku-report/' },
+  related: { label: '民泊の定期報告アシスト（無料プランあり）を見る', href: '/lab/minpaku-report/' },
   basis: [
     { label: '観光庁 民泊制度ポータルサイト「住宅宿泊事業者の責務」（宿泊者名簿の備付け等）', url: 'https://www.mlit.go.jp/kankocho/minpaku/business/host/responsibility01.html' },
     { label: '観光庁「定期報告方法」', url: 'https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html' },
@@ -30,7 +30,7 @@ export default {
       '日本に住所のない外国人は国籍と旅券番号も。旅券の呈示を求め、写しを名簿と一緒に保存する',
       '名簿は3年間保存し、都道府県などから求められたら出す',
     ],
-    cta: '名簿の人数から定期報告の数字をまとめる →「民泊の定期報告アシスト」（準備中）',
+    cta: '名簿の人数から定期報告の数字をまとめる →「民泊の定期報告アシスト」（無料プランあり）',
     source: '観光庁 民泊制度ポータルサイト「住宅宿泊事業者の責務」',
   },
   publishedAt: '2026-12-19',

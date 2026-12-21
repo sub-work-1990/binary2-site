@@ -3,6 +3,7 @@ import type { LabItem } from '../../lab'
 export default {
   slug: 'kyujin-check',
   kind: 'service',
+  live: { url: 'https://kyujin-check.meru-soft.com', free: 'AIチェックは月3回まで', paid: 'soon' },
   image: '/works/kyujin-check.webp',
   name: '求人票チェック',
   tagline: '求人票の、法律に触れる表現と書き漏れを指摘',
@@ -17,7 +18,7 @@ export default {
     '2024年4月のルールで必要な明示項目の漏れを確認',
     '直した原稿を作成',
   ],
-  plan: '無料プランあり（予定）・月額1,980円（税込・予定）',
+  plan: '無料プランあり（月3回まで）・有料プランは準備中（月額1,980円・税込の予定）',
   basis: [
     { label: '厚生労働省「2024年4月から労働条件明示のルールが変わります」', url: 'https://www.mhlw.go.jp/stf/newpage_32105.html' },
     { label: '厚生労働省「採用・選考時のルール」', url: 'https://www.mhlw.go.jp/seisakunitsuite/bunya/koyou_roudou/roudouseisaku/chushoukigyou/saiyou_senkou_rule.html' },

@@ -1,0 +1,18 @@
+---
+// 民泊の定期報告の次の締切（偶数月の15日・前の2か月分。住宅宿泊事業法第14条・施行規則第12条）。
+// ビルドした日のままだと締切を過ぎても古い日付が残るので、開いた日（日本時間）で数え直す。
+---
+<p class="minpaku-deadline" data-minpaku-deadline>定期報告は偶数月の15日までに、前の2か月分を出します。</p>
+<script>
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date()).split('-').map(Number) as [number, number, number]
+  const DUE_DAY = 15
+  // 今日から見て次の「偶数月の15日」。13以上は翌年の月
+  const next = m % 2 === 1 ? m + 1 : d <= DUE_DAY ? m : m + 2
+  const month = next > 12 ? next - 12 : next
+  const year = next > 12 ? y + 1 : y
+  const from = month === 2 ? 12 : month - 2
+  const days = Math.round((Date.UTC(year, month - 1, DUE_DAY) - Date.UTC(y, m - 1, d)) / 86_400_000)
+  document.querySelectorAll('[data-minpaku-deadline]').forEach((el) => {
+    el.textContent = `次の定期報告の締切は ${year}年${month}月${DUE_DAY}日（${from}月・${month - 1}月分）です。${days === 0 ? '今日が締切です。' : `あと${days}日。`}宿泊が0件でも報告が要ります。`
+  })
+</script>

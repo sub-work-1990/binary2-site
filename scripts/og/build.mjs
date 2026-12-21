@@ -59,7 +59,7 @@ const html = ({ badge, title, sub, big, art }) => `<!doctype html><html lang="ja
 
 const items = [
   { file: 'site', title: 'メルーソフト', sub: 'AIとWebで、小さな課題を解くサービスを。', big: true },
-  ...LAB.map((i) => ({ file: `lab-${i.slug}`, badge: i.closed ? '受付終了' : '準備中・事前登録受付中', title: i.name, sub: i.tagline })),
+  ...LAB.map((i) => ({ file: `lab-${i.slug}`, badge: i.closed ? '受付終了' : i.live ? '公開中・無料プランあり' : '準備中・事前登録受付中', title: i.name, sub: i.tagline })),
   ...TOOLS.map((t) => ({ file: `tools-${t.slug}`, badge: '無料ツール', title: t.name, sub: t.tagline })),
 ]
 

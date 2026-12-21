@@ -1,9 +1,10 @@
 ---
-// 準備中サービスの事前登録ページ（需要検証ダミー）。中身は src/lab.ts
+// サービスの紹介ページ。準備中なら事前登録、公開中（live）なら本体の無料登録へ案内する。中身は src/lab.ts
 import Base from '../../layouts/Base.astro'
 import PreSignup from '../../components/PreSignup.astro'
+import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
 import CoCreateNote from '../../components/CoCreateNote.astro'
-import { LAB, labFaqs, type LabItem } from '../../lab'
+import { LAB, labFaqs, labBadge, type LabItem } from '../../lab'
 import { areaOf } from '../../areas'
 import { abs, ORG_ID, faqPage } from '../../seo'
 import { TOOLS } from '../../tools'
@@ -26,15 +27,19 @@ const mangas = MANGA.filter((m) => m.related.href === lpHref || m.service?.href 
 // 挿絵（ChatGPT で作った切り絵風。public/art/lab-<slug>.webp があれば出す。OGP にも scripts/og/build.mjs が使う）
 const art = `/art/lab-${item.slug}.webp`
 const hasArt = existsSync(join(process.cwd(), 'public', art))
+// 公開中のサービス：本体のログイン（メールアドレスだけで登録）へ直接送る。ドメインが同じ meru-soft.com なので GA4 の訪問はつながる
+const live = item.live
 // 検索向け：題名は人が検索する言葉を先に（seoTitle）。準備中であることは説明文の先頭近くで伝える
-const title = item.seoTitle ? `${item.seoTitle}｜${item.name}` : `${item.name}（準備中）`
-const description = `${item.tagline}。${item.audience}向けに準備中のサービスで、事前登録を受け付けています。料金：${item.plan}`
+const title = item.seoTitle ? `${item.seoTitle}｜${item.name}` : live ? item.name : `${item.name}（準備中）`
+const description = live
+  ? `${item.tagline}。${item.audience}向けのサービスで、メールアドレスだけの登録で無料で使えます。料金：${item.plan}`
+  : `${item.tagline}。${item.audience}向けに準備中のサービスで、事前登録を受け付けています。料金：${item.plan}`
 const faqs = labFaqs(item)
 // 先行版の申し込みがあるページは、事前登録のかわりに先行版の申し込みを出す（ops#141）
 const early = item.earlyAccess
 const ctaText = early ? '先行版に申し込む（無料）' : '事前登録する'
 const area = areaOf(item.slug)
-// 構造化データ：提供予定のサービス（Service）と、ページに出している Q&A（FAQPage）。評価・価格の確定値は無いので入れない
+// 構造化データ：サービス（Service）と、ページに出している Q&A（FAQPage）。評価・価格の確定値は無いので入れない
 const service = {
   '@type': 'Service',
   name: item.name,
@@ -46,22 +51,27 @@ const service = {
   url: abs(lpHref),
 }
 ---
-<Base ogImage={`/og/lab-${item.slug}.png`} noindex={item.kind !== 'service' || !!item.closed} title={title} description={description} jsonLd={[service, faqPage(faqs)]} breadcrumbs={[{ name: '準備中のサービス', path: '/lab/' }, { name: item.name, path: `/lab/${item.slug}/` }]}>
+<Base ogImage={`/og/lab-${item.slug}.png`} noindex={item.kind !== 'service' || !!item.closed} title={title} description={description} jsonLd={[service, faqPage(faqs)]} breadcrumbs={[{ name: 'サービスの一覧', path: '/lab/' }, { name: item.name, path: `/lab/${item.slug}/` }]}>
   <section class={`hero lab-hero${hasArt ? ' has-art' : ''}`}>
     <div class={hasArt ? 'container' : 'container narrow'}>
       <div class="lab-hero-main">
         <div>
-          <p class="eyebrow mono">Coming soon</p>
-          <p class="lab-status"><span class="badge">準備中</span><span class="muted small">まだご利用いただけません。公開の予定が決まったら、事前登録の方にお知らせします。</span></p>
+          <p class="eyebrow mono">{live ? 'Now available' : 'Coming soon'}</p>
+          <p class="lab-status"><span class="badge">{labBadge(item)}</span><span class="muted small">{live ? `無料プラン：${live.free}` : 'まだご利用いただけません。公開の予定が決まったら、事前登録の方にお知らせします。'}</span></p>
           <h1>{item.name}</h1>
           <p class="lead">{item.tagline}</p>
           <div class="hero-actions">
-            <a href="#signup" class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_hero`}>{ctaText}</a>
+            {live ? <>
+              <a href={`${live.url}/login`} class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_app_hero`}>無料で使いはじめる</a>
+              <a href={`${live.url}/`} class="btn btn-ghost" data-track="cta_click" data-label={`lab_${item.slug}_app_top`}>画面の見本を見る</a>
+            </> : <a href="#signup" class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_hero`}>{ctaText}</a>}
           </div>
+          {live && <p class="muted small lab-live-note">登録はメールアドレスだけ。クレジットカードの登録は要りません。</p>}
+          {item.slug === 'minpaku-report' && <MinpakuDeadline />}
         </div>
         {hasArt && <img class="lab-art" src={u(art)} alt="" width="1200" height="800" />}
       </div>
-      {item.image && <figure class="lab-figure"><img class="lab-shot" src={u(item.image)} alt={`${item.name} の画面イメージ（開発中）`} width="960" height="600" /><figcaption class="muted small">開発中の画面です。公開までに変わることがあり、まだご利用いただけません。</figcaption></figure>}
+      {item.image && <figure class="lab-figure"><img class="lab-shot" src={u(item.image)} alt={live ? `${item.name} の画面` : `${item.name} の画面イメージ（開発中）`} width="960" height="600" /><figcaption class="muted small">{live ? '画面の例です。' : '開発中の画面です。公開までに変わることがあり、まだご利用いただけません。'}</figcaption></figure>}
     </div>
   </section>
 
@@ -78,14 +88,14 @@ const service = {
 
   <section id="features" class="section section-alt">
     <div class="container narrow">
-      <p class="eyebrow mono">02 — Plan</p>
-      <h2>予定している機能</h2>
+      <p class="eyebrow mono">02 — {live ? 'Features' : 'Plan'}</p>
+      <h2>{live ? 'できること' : '予定している機能'}</h2>
       <ul class="principles lab-features">
         {item.features.map((f) => <li>{f}</li>)}
       </ul>
       <p class="price lab-plan">料金：{item.plan}</p>
-      <p class="muted small">内容と料金は予定です。いただいたご意見や登録の数をもとに、作るかどうかと中身を決めます。</p>
-      {freeTools.length > 0 && <p class="small lab-free-tools">公開までのあいだ、無料で使えるツール：
+      {!live && <p class="muted small">内容と料金は予定です。いただいたご意見や登録の数をもとに、作るかどうかと中身を決めます。</p>}
+      {freeTools.length > 0 && <p class="small lab-free-tools">{live ? '登録なしで使える無料ツール：' : '公開までのあいだ、無料で使えるツール：'}
         {freeTools.map((t, i) => <>{i > 0 && '、'}<a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`lab_${item.slug}_tool_${t.slug}`}>{t.name}</a></>)}
       </p>}
       {(guides.length > 0 || mangas.length > 0) && <p class="small lab-reading">くわしく読む：
@@ -129,14 +139,18 @@ const service = {
   <section id="signup" class="section contact">
     <div class="container narrow">
       <p class="eyebrow mono">04 — Sign up</p>
-      {early ? <>
+      {live ? <>
+        <h2>無料で使いはじめる</h2>
+        <p class="muted">メールアドレスを入れると、ログイン用のリンクが届きます。パスワードもクレジットカードも要りません。無料プラン：{live.free}。</p>
+        <a href={`${live.url}/login`} class="btn btn-primary btn-lg" data-track="cta_click" data-label={`lab_${item.slug}_app_signup`}>無料で使いはじめる</a>
+      </> : <>{early ? <>
         <h2>{early.title}に申し込む</h2>
         <p class="muted">メールアドレスを登録いただくと、先行版を始めるときにご案内を1通お送りします。</p>
       </> : <>
         <h2>公開したらお知らせします</h2>
         <p class="muted">メールアドレスを登録いただくと、公開したときに1通だけお知らせします。</p>
       </>}
-      <PreSignup slug={item.slug} name={item.name} closed={item.closed} early={early ? { title: early.title, priceOptions: early.priceOptions } : undefined} />
+      <PreSignup slug={item.slug} name={item.name} closed={item.closed} early={early ? { title: early.title, priceOptions: early.priceOptions } : undefined} /></>}
     </div>
   </section>
 
@@ -146,7 +160,7 @@ const service = {
       {item.basis.length > 0 && <p class="muted small">参考にした公的な情報：
         {item.basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
       </p>}
-      <p class="muted small">{area && <><a href={u(`/${area.slug}/`)} data-track="cta_click" data-label={`lab_${item.slug}_area`}>{area.name}</a> ／ </>}<a href={u('/lab/')}>準備中のサービス一覧</a> ／ <a href={u('/#services')}>公開中・公開予定のサービス</a></p>
+      <p class="muted small">{area && <><a href={u(`/${area.slug}/`)} data-track="cta_click" data-label={`lab_${item.slug}_area`}>{area.name}</a> ／ </>}<a href={u('/lab/')}>サービスの一覧</a></p>
     </div>
   </section>
 </Base>
