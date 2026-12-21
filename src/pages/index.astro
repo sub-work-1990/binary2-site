@@ -11,16 +11,17 @@ const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
 const latest = MANGA[0]
 // 考え方（理念。見出しが一言、3点が中身）
 const CONCEPT = [
-  { title: '仕組みが、仕組みをつくる。', body: '考える、作る、届ける、直す。この繰り返しをAIと一緒に回し、人の手がほとんど要らない形でサービスを動かし続けます。' },
-  { title: '小さく生まれて、ひとりでに育つ。', body: '月額千円前後の小さなサービスから始めて、使われ方を見ながら少しずつ育てていきます。' },
-  { title: '現場の「ちょっと面倒」を減らす。', body: '法律やガイドラインで決まっている確認、書類づくり、外国語での案内。毎回同じなのに気を抜けない作業を、AIが読み取り、チェックし、言い換えます。' },
+  { icon: 'home-p1', title: '仕組みが、仕組みをつくる。', body: '考える、作る、届ける、直す。この繰り返しをAIと一緒に回し、人の手がほとんど要らない形でサービスを動かし続けます。' },
+  { icon: 'home-p2', title: '小さく生まれて、ひとりでに育つ。', body: '月額千円前後の小さなサービスから始めて、使われ方を見ながら少しずつ育てていきます。' },
+  { icon: 'home-p3', title: '現場の「ちょっと面倒」を減らす。', body: '法律やガイドラインで決まっている確認、書類づくり、外国語での案内。毎回同じなのに気を抜けない作業を、AIが読み取り、チェックし、言い換えます。' },
 ]
 ---
 <Base description="メルーソフト（MeruSoft）は、AIとWebで小さな業務課題を解くサービスをつくる少人数の開発スタジオです。準備中のサービス、事業者向けの無料ツール、サービスを作りたい方との共同開発をご案内しています。">
   <section id="top" class="home-hero">
     <div class="container home-hero-inner">
+      <div class="home-hero-text">
       <p class="home-hero-eyebrow display">MeruSoft / indie software studio</p>
-      <h1>AIとWebで、<br />小さな課題を解く<br class="sp" />サービスを。</h1>
+      <h1>AIとWebで、<br />小さな課題を解く<br />サービスを。</h1>
       <p class="home-hero-lead">
         現場の「ちょっと面倒」をAIで自動化する、小さなSaaSをつくっています。<br class="pc" />
         自社サービスの運営に加えて、サービスをつくりたい方との共同開発も。
@@ -29,6 +30,8 @@ const CONCEPT = [
         <a href="#services" class="btn btn-light" data-track="cta_click" data-label="hero_services">サービスを見る</a>
         <a href={u('/ideas/')} class="btn btn-outline-light" data-track="cta_click" data-label="hero_ideas">一緒に作りたい方へ</a>
       </div>
+      </div>
+      <img class="home-hero-art" src={u('/art/home-hero.webp')} alt="" width="960" height="702" fetchpriority="high" />
     </div>
     {latest && (
       <div class="container">
@@ -53,8 +56,8 @@ const CONCEPT = [
         <ol class="home-points">
           {CONCEPT.map((c, i) => (
             <li class="reveal">
-              <span class="home-no display">{String(i + 1).padStart(2, '0')}</span>
-              <div><h4>{c.title}</h4><p class="muted">{c.body}</p></div>
+              <img class="home-point-icon" src={u(`/art/${c.icon}.webp`)} alt="" width="96" height="96" loading="lazy" />
+              <div><span class="home-no display">{String(i + 1).padStart(2, '0')}</span><h4>{c.title}</h4><p class="muted">{c.body}</p></div>
             </li>
           ))}
         </ol>
