@@ -1,0 +1,17 @@
+{
+  "manga": "kasuhara-taisaku",
+  "posts": [
+    {
+      "date": "2027-01-02",
+      "service": "manga",
+      "text": "2026年10月から、カスハラ対策はどの会社にも義務になりました。方針を決めて伝える、相談窓口をつくる、起きたら一人で対応させない。「お客さまだからがまん」はもう通りません。漫画でまとめました。",
+      "link": false,
+      "path": "/manga/kasuhara-taisaku/",
+      "images": [
+        "/manga/kasuhara-taisaku/manga.jpg",
+        "/manga/kasuhara-taisaku/card.jpg"
+      ],
+      "video": "/manga/kasuhara-taisaku/short.mp4"
+    }
+  ]
+}

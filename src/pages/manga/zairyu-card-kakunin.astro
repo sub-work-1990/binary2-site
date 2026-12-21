@@ -1,0 +1,18 @@
+---
+// 解説漫画 第20話：外国人を雇う前の確認。データは src/data/manga/zairyu-card-kakunin.ts
+// 本文は台本 /mnt/project-files/manga/episodes/020-zairyu-card/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="zairyu-card-kakunin">
+  <p>外国人を雇うときは、働き始める前に在留カードで「働けるか」「どこまで働けるか」を確かめます。</p>
+  <h3>見る所</h3>
+  <ul>
+    <li><strong>表面の「就労制限の有無」</strong>：「就労不可」「就労制限なし」や、在留資格に基づく就労活動のみ可、などが書かれています</li>
+    <li><strong>裏面の「資格外活動許可」欄</strong>：表面が「就労不可」（留学生など）でも、ここに許可があれば働けます。<strong>原則週28時間以内</strong>で、風俗営業等では働けません。アルバイトを掛け持ちしているときは、<strong>合計で</strong>週28時間以内です</li>
+    <li>在留期間が3か月以下の人は在留カードがないので、旅券などで確かめます</li>
+  </ul>
+  <h3>知らなかったでは済まない</h3>
+  <p>不法就労させた事業主も罰せられます（不法就労助長罪）。在留カードの確認を怠るなどの過失があれば、不法就労だと知らなかったとしても処罰を免れません（出入国在留管理庁）。</p>
+  <p>雇ったあとは、在留期限の管理と、ハローワークへの「外国人雇用状況の届出」も要ります（「<a href={u('/manga/gaikokujin-todokede/')}>ハローワークにも？</a>」の回）。更新の申請がいつからできるかは、無料の「<a href={u('/tools/zairyu-koushin-kigen/')}>在留期間更新の申請はいつから？</a>」で計算できます。</p>
+</MangaFrame>

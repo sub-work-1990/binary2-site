@@ -1,0 +1,18 @@
+---
+// 解説漫画 第15話：民泊の苦情への対応。データは src/data/manga/minpaku-kujou.ts
+// 本文は台本 /mnt/project-files/manga/episodes/015-minpaku-kujou/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="minpaku-kujou">
+  <p>届け出た民泊では、周りに住む人からの苦情や問合せに、ホスト（管理業者に任せていれば管理業者）が対応します。</p>
+  <h3>対応のしかた</h3>
+  <ul>
+    <li><strong>深夜早朝を問わず常時</strong>、応対か電話で<strong>すみやかに</strong>対応します（「朝に折り返す」では足りません）</li>
+    <li>管理業者に任せている場合、現地へ駆けつけるまでの時間は<strong>30分以内が目安</strong>です（交通事情などで時間がかかる場合は60分以内）</li>
+    <li>いつ・誰から・どんな苦情だったか、どう対応したかを記録しておくと、同じことの繰り返しを防げ、管理業者とのやりとりにも使えます</li>
+  </ul>
+  <h3>起きる前に</h3>
+  <p>苦情になりやすいのは、話し声・夜の出入り・ごみの出し方です。宿泊者には、騒音を出さない・ごみの捨て方・火の扱いなどを前もって説明します（外国の方には外国語で。「<a href={u('/manga/minpaku-gaikokugo/')}>日本語の貼り紙だけで大丈夫？</a>」の回）。ごみについては「<a href={u('/manga/minpaku-gomi/')}>家のゴミと一緒でいい？</a>」の回もどうぞ。</p>
+  <p class="muted small">※ 自治体の条例で、近所への事前の説明などを求めている所もあります。届出をした自治体の案内も確かめてください。</p>
+</MangaFrame>

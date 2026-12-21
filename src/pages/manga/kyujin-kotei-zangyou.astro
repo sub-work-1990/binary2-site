@@ -1,0 +1,22 @@
+---
+// 解説漫画 第23話：求人の固定残業代の書き方。データは src/data/manga/kyujin-kotei-zangyou.ts
+// 本文は台本 /mnt/project-files/manga/episodes/023-kotei-zangyou/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="kyujin-kotei-zangyou">
+  <p>「月給30万円（残業代込み）」とだけ書いた求人は、どこまでが基本給で、何時間の残業が含まれるのかが分かりません。固定残業代制で募集するときは、次の<strong>3つをすべて</strong>書きます（厚生労働省）。</p>
+  <h3>書くこと</h3>
+  <ol>
+    <li><strong>固定残業代を除いた基本給の額</strong></li>
+    <li><strong>固定残業代に当たる労働時間数と金額などの計算方法</strong></li>
+    <li>固定残業時間を<strong>超える</strong>時間外労働・休日労働・深夜労働には、<strong>割増賃金を追加で払う</strong>こと</li>
+  </ol>
+  <h3>書き方の例</h3>
+  <ul>
+    <li>基本給（××円）（②の手当を除く額）</li>
+    <li>□□手当（時間外労働の有無にかかわらず、○時間分の時間外手当として△△円を支給）</li>
+    <li>○時間を超える時間外労働分についての割増賃金は追加で支給</li>
+  </ul>
+  <p>求人票には、ほかにも年齢制限の決まり（「<a href={u('/manga/kyujin-nenrei/')}>「35歳まで」は書ける？</a>」の回）などがあります。固定残業代の時間単価が最低賃金を下回らないかなどは、無料の「<a href={u('/tools/kotei-zangyou-kyujin/')}>固定残業代の求人票チェック</a>」で計算できます。</p>
+</MangaFrame>

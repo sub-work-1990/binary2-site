@@ -1,0 +1,21 @@
+---
+// 解説漫画 第22話：補助金の交付決定。データは src/data/manga/hojokin-jizen-chakushu.ts
+// 本文は台本 /mnt/project-files/manga/episodes/022-hojokin-jizen/script.md の「サイトのページの本文」。根拠は data の basis で確かめた範囲だけ
+import MangaFrame from '../../components/MangaFrame.astro'
+import { u } from '../../site'
+---
+<MangaFrame slug="hojokin-jizen-chakushu">
+  <p>補助金を申請すると、すぐにでも設備を買いたくなります。でも、多くの補助金では<strong>交付決定の前に発注した経費は対象外</strong>です。</p>
+  <h3>順番</h3>
+  <ol>
+    <li>申請する</li>
+    <li>採択される（「選ばれた」という知らせ）</li>
+    <li><strong>交付決定</strong>を受ける（ここで「この経費に出します」が決まる）</li>
+    <li>交付決定の日以降に、<strong>契約（発注）→ 納品・検収 → 支払い</strong></li>
+    <li>実績を報告して、補助金を受け取る（後払い）</li>
+  </ol>
+  <p>たとえば中小企業新事業進出促進補助金（第4回の公募要領）は「事前着手の禁止」として、交付決定日より前に契約（発注）などをした経費は補助の対象にならないとしています。支払いも、補助事業の期間内に済ませたものに限られます。</p>
+  <h3>例外もある</h3>
+  <p>条件つきで交付決定の前の発注を認める仕組み（事前着手の届出など）を設けた補助金もあります。扱いは補助金ごと・公募の回ごとに違うので、<strong>必ず公募要領</strong>で確かめてください。</p>
+  <p>補助金の探し方は記事「<a href={u('/guides/hojokin-sagashikata/')}>補助金の探し方</a>」にもまとめています。</p>
+</MangaFrame>
