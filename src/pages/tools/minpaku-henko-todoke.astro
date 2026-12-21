@@ -12,6 +12,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       <p class="mh-group">届け出た事項が変わる</p>
       <label><input type="checkbox" name="mh-item" value="name" /> 事業者の氏名・名称・住所が変わった（引っ越し・結婚・商号の変更など）</label>
       <label><input type="checkbox" name="mh-item" value="officer" /> 法人の役員が変わった</label>
+      <label><input type="checkbox" name="mh-item" value="guardian" /> 事業者が未成年で、法定代理人（親など）の氏名・住所が変わった・法定代理人が替わった</label>
       <label><input type="checkbox" name="mh-item" value="office" /> 営業所・事務所を設けた・移した</label>
       <label><input type="checkbox" name="mh-item" value="contact" /> 届け出た連絡先（電話番号など）が変わった</label>
       <label><input type="checkbox" name="mh-item" value="size" /> 宿泊室の数・面積など住宅の規模が変わる（増築・間取りの変更・貸す部屋の増減）</label>
@@ -76,6 +77,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
   const LABEL: Record<string, string> = {
     name: '事業者の氏名・名称・住所',
     officer: '法人の役員',
+    guardian: '未成年の事業者の法定代理人',
     office: '営業所・事務所',
     contact: '連絡先',
     size: '住宅の規模',
@@ -114,7 +116,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
         </ul></div>`)
     }
 
-    const within = ['name', 'officer', 'office', 'contact', 'size', 'toAbsent', 'toPresent'].filter((k) => items.has(k))
+    const within = ['name', 'officer', 'guardian', 'office', 'contact', 'size', 'toAbsent', 'toPresent'].filter((k) => items.has(k))
     if (within.length) {
       const fire = items.has('size') || items.has('toAbsent') || items.has('toPresent')
       cards.push(`<div class="mh-card"><h3>30日以内の変更届：${within.map((k) => LABEL[k]).join('・')}</h3>
@@ -123,6 +125,8 @@ import ToolFrame from '../../components/ToolFrame.astro'
           <li>届け出た事項が変わったら、その日から30日以内に変更の届出をします（住宅宿泊事業法第3条第4項）。原則として民泊制度運営システムから出します。</li>
           ${within.includes('name') ? '<li>事業者の住所の変更は、ここ（30日以内の変更届）です。民泊をする住宅そのものが変わるときは、変更届ではなく新規の届出です。</li>' : ''}
           ${fire ? '<li><strong>消防と保健所に先に相談</strong>：住宅の規模の変更と、家主が不在になる・不在でなくなる変更は、名古屋市では消防法令適合通知書の提出が要るとしています。家主が不在になるかと宿泊室の床面積で、要る消防用設備（自動火災報知設備など）が変わるためです。工事や切り替えの前に、消防署と住宅のある自治体の民泊の窓口に相談してください。</li>' : ''}
+          ${items.has('size') ? '<li>居室の数が5室を超えるようになると、家主が住んでいても住宅宿泊管理業者への委託が必要です（法第11条第1項第1号、観光庁「住宅宿泊管理業務の委託」）。委託する管理業者の事項は、変える前に届け出ます。</li>' : ''}
+          ${items.has('toPresent') && !items.has('kanri') ? '<li>家主が住む形にして管理業者への委託をやめるなら、委託の事項が変わるので、やめる前に届け出るのが確実です（法第3条第4項「あらかじめ」）。委託を続けるなら、委託の届出は変わりません。</li>' : ''}
           ${items.has('size') ? '<li>図面（宿泊室・居室の面積や数）が変わるときは、名古屋市では前もって保健センターに相談するよう求めています。</li>' : ''}
           <li>関係する添付書類の中身が変わったら、変更後の書類も一緒に出します。</li>
           <li>出さない・うその届出は${FINE_CHANGE}の対象です。</li>
@@ -149,9 +153,9 @@ import ToolFrame from '../../components/ToolFrame.astro'
     }
 
     const close: string[] = []
-    if (items.has('haishi')) close.push('<li>事業をやめたときは、事業者本人が、やめた日から30日以内に出します。</li>')
+    if (items.has('haishi')) close.push('<li>事業をやめたときは、個人の事業者は本人が、法人はその法人を代表する役員が、やめた日から30日以内に出します。</li>')
     if (items.has('death')) close.push('<li>事業者（個人）が亡くなったときは、相続人が、亡くなったことを<strong>知った日</strong>から30日以内に出します。</li>')
-    if (items.has('corp')) close.push('<li>法人が合併で消えたときは合併後の法人の役員、破産で解散したときは破産管財人、そのほかの解散は清算人が、その日から30日以内に出します。</li>')
+    if (items.has('corp')) close.push('<li>法人が合併で消えたときは、消えた法人を代表する役員だった人、破産で解散したときは破産管財人、そのほかの解散は清算人が、その日から30日以内に出します。</li>')
     if (close.length || items.has('move')) {
       cards.push(`<div class="mh-card"><h3>廃業等の届出（30日以内）</h3>
         <p><strong>${fmt(limit30)}まで</strong>　${leftText(limit30)}</p>
@@ -171,6 +175,10 @@ import ToolFrame from '../../components/ToolFrame.astro'
           <li>持っていくもの：届出番号、届け出た内容の控え、変えたいことのメモと日付、図面（間取りが変わるなら）、管理受託契約書や賃貸借契約書（関係するなら）。</li>
           <li>届出の期限は「変わった日から30日以内」か、管理業者の変更なら「変える前」です。迷っている間に期限が過ぎないよう、早めに相談します。</li>
         </ul></div>`)
+    }
+
+    if (items.has('death') && items.size > 1) {
+      cards.push('<p class="muted small">亡くなった場合の期限は、亡くなったことを知った日から数えます。ほかの変更と日付が違うときは、それぞれの日を入れて計算し直してください。</p>')
     }
 
     out.innerHTML = `${cards.join('')}<p class="muted small">期限の日が土日・祝日に当たるときの扱いは窓口で確かめ、前の開庁日までに出すと確実です。手続きの振り分けの参考です。個別の当てはめは、住宅のある自治体の民泊の窓口で確かめてください。</p>`
