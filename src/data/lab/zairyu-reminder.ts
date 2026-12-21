@@ -17,7 +17,7 @@ export default {
     '満了日までに更新を申請したと登録すると、特例期間の終わり（満了日から2か月後。その前に結果が出ればその日まで）を期限として知らせる',
     'カードの真偽は判定しない（出入国在留管理庁の読み取りアプリの使い方を案内）',
   ],
-  plan: '無料プランあり（スタッフ2人まで・予定）・月額980円（スタッフ20人まで・予定）',
+  plan: '無料プランあり（スタッフ2人まで・予定）・月額2,980円（スタッフ20人まで・予定）',
   basis: [
     { label: '出入国在留管理庁「在留期間更新許可申請」（特例期間）', url: 'https://www.moj.go.jp/isa/applications/procedures/16-3.html' },
     { label: '厚生労働省「外国人雇用状況の届出について」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/gaikokujin/todokede' },

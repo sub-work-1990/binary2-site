@@ -17,7 +17,7 @@ export default {
     'e-Gov に出た意見募集・結果公示から、キーワードに合うものを毎朝メールで',
     '何が変わるのかをAIが3文で要約（有料プラン・予定）',
   ],
-  plan: '無料プランあり（予定）・月額980円（税込・予定）',
+  plan: '無料プランあり（予定）・月額2,980円（税込・予定）',
   basis: [{ label: 'e-Gov パブリック・コメント', url: 'https://public-comment.e-gov.go.jp/' }],
   startedAt: '2026-12-16',
   order: 7,

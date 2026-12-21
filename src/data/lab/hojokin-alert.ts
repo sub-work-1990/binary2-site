@@ -16,7 +16,7 @@ export default {
     'AI が会社の情報と照らして合いそうなものだけを選び、対象・補助率・上限額・締切を短く要約してメール',
     '締切の2週間前にもう一度お知らせ',
   ],
-  plan: '月額980円（予定）・無料プランあり（予定）',
+  plan: '月額1,980円（予定）・無料プランあり（予定）',
   basis: [
     { label: 'デジタル庁「jGrants API」', url: 'https://developers.digital.go.jp/documents/jgrants/api/' },
   ],
