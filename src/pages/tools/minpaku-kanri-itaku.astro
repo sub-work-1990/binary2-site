@@ -62,7 +62,6 @@ import ToolFrame from '../../components/ToolFrame.astro'
   .mk-box label { overflow-wrap: anywhere; }
   :global(#mk-result .mk-ok) { color: #1d6b3a; font-weight: 600; }
   :global(#mk-result .mk-ng) { color: #b3261e; font-weight: 600; }
-  :global(#mk-result .mk-ask) { color: #8a5a00; font-weight: 600; }
   :global(#mk-result .mk-card) { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; margin: 0 0 0.75rem; overflow-wrap: anywhere; }
   :global(#mk-result .mk-card h3) { font-size: 1rem; margin: 0 0 0.4rem; }
   :global(#mk-result .mk-card ul) { margin: 0.3rem 0 0; padding-left: 1.2rem; }
@@ -80,6 +79,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     const n = Number(v)
     return v !== '' && Number.isInteger(n) && n >= 1 ? n : null
   }
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const card = (title: string, items: string[]) => `<div class="mk-card"><h3>${title}</h3><ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul></div>`
 
   // 別の自宅にいるときだけ、場所・騒音・合計の質問を出す
@@ -154,7 +154,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
         '委託しても、2か月ごとの定期報告（法第14条）の義務は事業者に残ります。',
       ]))
     } else if (ask.length) {
-      cards.push('<p><span class="mk-ask">この入力だけでは決められません。泊め始める前に、窓口で確かめてください。</span></p>')
+      cards.push(noJudge('<strong>この入力だけでは、委託が必要かを決められません。</strong>泊め始める前に、窓口で確かめてください。'))
       cards.push(card('確かめること', [...ask, desk, '確かめるまでは「委託は必要ない」と考えないでください。必要なのに委託しないと、50万円以下の罰金の対象です（法第75条）。']))
     } else {
       cards.push('<p><span class="mk-ok">自分で管理できる見込みです（この入力の場合）。</span></p>')

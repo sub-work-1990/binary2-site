@@ -264,7 +264,7 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .contact-form label.check input { margin-top: 6px; padding: 0; }
 
 /* 無料ツール（/tools/） */
-.tool-body { margin: 28px 0; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-alt); }
+.tool-body { margin: 16px 0 20px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-alt); }
 .tool-label { display: block; font-weight: 600; margin-bottom: 8px; }
 .tool-body textarea { width: 100%; font: inherit; font-family: ui-monospace, monospace; padding: 10px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; }
 .tool-result h2 { font-size: 1rem; margin: 24px 0 8px; }
@@ -272,6 +272,15 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .tool-result th, .tool-result td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
 .tool-result th:nth-child(2), .tool-result td:nth-child(2) { white-space: nowrap; }
 .tool-errors { color: #b42318; font-size: .9rem; }
+.tool-body[hidden], .tool-nojudge[hidden] { display: none; }
+.tool-scope { margin: 24px 0 0; font-size: .92rem; }
+.tool-scope p { margin: 0 0 6px; }
+.tool-scope ul { margin: 0 0 8px; padding-left: 1.3em; list-style: disc; }
+.tool-scope label + p { margin: 6px 0 0; }
+.tool-scope label { display: inline-block; font-weight: 600; }
+.tool-nojudge { margin: 16px 0; padding: 12px 16px; border: 1px solid #e5c77a; border-left: 4px solid #d19a1a; border-radius: 8px; background: #fffaf0; overflow-wrap: anywhere; }
+.tool-nojudge p { margin: 0 0 6px; }
+.tool-nojudge p:last-child { margin-bottom: 0; }
 .tool-related { margin: 8px 0 20px; }
 .tool-reading { margin: 0 0 20px; }
 .tool-reading a { color: var(--accent); text-decoration: underline; }

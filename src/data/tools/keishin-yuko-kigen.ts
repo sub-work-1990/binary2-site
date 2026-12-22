@@ -22,5 +22,8 @@ export default {
     { label: '長崎市 入札参加資格審査申請の資料（決算日と経審の有効期限の例）', url: 'https://www.city.nagasaki.lg.jp/uploaded/attachment/67375.pdf' },
     { label: '三重県「決算変更届の提出について」（決算終了後4か月以内・建設業法11条2項）', url: 'https://www.pref.mie.lg.jp/KENGYO/HP/m0158300122.htm' },
   ],
+  outOfScope: '合併・会社分割・事業譲渡があった会社／決算期を変えた年度／災害などの特例を受けている場合',
+  ask: '発注機関と、経審の窓口（許可を受けた国土交通省の地方整備局や都道府県）',
+  checkedAt: '2026-12-21',
   startedAt: '2026-12-21',
 } satisfies ToolItem

@@ -18,6 +18,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       <legend>雇用保険</legend>
       <label><input type="radio" name="gt-ins" value="yes" checked /> 入る（週20時間以上・31日以上の雇用見込み）</label>
       <label><input type="radio" name="gt-ins" value="no" /> 入らない（週20時間未満・短期間・昼間の学生など）</label>
+      <label><input type="radio" name="gt-ins" value="unsure" /> 迷う・分からない</label>
     </fieldset>
 
     <label class="tool-label" for="gt-status">在留資格など</label>
@@ -25,6 +26,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       <option value="normal">在留カードを持つ人（技術・人文知識・国際業務、特定技能、留学、家族滞在、永住者など）</option>
       <option value="tokubetsu">特別永住者（特別永住者証明書を持つ人）</option>
       <option value="gaiko">在留資格「外交」「公用」</option>
+      <option value="unsure">分からない（在留カードなどをまだ見ていない）</option>
     </select>
   </div>
   <button type="button" class="btn btn-primary btn-sm" id="gt-calc">期限を出す</button>
@@ -52,6 +54,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
   const parse = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00Z') : null)
   const W = ['日', '月', '火', '水', '木', '金', '土']
   const fmt = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const today = () => {
     const n = new Date()
     return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))
@@ -66,10 +69,15 @@ import ToolFrame from '../../components/ToolFrame.astro'
   $('gt-calc').addEventListener('click', () => {
     const out = $('gt-result')
     const d = parse($<HTMLInputElement>('gt-date').value)
+    const status = $<HTMLSelectElement>('gt-status').value
+    if (status === 'unsure') {
+      out.innerHTML = noJudge('在留資格が分からないと、届出が要る人かどうかを決められません。外国人の方なら、在留カードかパスポートを見せてもらい、選び直してください。名前や言葉から外国人と分からない人にまで、確かめる必要はありません（厚生労働省Q&amp;A 問1）。特別永住者と、在留資格「外交」「公用」の人のほかは、届出が必要です。')
+      return
+    }
     if (!d) { out.innerHTML = '<p class="gt-ng">日付を入れてください。</p>'; return }
     const leave = (document.querySelector('input[name="gt-kind"]:checked') as HTMLInputElement).value === 'leave'
-    const ins = (document.querySelector('input[name="gt-ins"]:checked') as HTMLInputElement).value === 'yes'
-    const status = $<HTMLSelectElement>('gt-status').value
+    const insValue = (document.querySelector('input[name="gt-ins"]:checked') as HTMLInputElement).value
+    const ins = insValue === 'yes'
 
     if (status !== 'normal') {
       const who = status === 'tokubetsu' ? '特別永住者' : '在留資格「外交」「公用」の人'
@@ -79,6 +87,14 @@ import ToolFrame from '../../components/ToolFrame.astro'
     }
 
     const y = d.getUTCFullYear(), m = d.getUTCMonth()
+    if (insValue === 'unsure') {
+      // 雇用保険に入る人の期限のほうが必ず早い（翌月10日＜翌月末日、離職日＋10日＜翌月末日）
+      const early = leave ? new Date(d.getTime() + LEAVE_DAYS * DAY) : new Date(Date.UTC(y, m + 1, HIRE_DAY))
+      const late = new Date(Date.UTC(y, m + 2, 0))
+      out.innerHTML = noJudge(`雇用保険に入る人かどうかで、期限と出す書類が変わります。入る人なら <strong>${fmt(early)}</strong> まで（雇用保険の資格${leave ? '喪失届' : '取得届'}）、入らない人なら ${fmt(late)} まで（様式第3号）です。${early.getTime() < today().getTime() ? `早いほうの ${fmt(early)} はもう過ぎています。入る人なら、気づいた時点で、できるだけ早く届け出てください。` : `早いほうの ${fmt(early)} に間に合うように、入るかどうかを確かめてください。`}`)
+      ;(window as any).b2ToolUse?.()
+      return
+    }
     let limit: Date
     let rule: string
     let form: string

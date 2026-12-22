@@ -115,6 +115,7 @@ const KINDS = [
   type Row = { kind: string; name: string; price: string; yen: number | null; unit: string; min: string; menu: boolean; listed: boolean; zeinuki: boolean }
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const yenText = (n: number) => `${n.toLocaleString('ja-JP')}円`
   function toYen(s: string): number | null {
     const t = s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[,，円¥￥\s]/g, '')
@@ -240,7 +241,7 @@ const KINDS = [
     }
 
     let html = ''
-    html += must.length ? `<h2>直したほうがよいこと（${must.length}件）</h2><ul>${must.map((s) => `<li>${s}</li>`).join('')}</ul>` : '<h2>直したほうがよいこと</h2><p>見つかりませんでした。</p>'
+    html += must.length ? `<h2>直したほうがよいこと（${must.length}件）</h2><ul>${must.map((s) => `<li>${s}</li>`).join('')}</ul>` : '<h2>直したほうがよいこと</h2>' + noJudge('入れた答えの範囲では見つかりませんでした。ただし、それだけでは料金の表示に問題がないとは言えません。都道府県の条例の決まりや、料金表の実物の見やすさまでは見ていません。')
     if (better.length) html += `<h2>分かりやすくするために（${better.length}件）</h2><ul>${better.map((s) => `<li>${s}</li>`).join('')}</ul>`
     if (ok.length) html += `<h2>できていること</h2><ul>${ok.map((s) => `<li>${s}</li>`).join('')}</ul>`
     html += '<p class="muted small">外国人のお客様が来るお店では、日本語の料金表だけだと伝わらないことがあります。下の案内から、多言語の料金ページの準備中のサービスを見られます。</p>'

@@ -67,6 +67,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     const n = new Date()
     return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))
   }
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const leftText = (limit: Date) => {
     const left = Math.round((limit.getTime() - today().getTime()) / DAY)
     if (left < 0) return `<span class="mh-ng">期限を${-left}日過ぎています。気づいた時点で、できるだけ早く出してください。</span>`
@@ -169,9 +170,9 @@ import ToolFrame from '../../components/ToolFrame.astro'
     }
 
     if (items.has('unsure')) {
-      cards.push(`<div class="mh-card"><h3>迷う変更は窓口へ（ここでは判定しません）</h3>
+      cards.push(noJudge('どれに当たるか分からない変更は、変える前に窓口へ相談してください。「何も出さなくてよい」という意味ではありません。'))
+      cards.push(`<div class="mh-card"><h3>迷う変更を相談するとき</h3>
         <ul>
-          <li>住宅のある自治体の民泊の窓口（保健所・保健センター・観光の担当など）に、変える前に相談してください。</li>
           <li>持っていくもの：届出番号、届け出た内容の控え、変えたいことのメモと日付、図面（間取りが変わるなら）、管理受託契約書や賃貸借契約書（関係するなら）。</li>
           <li>届出の期限は「変わった日から30日以内」か、管理業者の変更なら「変える前」です。迷っている間に期限が過ぎないよう、早めに相談します。</li>
         </ul></div>`)

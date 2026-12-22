@@ -15,6 +15,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       <option value="long">6か月以上（1年・3年・5年など）</option>
       <option value="short">30日を超えて6か月未満（3か月など）</option>
       <option value="30">30日以下</option>
+      <option value="unsure">分からない</option>
     </select>
 
     <fieldset class="zk-box">
@@ -54,6 +55,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
   const W = ['日', '月', '火', '水', '木', '金', '土']
   const fmt = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`
   const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const today = () => {
     const n = new Date()
     return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))
@@ -89,6 +91,12 @@ import ToolFrame from '../../components/ToolFrame.astro'
     if (applied && !a) { out.innerHTML = '<p class="zk-ng">申請した日を入れてください。</p>'; return }
     const t = today()
     if (a && a.getTime() > t.getTime()) { out.innerHTML = '<p class="zk-ng">申請した日が今日より後になっています。まだ申請していないときは「まだしていない」を選んでください。</p>'; return }
+
+    if (len === 'unsure') {
+      out.innerHTML = noJudge(`在留期間の長さが分からないと、申請を出せる時期と、特例期間の対象になるか（30日以下の人は対象外）を決められません。在留カードの「在留期間」の欄を見て、選び直してください。どの長さでも、更新の申請は満了日（${fmt(d)}）までに出します。${days(t, d) < 0 && !applied ? `もう${-days(t, d)}日過ぎているので、すぐに相談してください。` : ''}${a && a.getTime() > d.getTime() ? `申請した日（${fmt(a)}）が満了日より後です。満了日を過ぎてからの申請は特例期間に当たらないので、すぐに相談してください。` : ''}`)
+      ;(window as any).b2ToolUse?.()
+      return
+    }
 
     const end = tokureiEnd(d)
     const start = shift(d, -APPLY_MONTHS)
