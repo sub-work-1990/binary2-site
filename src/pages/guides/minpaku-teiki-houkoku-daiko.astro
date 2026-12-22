@@ -1,0 +1,143 @@
+---
+// 読みもの（購入検討者向け）：民泊の定期報告を「自分で・ツール・代行」のどれにするか。料金と、件数ごとの年間の費用・元が取れる時間の計算。
+// 料金は各事務所・各社の公式ページで見た事実だけ（2026-12-22 確認）。順位・おすすめは付けない。料金を変えたら CHECKED_AT と表・計算の値を一緒に直す。
+// 自社の民泊の定期報告アシストは「ツール」の1つなので、最初にそれを断る。行政書士法の当てはめは言い切らない。
+import GuideFrame from '../../components/GuideFrame.astro'
+import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2026年12月22日'
+const REPORTS_PER_YEAR = 6 // 偶数月の15日（住宅宿泊事業法施行規則第12条）
+const HOURLY = 2_000 // 自分の時給の仮の値
+const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
+const PROPERTIES = [1, 3]
+// 代行：1施設・1回の料金（税込）
+const AGENT_FEES = [4_000, 8_000, 22_000]
+const agentRows = AGENT_FEES.map((fee) => ({ fee, year: PROPERTIES.map((n) => fee * REPORTS_PER_YEAR * n), hours: fee / HOURLY }))
+---
+<GuideFrame slug="minpaku-teiki-houkoku-daiko">
+  <MinpakuDeadline />
+  <p>民泊（住宅宿泊事業）の定期報告を行政書士に頼むと、料金を公開している事務所では<strong>1施設・1回あたり4,000円〜22,000円ほど</strong>でした。報告は年6回なので、1施設で年24,000円〜132,000円ほどです。自分で出せば手数料はかからず、数える部分だけを無料〜月2,000円ほどのツールに任せる方法もあります。</p>
+  <p>どれが合うかは、件数と「1回に何時間かかっているか」でほぼ決まります。先に目安を書きます。</p>
+  <ul>
+    <li><strong>1件で、予約がひと月に数組</strong>：自分で出すか、無料のツールで足りることが多いはずです。</li>
+    <li><strong>2〜3件、または予約サイトが複数</strong>：数えるところをツールに任せ、提出は自分でします（4件以上は、件数の多いプランがあるツールか代行が候補です）。</li>
+    <li><strong>締切を何度も過ぎている・システムの操作に手が回らない</strong>：提出まで頼める行政書士の代行が候補です。</li>
+  </ul>
+  <p class="muted small">お断り：この記事を書いているメルーソフトは、下の「ツール」の1つ「民泊の定期報告アシスト」を運営していて、記事の中と最後に案内があります。そのため順位やおすすめは付けず、無料のものも含めて、各社の公式ページで確かめた事実を並べました（{CHECKED_AT}確認）。頼む前に、公式ページで今の料金を確かめてください。</p>
+
+  <h2>1. 3つの方法で、だれが何をするか</h2>
+  <p>定期報告の仕事は、「名簿を付ける」「2か月分を数える」「システムに入れて出す」の3つに分かれます。料金の差は、どこまで任せるかの差です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th></th><th>名簿を付ける</th><th>2か月分を数える</th><th>システムに入れて出す</th></tr>
+      <tr><td>自分で</td><td>自分</td><td>自分</td><td>自分</td></tr>
+      <tr><td>ツール</td><td>自分（ゲストに入力してもらうものもある）</td><td>ツール</td><td>自分（数字を写すか、CSVをアップロード）</td></tr>
+      <tr><td>行政書士の代行</td><td>自分（台帳の写しを渡す）</td><td>行政書士</td><td>行政書士</td></tr>
+    </table>
+  </div>
+  <p><strong>代行を頼んでも、宿泊者名簿は手元に要ります。</strong>数字の元になるのが名簿だからです。付け方は<a href={u('/guides/minpaku-shukuhakusha-meibo/')}>宿泊者名簿の書き方</a>にまとめています。なお、管理業者に委託している住宅では、名簿を備える決まりは管理業者にもかかります（同法第36条）。表の「自分」は、自分で管理している場合です。</p>
+  <p>また、報告の義務を負うのは、どの方法でも届け出た<strong>住宅宿泊事業者</strong>です（住宅宿泊事業法第14条）。頼んだ相手が出し忘れないよう、提出した日の連絡と控えをもらう約束にしておくと安心です。</p>
+
+  <h2>2. 代行の料金（公式ページで確認）</h2>
+  <p>定期報告の代行の料金を公開している事務所は多くありません。民泊を扱う事務所の料金ページを検索して回り、定期報告の金額を見つけられたのは次の4つでした。1回あたりの額が低い順で、おすすめの順ではありません。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>事務所</th><th>料金（税込）</th><th>条件</th></tr>
+      <tr><td><a href="https://mori-h.com/minpaku-host01/" rel="noopener">森広志行政書士事務所</a></td><td>1施設・1回 4,000円（2か月の営業日が30日未満）、8,000円（30日以上）</td><td>台帳の写しを渡すと作成・提出。忙しい時期だけの依頼もできる</td></tr>
+      <tr><td><a href="https://moriyama-minpaku.com/" rel="noopener">森山行政書士事務所</a></td><td>月額顧問 5,500円（2か月で11,000円）</td><td>大阪市内の施設が対象。住宅宿泊事業は定期報告の提出を含む。数字は自分がExcelで渡す</td></tr>
+      <tr><td><a href="https://officetachi.com/service/" rel="noopener">たち行政書士事務所</a>（東京都目黒区）</td><td>1物件・1回 22,000円（税抜20,000円）</td><td>定期報告は1回・1物件あたりの料金</td></tr>
+      <tr><td><a href="https://matsuyama-legal.com/price/" rel="noopener">マツヤマ行政書士事務所</a>（東京都港区）</td><td>1施設・1回 22,000円から</td><td>台帳を送るとオンラインの報告を代行。表示の金額は目安</td></tr>
+    </table>
+  </div>
+  <p>同じ「定期報告の代行」でも5倍ほどの開きがあります。<strong>数えるところから頼めるのか、数字は自分で出すのか</strong>が事務所で違うので、金額だけで比べないようにします。</p>
+
+  <h3>管理業者に委託している人は、まず契約書を見る</h3>
+  <p>家主不在型などで住宅宿泊管理業者に委託しているなら、数字はすでに届いているかもしれません。国が示した標準契約書の案（見直しの検討のときの資料）には、管理業者が偶数月の<strong>7日まで</strong>に、前の2か月の宿泊日数・宿泊者数・延べ宿泊者数・国籍別の内訳を事業者へ報告する条文があります（第9条）。この報告を受けていれば、残りは15日までに自分でシステムに入れるだけです。</p>
+  <p>一方、管理の委託料が安いプランでは、名簿や定期報告が含まれないことがあります。たとえば<a href="https://mosva.jp/minpaku-kanri" rel="noopener">MOSVAの月990円（税込）のプラン</a>は、宿泊者名簿・定期報告・ゲストの案内をオーナー自身が行うと書かれています（ほかに初回登録料11,000円）。ただ、委託した住宅の名簿は管理業者にも備える決まりがあるので、名簿をだれがどう備えるかは、管理業者と自治体に確かめておきます。契約書の「報告」の条と、業務の範囲の表を確かめてください。</p>
+
+  <h3>「代行します」と言われたら、だれが作って出すのかを聞く</h3>
+  <p>行政書士や行政書士法人でない人が、報酬をもらって官公署に出す書類の作成を仕事にすることは、行政書士法で制限されています（ほかの法律に定めがある場合などを除く）。2026年1月1日に施行された改正では、第19条に<strong>「いかなる名目によるかを問わず報酬を得て」</strong>という言葉が入り、報酬の呼び名を変えても同じだという趣旨がはっきりしました。</p>
+  <p>どのサービスがこれに当たるかは、契約の中身によります。この記事では判断できないので、管理業者や運営代行の会社に提出まで頼むときは、次を聞いておくのが安全です。</p>
+  <ul>
+    <li>報告を作って出すのは、行政書士か。その人の氏名と事務所の名前</li>
+    <li>会社がするのは「数字の集計と連絡」までで、提出は自分がするのか</li>
+  </ul>
+  <p class="muted small">はっきりしないときは、都道府県の行政書士会か、届出先の自治体に確かめてください。</p>
+
+  <h2>3. ツールの料金（公式ページで確認）</h2>
+  <p>ツールは数える手間を減らすもので、提出は自分でします。有料のものは、1件で使うときの料金が低い順です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>ツール</th><th>料金</th><th>できること・合う人</th></tr>
+      <tr><td><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html" rel="noopener">電子宿泊者名簿</a>（観光庁のソフト）</td><td>観光庁のサイトからダウンロード（料金の記載なし）</td><td>名簿を入れておくと、システムに上げるCSVを作れる。Windows 10・11のパソコン用</td></tr>
+      <tr><td><a href="https://www.gominpaku.com/" rel="noopener">GO MINPAKU</a></td><td>無料</td><td>予約ごとのリンクからゲスト本人が入力し、名簿と提出用のCSVができる。これからの予約を最初から集めたい人に</td></tr>
+      <tr><td><a href="https://fireinbelly.com/minpaku-host-compliance/" rel="noopener">民泊コンプラ</a></td><td>1,500円の買い切り</td><td>iPhone・iPadのアプリ。名簿と2か月の集計。データは端末の中だけに保存</td></tr>
+      <tr><td><a href="https://minpaku-hub.jp/" rel="noopener">MinHub</a></td><td>4施設まで月200円、4施設ごとに＋200円（最初の7日間は無料）</td><td>宿泊者名簿のCSVと、報告の期限の管理。管理画面の見本に宿泊日数・宿泊者数・外国籍の人数の表示あり（延べ宿泊者数の集計は記載が見当たらず）。予約の自動の取り込みはBeds24だけ</td></tr>
+      <tr><td><a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-teiki-houkoku-daiko_inline">民泊の定期報告アシスト</a>（メルーソフト）</td><td>1件まで無料、3件まで月1,980円（税込）</td><td>予約サイトの一覧を貼ると4項目を集計（AIの読み取りは無料で月3回、有料で月30回まで）。ゲストに入力を頼まない。締切と年180日をメールで知らせる。国籍は予約ごとに自分で選ぶ。名簿は作れず、4件以上は使えない</td></tr>
+      <tr><td><a href="https://kimchee.io/ja/japan-guest-register" rel="noopener">kimchee</a></td><td>民泊は1室 月1,980円（最初の1か月は無料）</td><td>予約サイトの在庫をまとめる宿泊管理システム。提出用のCSVを書き出せる</td></tr>
+    </table>
+  </div>
+  <p class="muted small">MinHub・kimcheeのページには、税込か税抜かの記載が見当たりませんでした。</p>
+  <p>選ぶときの分かれ目は、<strong>数字の元が今どこにあるか</strong>です。</p>
+  <ul>
+    <li><strong>紙やExcelの名簿がある</strong>：名簿から数えるほうが早く、国籍の内訳もそのまま出せます。</li>
+    <li><strong>予約サイトの一覧しかない</strong>：一覧を取り込めるものを選びます。予約の人数と実際に泊まった人数の違いと、国籍は、名簿と照らして直します。</li>
+    <li><strong>これから記録を始める</strong>：ゲスト本人に入力してもらう形なら、名簿と集計がまとめて済みます。</li>
+  </ul>
+
+  <h2>4. 件数ごとの年間の費用と、元が取れる時間</h2>
+  <p>代行の料金を、年6回と件数で掛けた表です。右の列は、代行のほうが得になる「1施設・1回あたりの自分の作業時間」です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>代行の料金（1施設・1回）</th>{PROPERTIES.map((n) => <th>{n}件の年額</th>)}<th>元が取れる作業時間</th></tr>
+      {agentRows.map((r) => <tr><td>{yen(r.fee)}</td>{r.year.map((y) => <td>{yen(y)}</td>)}<td>1回 {r.hours}時間を超えるとき</td></tr>)}
+    </table>
+  </div>
+  <p class="muted small">式は「代行の料金 ÷ 自分の時給」。時給を{yen(HOURLY)}と仮に置いたので、自分の数字に置き換えてください。名簿を付ける時間と台帳を渡す時間は代行でも残るので、数えて入力する時間だけを比べます。件数の割引は入れていません。</p>
+  <p>例：3件を持っていて、数えて入力するのに1件40分かかる人の場合。1回に2時間、年12時間で、時給{yen(HOURLY)}なら24,000円分です。4,000円の代行（年72,000円）は割高で、月1,980円のツール（年23,760円）でもほぼ同じ、つまり<strong>時間だけを見れば、自分で出すか、無料・低価格のツールで十分</strong>という計算になります。</p>
+  <p>それでも有料に意味があるのは、時間のほかに次を避けたいときです。</p>
+  <ul>
+    <li><strong>出し忘れ</strong>：報告をしない・うその報告をすると、30万円以下の罰金の対象とされています（埼玉県の案内）。業務改善命令や業務停止命令などの行政処分もあり、観光庁によると、法の施行から令和7年度までの行政処分は累計214件で、そのうち<strong>205件が定期報告の義務違反</strong>でした。</li>
+    <li><strong>数え間違い</strong>：一度出した報告は自分では直せず、自治体の担当者への連絡が要ります（観光庁のQA）。</li>
+    <li><strong>年180日の超過</strong>：2か月ごとの日数を足していないと、上限に近づいたことに気づくのが遅れます。</li>
+  </ul>
+
+  <h2>5. 2月15日の締切に間に合わせる段取り</h2>
+  <p>次の2月の報告（12月・1月分）を例に、逆から並べます。15日に自分で出せるとは限らないので、1週間前を目標にします。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>いつまで</th><th>自分で・ツール</th><th>代行に頼む</th></tr>
+      <tr><td>1月中</td><td>民泊制度運営システムにログインできるか試す。12月分だけ先に数える</td><td>見積もりを取り、必要な資料と受付の締切を聞く。12月分の名簿の抜けを埋める</td></tr>
+      <tr><td>2月1日〜3日</td><td>1月分を数え、12月分と足す</td><td>1月分の名簿を足して、台帳の写しを渡す</td></tr>
+      <tr><td>2月7日ごろ</td><td>管理業者に委託している人は、届いた数字と照らす。システムに入れて出す</td><td>できた数字を名簿と照らして返事をする</td></tr>
+      <tr><td>2月15日</td><td colspan="2">締切。提出した画面か控えを保存し、年度（4月1日の正午から）の日数の合計も書き足す</td></tr>
+    </table>
+  </div>
+  <p>4項目の数え方と例、0件のときの出し方は<a href={u('/guides/minpaku-teiki-houkoku/')}>民泊の定期報告のやり方</a>に、日数だけを数える道具は<a href={u('/tools/minpaku-180/')} data-track="cta_click" data-label="guide_minpaku-teiki-houkoku-daiko_tool-inline">民泊の年180日カウンター</a>（無料）にあります。</p>
+
+  <h2>6. 代行を頼む前に聞くこと</h2>
+  <ul>
+    <li>料金は1施設・1回ごとか、月額か。税込か。宿泊が0件の回も同じ額か</li>
+    <li>数えるところから頼めるか。渡すのは名簿の写しか、集計した数字か</li>
+    <li>宿泊者の氏名や旅券番号を渡すことになるか。渡し方・保管・消す時期（数えるのに要らない項目は隠して渡せるか）</li>
+    <li>民泊制度運営システムのIDはどう扱うか（届出などの手続きについての青森県の案内〈平成30年3月時点〉では、代理人が手続きするときも届出者に発行されたIDを使い、システムからのメールは届出者に届きます）</li>
+    <li>委任状が要るか。届出先の自治体で代理の提出を受け付けているか</li>
+    <li>資料を渡す締切と、提出した日の連絡・控えの有無</li>
+    <li>数字に誤りが見つかったとき、自治体への連絡をどちらがするか</li>
+  </ul>
+  <p class="muted small">この記事は、方法と費用を自分で比べるための整理です。個別の契約や手続きの判断は、行政書士か届出先の自治体に確かめてください。</p>
+
+  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li>料金：各事務所・各社の公式ページ（表の中のリンク先）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/responsibility02.html" rel="noopener">観光庁 民泊制度ポータルサイト「事業者の業務」</a>（報告するのは住宅宿泊事業者・管理業者からの情報提供の取り決め）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html" rel="noopener">観光庁「電子宿泊者名簿・定期報告方法」</a>・<a href="https://www.mlit.go.jp/kankocho/content/001247862.pdf" rel="noopener">「定期報告に関するQA」（PDF）</a></li>
+    <li><a href="https://www.mlit.go.jp/common/001258525.pdf" rel="noopener">国土交通省「住宅宿泊管理受託標準契約書（案）」（検討時の見え消しの資料・PDF）</a>（第9条）</li>
+    <li><a href="https://www.soumu.go.jp/main_content/001014708.pdf" rel="noopener">総務省「行政書士法の一部を改正する法律の公布について」（令和7年6月13日・PDF）</a>・<a href="https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/youkou/g21705036.htm" rel="noopener">衆議院「同法律案要綱」</a>（第19条第1項・2026年1月1日施行）</li>
+    <li><a href="https://www.pref.saitama.lg.jp/a0806/minpaku/jutaku-shukuhaku12.html" rel="noopener">埼玉県「定期報告について」</a>（締切・罰則）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/content/002050648.pdf" rel="noopener">観光庁「民泊の適切な運営確保に向けた取組について」（2026年12月16日・PDF）</a>（行政処分の件数）</li>
+    <li><a href="https://laws.e-gov.go.jp/law/429AC0000000065" rel="noopener">住宅宿泊事業法（e-Gov法令検索）</a>（条文を読みたい方へ。第8条・第14〜16条・第36条・第76条）</li>
+    <li><a href="https://www.pref.aomori.lg.jp/soshiki/kenko/ao-hoken/files/dairinintyuuiten.pdf" rel="noopener">青森県「代理人が手続きを行う際の注意点」（PDF）</a>（平成30年3月時点。届出者のID・委任状）</li>
+  </ul>
+</GuideFrame>

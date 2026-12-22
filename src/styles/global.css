@@ -415,7 +415,8 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .guide-table th, .guide-table td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: #33495c; }
 .guide-table th { font-weight: 600; background: var(--bg-alt); }
 .guide-mail { white-space: pre-wrap; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: .88rem; line-height: 1.7; overflow-x: auto; margin: 0 0 12px; }
-.guide-cta a:not(.btn) { color: var(--accent); text-decoration: underline; }
+/* 本文と表の中のリンクも、押せると分かる見た目にする */
+.prose > p a:not(.btn), .prose > ul a:not(.btn), .prose > ol a:not(.btn), .guide-table a, .guide-cta a:not(.btn) { color: var(--accent); text-decoration: underline; }
 .guide-cta + p { margin-top: 16px; }
 .area-steps { margin: 36px 0 10px; font-size: 1.05rem; }
 /* 業界別の窓口：看板のプロダクトの柱と作る順番 */
