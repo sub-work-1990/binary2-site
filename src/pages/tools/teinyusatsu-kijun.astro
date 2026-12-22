@@ -12,7 +12,7 @@ const ITEMS = [
 ]
 ---
 <ToolFrame slug="teinyusatsu-kijun">
-  <p class="muted small">設計書（金抜き設計書・積算の内訳）の金額を、消費税を含まない額で入れてください。予定価格は、入札公告に出ていれば税抜きの額を入れてください（丸めてあって内訳の合計と違うことがあります）。空にすると、4つの合計（工事価格）を予定価格として計算します。</p>
+  <p class="muted small">設計書（金抜き設計書・積算の内訳）の金額を、消費税を含まない額で入れてください。設計書に無い費目には 0 を入れます（空のままだと計算しません）。予定価格は、入札公告に出ていれば税抜きの額を入れてください（丸めてあって内訳の合計と違うことがあります）。空にすると、4つの合計（工事価格）を予定価格として計算します。</p>
   <div class="tk-grid">
     {ITEMS.map((it) => (
       <>
@@ -45,6 +45,7 @@ const ITEMS = [
   const TAX = 1.1
   const { ITEMS } = JSON.parse(document.getElementById('tk-data')!.textContent!) as { ITEMS: { key: string; label: string; rate: number }[] }
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
   const pct = (n: number) => `${(Math.floor(n * 10000) / 100).toFixed(2)}%`
   // 浮動小数の誤差（0.97×100 など）を避けるため、係数は100倍の整数で掛けて割る
@@ -65,7 +66,7 @@ const ITEMS = [
       if (v === 'bad') errors.push(`${it.label}は0以上の整数（円）で入れてください`)
       return v === 'bad' ? null : v
     })
-    if (amounts.every((v) => v === null) && !errors.length) errors.push('内訳の金額を入れてください（無い費目は空のままで構いません）')
+    if (amounts.every((v) => v === null) && !errors.length) errors.push('内訳の金額を入れてください（設計書に無い費目には 0 を入れてください）')
     const yoteiIn = read('tk-yotei')
     if (yoteiIn === 'bad') errors.push('予定価格は0以上の整数（円）で入れてください')
     const sum = amounts.reduce<number>((a, v) => a + (v ?? 0), 0)
@@ -73,6 +74,12 @@ const ITEMS = [
     if (!errors.length && yotei <= 0) errors.push('予定価格（または内訳の合計）が0円です')
     if (errors.length) {
       $('tk-result').innerHTML = `<ul class="tool-errors">${errors.map((e) => `<li>${e}</li>`).join('')}</ul>`
+      return
+    }
+    // 空の費目を0円とみなすと、入れ忘れただけでも低い基準価格が出て、失格になる額で入札しかねない
+    const blank = ITEMS.filter((_, i) => amounts[i] === null).map((it) => it.label)
+    if (blank.length) {
+      $('tk-result').innerHTML = noJudge(`金額の入っていない費目があります：${blank.join('・')}。このまま計算すると、基準価格が実際より低く出ます。設計書の金額か、設計書に無い費目なら 0 を入れて、もう一度「計算する」を押してください。`)
       return
     }
     const unit = Number($<HTMLSelectElement>('tk-round').value)

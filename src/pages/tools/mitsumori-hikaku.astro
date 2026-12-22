@@ -23,7 +23,7 @@ const ITEMS = [
 ]
 ---
 <ToolFrame slug="mitsumori-hikaku">
-  <p class="muted small">見積書の金額を入れ、見積もりに入っている項目にチェックを付けてください。サーバー代などが見積もりに入っていない場合は、聞いた見込みの金額を入れます。2社だけなら、Cは空のままで構いません。</p>
+  <p class="muted small">見積書の金額を入れ、見積もりに入っている項目にチェックを付けてください。サーバー代などが見積もりに入っていない場合は、聞いた見込みの金額を入れます。かからない費用には 0 を入れてください（空のままだと、総額を比べられません）。2社だけなら、Cは空のままで構いません。</p>
   <div class="tool-scroll">
     <table class="tool-quotes">
       <tr><th></th>{QUOTES.map((q) => <th><input type="text" id={`name-${q}`} placeholder={`見積もり${q}`} aria-label={`見積もり${q}の名前`} /></th>)}</tr>
@@ -47,6 +47,7 @@ const ITEMS = [
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const num = (id: string) => {
     const v = $<HTMLInputElement>(id).value.trim()
     return v === '' ? null : Math.max(0, Number(v))
@@ -56,20 +57,24 @@ const ITEMS = [
     const rows = QUOTES.map((q) => {
       const initial = num(`initial-${q}`)
       const monthly = (num(`maint-${q}`) ?? 0) + (num(`infra-${q}`) ?? 0)
+      // 空の費用を0円とみなすと、聞いていないだけの見積もりが「いちばん低い」になる
+      const unknown = [num(`maint-${q}`) === null ? '毎月の保守費' : '', num(`infra-${q}`) === null ? 'サーバー・外部サービスの月額' : ''].filter(Boolean)
       const name = $<HTMLInputElement>(`name-${q}`).value.trim() || `見積もり${q}`
       const missing = ITEMS.filter((_, i) => !$<HTMLInputElement>(`item-${i}-${q}`).checked)
-      return { name, initial, monthly, missing, total: initial === null ? null : initial + monthly * MONTHS }
-    }).filter((r) => r.initial !== null) as { name: string; initial: number; monthly: number; missing: string[]; total: number }[]
+      return { name, initial, monthly, missing, unknown, total: initial === null ? null : initial + monthly * MONTHS }
+    }).filter((r) => r.initial !== null) as { name: string; initial: number; monthly: number; missing: string[]; unknown: string[]; total: number }[]
 
     if (rows.length < 2) {
       $('result').innerHTML = '<p class="muted">2社以上の「初めの開発費」を入れてください。</p>'
       return
     }
     const lowest = Math.min(...rows.map((r) => r.total))
-    let html = '<h2>3年間の総額</h2><table><tr><th>見積もり</th><th>3年間の総額</th><th>内訳</th></tr>'
+    const blanks = rows.filter((r) => r.unknown.length)
+    let html = blanks.length ? noJudge(`どの見積もりがいちばん低いかは、まだ決められません。金額の入っていない費用があります：${blanks.map((r) => `${esc(r.name)}（${r.unknown.join('・')}）`).join('、')}。各社に聞いた金額か、かからないなら 0 を入れてください。`) : ''
+    html += '<h2>3年間の総額</h2><table><tr><th>見積もり</th><th>3年間の総額</th><th>内訳</th></tr>'
     for (const r of [...rows].sort((a, b) => a.total - b.total)) {
-      const mark = r.total === lowest ? ' <strong>（いちばん低い）</strong>' : ''
-      html += `<tr><td>${esc(r.name)}${mark}</td><td>${yen(r.total)}</td><td>開発 ${yen(r.initial)} ＋ 月 ${yen(r.monthly)} × ${MONTHS}か月</td></tr>`
+      const mark = !blanks.length && r.total === lowest ? ' <strong>（いちばん低い）</strong>' : ''
+      html += `<tr><td>${esc(r.name)}${mark}</td><td>${yen(r.total)}${r.unknown.length ? '以上' : ''}</td><td>開発 ${yen(r.initial)} ＋ 月 ${yen(r.monthly)} × ${MONTHS}か月</td></tr>`
     }
     html += '</table><h2>入っていない項目</h2><table><tr><th>見積もり</th><th>件数</th><th>項目</th></tr>'
     for (const r of rows) {

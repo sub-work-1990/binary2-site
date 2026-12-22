@@ -21,6 +21,9 @@ export default {
     { label: '厚生労働省「地域別最低賃金の全国一覧」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/' },
     { label: '厚生労働省「建設業・ドライバー・医師等の時間外労働の上限規制」（原則の上限 月45時間・年360時間の記載）', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/gyosyu/topics/01.html' },
   ],
+  outOfScope: '時給・日給・年俸・歩合の賃金／裁量労働制・変形労働時間制・フレックスタイム制／休日や深夜の割増も含めた固定残業代／いま払っている固定残業代が法律上有効かどうか',
+  ask: '労働基準監督署か社会保険労務士',
+  checkedAt: '2026-12-19',
   startedAt: '2026-12-19',
   note: '無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算で、固定残業代が有効かどうかを判断するものではありません。就業規則・賃金規程や個別の事情で変わることがあるので、根拠の公的情報や労働基準監督署・社会保険労務士にも確かめてください。',
 } satisfies ToolItem

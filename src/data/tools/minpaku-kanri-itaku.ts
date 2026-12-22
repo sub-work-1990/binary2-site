@@ -22,5 +22,8 @@ export default {
     { label: '衆議院「住宅宿泊事業法」（第11条・第75条）', url: 'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/19320170616065.htm' },
     { label: '大阪市「住宅宿泊事業に関するガイドライン」（12 住宅宿泊管理業務の委託について）', url: 'https://www.city.osaka.lg.jp/kenko/cmsfiles/contents/0000422/422269/202609gaidorain.pdf' },
   ],
+  outOfScope: '旅館業の許可や特区民泊の施設／条例で、泊められる区域や期間が絞られるかどうか／要る消防の設備',
+  ask: '住宅のある自治体の民泊の窓口（保健所など）',
+  checkedAt: '2026-12-22',
   startedAt: '2026-12-22',
 } satisfies ToolItem

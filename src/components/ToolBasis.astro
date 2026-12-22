@@ -1,0 +1,11 @@
+---
+// 無料ツールの根拠（条・問番号つきの一次情報へのリンク）と、一次情報で最後に確かめた日。結果のすぐ下に出す。
+// ToolFrame のほか、ほかのサイトに貼る埋め込み（ops#206）でも同じものを使う
+import type { ToolItem } from '../tools'
+interface Props { item: Pick<ToolItem, 'basis' | 'checkedAt'> }
+const { basis, checkedAt } = Astro.props.item
+const [y, m, d] = checkedAt.split('-').map(Number)
+---
+<p class="muted small tool-basis">根拠（最終確認日：<time datetime={checkedAt}>{y}年{m}月{d}日</time>）：
+  {basis.map((b, i) => <>{i > 0 && '、'}<a href={b.url} rel="noopener">{b.label}</a></>)}
+</p>

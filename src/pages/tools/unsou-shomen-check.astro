@@ -86,6 +86,7 @@ const ITEMS = [
     return new Date(Date.UTC(next.getUTCFullYear() + 1, next.getUTCMonth(), next.getUTCDate() - 1)).toISOString().slice(0, 10)
   }
   const jp = (d: string) => `${+d.slice(0, 4)}年${+d.slice(5, 7)}月${+d.slice(8, 10)}日`
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const list = (xs: string[]) => '<ul>' + xs.map((s) => `<li>${s}</li>`).join('') + '</ul>'
 
   // 荷主には 2〜4 と「運送が終わった日」は要らない。利用運送はその性質上いつも他社に運ばせるので 3 を聞かない
@@ -167,10 +168,10 @@ const ITEMS = [
     else {
       need = true
       kanri = weight === 'unknown'
-        ? '<strong>1.5トン以上なら必要です。</strong>実重量が分からなければ、容積換算重量で判断してかまいません。'
+        ? noJudge('重さが分からないと、管理簿が要るかを決められません。<strong>1.5トン以上なら必要です。</strong>重さは真荷主から頼まれた時点で見ます。実重量が分からなければ、容積換算重量で判断してかまいません（Q&amp;A 問4-8）。下は、必要な場合にすることです。')
         : '<strong>必要です。</strong>真荷主から1.5トン以上の貨物の運送を引き受け、他社の運送を利用する元請だからです。'
     }
-    html += `<h2>実運送体制管理簿</h2><p>${kanri}</p>`
+    html += `<h2>実運送体制管理簿</h2><div>${kanri}</div>`
     if (need) {
       html += '<p>書くこと：実際に運ぶ会社の名前、その会社が運ぶ貨物の内容と区間、何次の下請か（請負階層）。様式の決まりはなく、配車表を使っても、電子データでもかまいません。</p>'
       html += '<p>委託先には、元請の連絡先・真荷主の名前・委託先の請負階層を通知し、管理簿の対象であることを伝えます。実際に運んだ会社からの通知をもとに管理簿に書きます。</p>'

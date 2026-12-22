@@ -18,5 +18,8 @@ export default {
     { label: '公正取引委員会「フリーランス・事業者間取引適正化等法に関するQ&A」（Q45〜Q52・Q55〜Q58）', url: 'https://www.jftc.go.jp/fllaw_limited/fllaw_qa.html' },
     { label: '公正取引委員会「特定受託事業者に係る取引の適正化等に関する法律」（第2条 定義・第4条 報酬の支払期日等）', url: 'https://www.jftc.go.jp/fllaw.html' },
   ],
+  outOfScope: 'あなたが、従業員を使っていない個人か、役員が自分だけで従業員のいない会社（第4条の60日の決まりは掛かりません）／相手が、従業員を使っている事業者／できあいの物を買うだけの取引／取適法など、ほかの法律の支払期日も掛かる取引',
+  ask: '公正取引委員会・中小企業庁の窓口',
+  checkedAt: '2026-12-23',
   startedAt: '2026-12-18',
 } satisfies ToolItem

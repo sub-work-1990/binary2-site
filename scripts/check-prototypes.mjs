@@ -34,6 +34,11 @@ async function load(kind) {
   return items
 }
 
+// 今日（日本時間）と、根拠の最終確認日（checkedAt）が古いとみなす日数（ops#207）
+const STALE_DAYS = 180
+const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
+const stale = []
+
 const text = (v) => typeof v === 'string' && v.trim().length > 0
 
 function common(file, item, kind, needBasis = true) {
@@ -60,6 +65,13 @@ for (const { file, item } of tools) {
   common(file, item, 'tools')
   const notes = Array.isArray(item.notes) ? item.notes : []
   if (notes.length < 2 || notes.join('').length < 120) fail(file, 'notes（知っておきたいこと）は2つ以上・合わせて120字以上にする')
+  // 判定を信じて義務を外す人を出さないための3つ：対象外・判定できないときの確かめ先・根拠の最終確認日（ops#207）
+  if (!text(item.outOfScope) || item.outOfScope.length < 20) fail(file, 'outOfScope（このツールでは判定できない人・場合）を20字以上で書く')
+  else if (item.outOfScope.endsWith('。')) fail(file, 'outOfScope の文末に「。」は付けない（表示で付く）')
+  if (!text(item.ask)) fail(file, 'ask（判定できないときの確かめ先）が空です')
+  if (!DATE.test(item.checkedAt ?? '') || Number.isNaN(Date.parse(item.checkedAt))) fail(file, 'checkedAt（根拠を一次情報で最後に確かめた日）は YYYY-MM-DD')
+  else if (item.checkedAt > today) fail(file, `checkedAt（${item.checkedAt}）が今日より後です`)
+  else if (!item.closed && (Date.parse(today) - Date.parse(item.checkedAt)) / 86400_000 > STALE_DAYS) stale.push(`${item.slug}（${item.checkedAt}）`)
   if (item.related) {
     const href = item.related.href ?? ''
     if (!text(item.related.label)) fail(file, 'related.label が空です')
@@ -75,6 +87,7 @@ for (const { file, item } of tools) {
   const src = fs.readFileSync(page, 'utf8')
   if (!src.includes(`<ToolFrame slug="${item.slug}"`)) fail(where, `<ToolFrame slug="${item.slug}"> で包む`)
   if (!/b2ToolUse\s*(\?\.)?\s*\(/.test(src)) fail(where, '計算したときに window.b2ToolUse() を呼ぶ（GA4 の tool_use）')
+  if (!/b2NoJudge\s*\(/.test(src)) fail(where, '入力が足りない・境目にあるときは window.b2NoJudge(理由) で「判定しない」を出す（黙って「問題なし」にしない）')
   // 入力をブラウザの外に送らない・外のスクリプトを読まない
   for (const [re, what] of [
     [/\bfetch\s*\(/, 'fetch'], [/XMLHttpRequest/, 'XMLHttpRequest'], [/sendBeacon/, 'sendBeacon'],
@@ -148,6 +161,11 @@ if (di > 0) {
   for (const { item } of tools) {
     const v = noindex(`tools/${item.slug}`)
     if (v !== null && v !== !!item.closed) fail(`tools/${item.slug}/`, item.closed ? 'closed なのに noindex がありません' : 'noindex になっています')
+    if (v === null) continue
+    // 対象外は入力の前、根拠と最終確認日は結果のすぐ後に出ているか
+    const html = fs.readFileSync(path.join(dist, 'tools', item.slug, 'index.html'), 'utf8')
+    const at = ['class="tool-scope"', 'class="tool-body"', 'tool-basis', `datetime="${item.checkedAt}"`].map((s) => html.indexOf(s))
+    if (at.some((n, i) => n < 0 || (i > 0 && n < at[i - 1]))) fail(`tools/${item.slug}/`, '対象外（入力の前）と、根拠・最終確認日（結果の後）が出ていません')
   }
   // 別枠（/extra/、src/extra.ts）は孤立ページ：/extra/ の外のページから /extra/ へのリンクがあってはいけない（sitemap.xml は除く）
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]))
@@ -162,4 +180,5 @@ if (errors.length) {
   console.error(`試作の品質チェック：${errors.length}件\n- ${errors.join('\n- ')}`)
   process.exit(1)
 }
+if (stale.length) console.log(`根拠の最終確認日が${STALE_DAYS}日より古いツール（落とさない。週次の見直しで読み直す）：${stale.join('、')}`)
 console.log(`試作の品質チェック：OK（ツール ${tools.length}・準備中 ${lab.length}・解説漫画 ${manga.length}）`)

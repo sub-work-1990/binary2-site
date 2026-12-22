@@ -74,6 +74,8 @@ import ToolFrame from '../../components/ToolFrame.astro'
   const nth = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / DAY) + 1
   const W = ['日', '月', '火', '水', '木', '金', '土']
   const fmt = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`
+  // 入力が境目にあるとき「判定しない」の箱（確かめ先つき。ToolFrame が用意する）
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const dayLabel = (n: number) => (n === LAST ? '末日' : `${n}日`)
 
   // 受領日から「2か月以内」の最後の日：2か月後の同じ日の前日。同じ日が無い月（例：12月31日→2月）はその月の末日
@@ -159,7 +161,10 @@ import ToolFrame from '../../components/ToolFrame.astro'
       verdict = `<p class="fs-ng">支払期日を決めていないと、法律上は${special ? '元の支払期日' : '受領日'}（${fmt(special ? origin : r)}）が支払期日とみなされます（${deemArt}）。発注のときに支払期日を決めて明示してください。</p>`
     } else {
       rows.unshift(`<tr><th>予定の支払日</th><td>${fmt(pay)} ${payNote}<br><span class="muted small">受領日を1日目として${nth(r, pay)}日目</span></td></tr>`)
-      verdict = pay.getTime() <= limit.getTime()
+      // 60日目は過ぎているが2か月以内：月単位の締切なら問題にしない運用（Q48）なので、締切の取引かどうかが分かるまで決めない
+      const monthly = !cycle && !special && pay.getTime() > limit.getTime() && pay.getTime() <= twoMonths(r).getTime()
+      if (monthly) verdict = noJudge(`支払日は60日目（${fmt(limit)}）を${nth(limit, pay) - 1}日過ぎていますが、受領日から2か月以内です。「月末締め・翌月末払い」のような月単位の締切で払う取引なら、公正取引委員会は問題にしない運用です（Q48）。上の「締め日と支払日で決めている」を選んで入れ直してください。1回だけの支払いなど、月単位の締切でない取引なら上限を超えているので、支払日を早めてください。`)
+      else verdict = pay.getTime() <= limit.getTime()
         ? `<p class="fs-ok">上限の内側です（上限まであと${nth(pay, limit) - 1}日）。</p><p class="muted small">上限の内側でも「できる限り短い期間内」に決める決まりです。今まで納品後すぐ払っていた取引を、上限いっぱいに遅らせるのは問題になります（Q49）。</p>`
         : `<p class="fs-ng">上限を${nth(limit, pay) - 1}日超えています。</p><p>このままだと、法律上は <strong>${fmt(deemed)}</strong> が支払期日とみなされ、その日までに払わないと支払遅延になります（${deemArt}・第5項）。${cycle && !special ? '月単位の締切で2か月以内として見てもらえるのは締切の運用の範囲だけで、超えたときにみなされるのは60日目です。' : ''}支払日か締め日を早めてください。</p>`
     }

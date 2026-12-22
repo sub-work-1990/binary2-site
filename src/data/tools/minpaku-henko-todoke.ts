@@ -24,5 +24,8 @@ export default {
     { label: '観光庁 民泊制度ポータル「住宅宿泊事業者の届出に必要な情報」（届出事項の一覧：連絡先・住宅の規模・不在とならない旨など）', url: 'https://www.mlit.go.jp/kankocho/minpaku/business/host/procedure.html' },
     { label: '消防庁「民泊における消防用設備等」（家主の不在と宿泊室の床面積で要る設備が変わる）', url: 'https://www.fdma.go.jp/mission/prevention/suisin/items/minpaku_leaf_horei_r803.pdf' },
   ],
+  outOfScope: '旅館業の許可や特区民泊の施設の変更／住宅宿泊管理業者・仲介業者としての登録の変更／これから初めて届け出る住宅',
+  ask: '住宅のある自治体の民泊の窓口（保健所・保健センターなど）',
+  checkedAt: '2026-12-21',
   startedAt: '2026-12-21',
 } satisfies ToolItem

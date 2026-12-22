@@ -18,7 +18,7 @@ export const GET: APIRoute = () => {
     // 業界別の窓口
     ...AREAS.map((a) => ({ path: `/${a.slug}/` })),
     ...LAB.filter((i) => i.kind === 'service' && !i.closed).map((i) => ({ path: `/lab/${i.slug}/`, lastmod: i.startedAt })),
-    ...TOOLS.filter((t) => !t.closed).map((t) => ({ path: `/tools/${t.slug}/`, lastmod: t.startedAt })),
+    ...TOOLS.filter((t) => !t.closed).map((t) => ({ path: `/tools/${t.slug}/`, lastmod: t.checkedAt > t.startedAt ? t.checkedAt : t.startedAt })),
     ...GUIDES.map((g) => ({ path: `/guides/${g.slug}/`, lastmod: g.publishedAt })),
     // 解説漫画は1話目ができてから一覧ごと載せる
     ...(MANGA.length ? [{ path: '/manga/' }] : []),

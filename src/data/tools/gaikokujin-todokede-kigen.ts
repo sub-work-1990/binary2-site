@@ -19,5 +19,8 @@ export default {
     { label: '厚生労働省「外国人雇用状況の届出について」（届出の期限・対象外・罰則・電子申請・令和9年4月1日からの様式）', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/gaikokujin/todokede' },
     { label: '厚生労働省「事業主の行う雇用保険の手続き」（週20時間未満・31日以上の雇用見込みがない人は適用除外）', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/jigyounushi/page15.html' },
   ],
+  outOfScope: '派遣で来てもらっている人（届け出るのは、雇い主の派遣会社です）／業務委託で仕事を頼んでいて、雇っていない人／国や自治体が雇う人',
+  ask: '事業所を管轄するハローワーク',
+  checkedAt: '2026-12-20',
   startedAt: '2026-12-18',
 } satisfies ToolItem

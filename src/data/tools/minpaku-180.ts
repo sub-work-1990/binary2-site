@@ -17,6 +17,9 @@ export default {
     { label: '世田谷区「定期報告の留意事項」', url: 'https://www.city.setagaya.lg.jp/documents/3247/teikihokokuryuuijikou.pdf' },
     { label: '観光庁「定期報告方法」', url: 'https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html' },
   ],
+  outOfScope: '旅館業の許可や特区民泊で泊めている分／条例で、泊められる区域や期間がさらに絞られている住宅／2つ以上の住宅をまとめた一覧（180日は住宅ごとに数えます）',
+  ask: '住宅のある自治体の民泊の窓口（保健所など）',
+  checkedAt: '2026-12-23',
   startedAt: '2026-12-16',
   order: 1,
 } satisfies ToolItem

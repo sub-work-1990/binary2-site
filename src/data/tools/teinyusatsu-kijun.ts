@@ -20,5 +20,8 @@ export default {
     { label: '国土交通省「地方公共団体発注工事に関するダンピング対策の「見える化」」（令和8年3月31日。都道府県の算定式の水準）', url: 'https://www.mlit.go.jp/report/press/tochi_fudousan_kensetsugyo13_hh_000001_00340.html' },
     { label: '胎内市「最低制限価格及び低入札価格調査基準の計算方法について」（令和7年11月1日から。端数と計算例）', url: 'https://www.city.tainai.niigata.jp/gyose/nyusatsu/documents/saiteikeisann.pdf' },
   ],
+  outOfScope: '測量・設計などの業務や、物品・役務の入札／令和4年3月31日以前に公告された工事／係数や範囲を独自に決めている発注機関、入札した額の平均から基準を出す発注機関',
+  ask: '発注機関の契約の担当（入札公告・入札説明書にある問い合わせ先）',
+  checkedAt: '2026-12-20',
   startedAt: '2026-12-20',
 } satisfies ToolItem

@@ -21,6 +21,9 @@ export default {
     { label: '神奈川県警察「風俗営業等の規制概要と営業申請（届出）手続」（営業時間・特定遊興の地域）', url: 'https://www.police.pref.kanagawa.jp/tetsuzuki/eigyokankei/fuzoku/mesd0017.html' },
     { label: '神奈川県警察「風営適正化法の一部を改正する法律の施行について（令和7年6月28日施行）」（罰則）', url: 'https://www.police.pref.kanagawa.jp/tetsuzuki/eigyokankei/fuzoku/mesd0181.html' },
   ],
+  outOfScope: '飲食を出さないお店／マージャン・パチンコ・ゲーム機で遊ばせるお店／性的なサービスをするお店／すでに許可・届出のあるお店の変更の手続き',
+  ask: '営業所を管轄する警察署の生活安全課',
+  checkedAt: '2026-12-19',
   startedAt: '2026-12-19',
   note: '無料・登録不要。答えはこの画面の中だけで判定し、どこにも送りません。結果は公的な資料をもとにした目安で、個別の事案についての法的な判断ではありません。最終的な判断は、営業所を管轄する警察署の生活安全課に確かめてください。許可の申請書・届出書の作成はしていません（行政書士の業務です）。',
 } satisfies ToolItem

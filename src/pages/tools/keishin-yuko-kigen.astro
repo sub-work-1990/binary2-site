@@ -42,6 +42,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
   const isMonthEnd = (d: Date) => d.getUTCDate() === lastDay(d.getUTCFullYear(), d.getUTCMonth())
   const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY)
   const days = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY)
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const today = () => {
     const n = new Date()
     return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()))
@@ -81,14 +82,23 @@ import ToolFrame from '../../components/ToolFrame.astro'
     const msgs: string[] = []
     const rows: string[] = []
 
+    // 境目：1年7か月後が2月になる月末の決算日（7月31日）は、最後の日が一次情報の例で確かめられない。
+    // ほかの決算日でも、契約の日が有効期限の翌日なら「1日遅く書いた案内」（notes）と食い違うので決めない
+    const febEdge = isMonthEnd(k) && end.getUTCMonth() === 1
+    const cEdge = !!c && (days(end, c) === 1 || (febEdge && days(end, c) === 0))
+
     if (left < 0) {
       msgs.push(`<p class="kk-ng">この結果通知書の有効期限（${fmt(end)}）を${-left}日過ぎています。新しい結果通知書を受け取るまでは、対象の公共工事（1件500万円以上、建築一式は1,500万円以上）の契約ができません。</p><p>次の決算（${fmt(nextFy)}）以降を審査基準日とする経審をまだ申請していなければ、決算変更届・経営状況分析・経審の申請を急ぎ、発注機関と経審の窓口に相談してください。</p>`)
     } else {
       msgs.push(`<p class="kk-ok">この結果通知書で契約できるのは ${fmt(end)} まで（今日から、あと${left}日）です。</p>`)
     }
 
+    if (febEdge) msgs.push(noJudge(`審査基準日が${k.getUTCMonth() + 1}月の末日だと、1年7か月後が2月になり、最後の日が ${fmt(end)} か、その前の日かを、一次情報の例で確かめられませんでした。${fmt(end)} の近くで契約するときは、前もって確かめてください。`))
+
     if (c) {
-      if (canContract(c, k)) {
+      if (cEdge) {
+        msgs.push(noJudge(`契約の予定日 ${fmt(c)} は、有効期限の境目です。このツールの数え方では ${fmt(end)} が最後の日ですが、1日違う数え方の案内もあります。この日の契約に使えるかを確かめるか、契約の日を早めてください。`))
+      } else if (canContract(c, k)) {
         msgs.push(`<p class="kk-ok">契約の予定日 ${fmt(c)} は、いまの結果通知書の有効期限の中です。</p>`)
       } else {
         msgs.push(`<p class="kk-ng">契約の予定日 ${fmt(c)} は、いまの結果通知書では有効期限（${fmt(end)}）を過ぎています。</p><p>その日に契約するには、${fmt(nextFy)}の決算（またはその後の決算）を審査基準日とする新しい結果通知書を、契約の日までに受け取っておく必要があります。</p>`)

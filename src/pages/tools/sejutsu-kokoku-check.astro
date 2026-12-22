@@ -109,6 +109,7 @@ const WORDS = [
   const data: { items: Item[]; words: [string, string][] } = JSON.parse(document.getElementById('sk-data')!.textContent || '{}')
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
   const val = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? ''
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const HOKENJO = '施術所の届出をした保健所（都道府県・保健所のある市・特別区）'
 
   // 施術所の種類に合わない項目（柔整だけ・あはきだけ）を隠す
@@ -160,7 +161,7 @@ const WORDS = [
           hits.map(([w, why]) => `<li><strong>${esc(w)}</strong>：${esc(why)}</li>`).join('') + '</ul>' +
           '<p class="muted small">目印は語が含まれているかを見ただけで、書けないと決めたものではありません（例：名称の「〇〇鍼灸治療院」は使えます）。前後の文脈で確かめてください。</p>'
       } else {
-        html += '<p>貼った文に、このツールが目印を付ける語は見つかりませんでした。<strong>ただし、それだけでは問題ないとは言えません。</strong>上の項目の選択とあわせて確かめてください。</p>'
+        html += noJudge('貼った文に、このツールが目印を付ける語は見つかりませんでした。<strong>ただし、それだけでは問題ないとは言えません。</strong>上の項目の選択とあわせて確かめてください。')
       }
     }
     html += `<p class="muted small">迷う表現は、${HOKENJO}に、看板・チラシの案を持って確かめてください。この点検は広告が法令に合っていると認めるものではありません。</p>`

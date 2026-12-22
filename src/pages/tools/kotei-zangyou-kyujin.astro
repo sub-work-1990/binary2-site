@@ -69,6 +69,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
   // 1時間あたりの賃金は銭（小数2桁）まで出す（最低賃金とちょうど比べられるように）
   const yenHour = (n: number) => `${(Math.round(n * 100) / 100).toLocaleString('ja-JP', { maximumFractionDigits: 2 })}円`
   const hours = (n: number) => `${(Math.floor(n * 10) / 10).toLocaleString('ja-JP')}時間`
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const toNum = (s: string) => (s === '' ? NaN : Number(s))
 
   document.getElementById('kz-calc')!.addEventListener('click', () => {
@@ -130,7 +131,12 @@ import ToolFrame from '../../components/ToolFrame.astro'
       ['固定残業代の額でまかなえる時間', `${hours(covered)}`],
     ]
 
-    let html = enough
+    // 所定労働時間が1日8時間・週40時間を超えると、変形労働時間制などでない限り、時間あたりの賃金が低く出て「足りる」と誤る
+    const overLegal = monthly > LEGAL_MONTHLY + 0.005 || (monthlyIn === '' && daily > LEGAL_DAILY)
+
+    let html = enough && overLegal
+      ? noJudge(`入れた所定労働時間が、法律の原則（1日${LEGAL_DAILY}時間・週40時間）を超えています。このまま計算すると1時間あたりの賃金が低く出て、固定残業代が足りているように見えてしまいます。所定労働時間を確かめて入れ直してください。変形労働時間制や、週44時間の特例のある小さな店などは、このツールでは判定できません。`)
+      : enough
       ? `<p class="kz-ok">計算上、${esc(name)} ${yen(fixed)} は ${h}時間分の割増賃金に足りています（必要な最低の額 ${yen(need)}）。</p>`
       : `<p class="kz-ng">${esc(name)} ${yen(fixed)} は ${h}時間分の割増賃金に ${yen(need - fixed)} 足りません（必要な最低の額 ${yen(need)}）。額を上げるか、時間数を ${hours(covered)} 以下にして書く必要があります。</p>`
 
@@ -142,6 +148,8 @@ import ToolFrame from '../../components/ToolFrame.astro'
         ? `<p class="kz-ok">基本給と手当（精皆勤手当を除く）を時間あたりにした ${yenHour(unitMw)} は、入力した最低賃金 ${yen(minWage)} 以上です。</p>`
         : `<p class="kz-ng">基本給と手当（精皆勤手当を除く）を時間あたりにした ${yenHour(unitMw)} は、入力した最低賃金 ${yen(minWage)} を下回ります。固定残業代・精皆勤手当は最低賃金と比べる額に入らないので、基本給（または対象の手当）を上げる必要があります。</p>`
     }
+
+    if (minWage === null) html += noJudge('最低賃金の欄が空なので、最低賃金を下回らないかは見ていません。根拠の「地域別最低賃金の全国一覧」で、働く場所の都道府県の今の額を確かめて入れてください。')
 
     html += '<h2>計算の内訳</h2><table><tr><th>項目</th><th>値</th></tr>' + rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('') + '</table>'
 
@@ -160,6 +168,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     ].join('\n')
     html += '<h2>求人票に書く3項目（文の例）</h2>'
     if (!enough || !mwOk) html += '<p class="kz-ng">上の不足を直してから使ってください。このままの数字で載せると、求人票と実際の条件の食い違いや未払いにつながります。</p>'
+    else if (overLegal || minWage === null) html += '<p class="kz-ng">上の「判定しません」の点を確かめてから使ってください。</p>'
     html += `<textarea readonly aria-label="求人票に書く文の例">${esc(text)}</textarea>`
     html += '<p class="muted small">厚生労働省の記載例（①基本給 ②固定残業代の時間数と金額 ③超えた分の追加払い）の形です。深夜・休日の分も固定残業代に含めるときは、その時間数と金額も分けて書きます。ほかの手当に固定残業代を含めるときは、固定残業代の部分を分けて書きます。</p>'
 

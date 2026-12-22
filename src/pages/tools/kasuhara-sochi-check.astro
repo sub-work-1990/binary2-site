@@ -79,7 +79,7 @@ const ITEMS = [
 ---
 <ToolFrame slug="kasuhara-sochi-check">
   <fieldset class="ks-group">
-    <legend class="tool-label">パート・アルバイトを含めて、人を雇っていますか</legend>
+    <legend class="tool-label">人を雇っていますか（パート・アルバイト、派遣スタッフの受け入れも含みます）</legend>
     <label><input type="radio" name="koyo" value="yes" checked /> 雇っている</label>
     <label><input type="radio" name="koyo" value="no" /> いまは雇っていない（家族だけ・1人で営業など）</label>
     <label><input type="radio" name="koyo" value="unsure" /> 迷う（業務委託の人だけ、など）</label>
@@ -119,6 +119,7 @@ const ITEMS = [
   const items: Item[] = JSON.parse(document.getElementById('ks-data')!.textContent || '[]')
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
   const val = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value ?? ''
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const MADOGUCHI = '都道府県労働局の雇用環境・均等部（室）か総合労働相談コーナー（無料）'
 
   const card = (it: Item, kind: 'no' | 'part') =>
@@ -141,9 +142,9 @@ const ITEMS = [
 
     let html = ''
     if (koyo === 'no') {
-      html += `<p><strong>いまは人を雇っていないとのことですが、この答えだけでは「対策は要らない」とは言えません。</strong>措置の義務は、人を雇う事業主にかかります。家族に給料を払って働いてもらっている、近いうちに人を雇う、といった場合は対象になりうるので、${MADOGUCHI}で確かめてください。下の点検は、人を雇うときの準備として使えます。</p>`
+      html += noJudge(`<strong>いまは人を雇っていないとのことですが、この答えだけでは「対策は要らない」とは言えません。</strong>措置の義務は、人を雇う事業主にかかります。家族に給料を払って働いてもらっている、近いうちに人を雇う、といった場合は対象になりえます。派遣スタッフを受け入れているお店も、事業主とみなされて措置の対象です（指針）。下の点検は、人を雇うときの準備として使えます。`)
     } else if (koyo === 'unsure') {
-      html += `<p><strong>雇っているかどうか迷う場合は、ここでは判断しません。</strong>業務委託の契約でも、働き方の実態によっては雇用とみなされることがあります。契約書と働き方のメモ（指示の受け方・時間の決め方・報酬の決め方）を持って、${MADOGUCHI}に確かめてください。下の点検は、雇っている場合の準備として使えます。</p>`
+      html += noJudge(`<strong>雇っているかどうか迷う場合は、ここでは判断しません。</strong>業務委託の契約でも、働き方の実態によっては雇用とみなされることがあります。契約書と働き方のメモ（指示の受け方・時間の決め方・報酬の決め方）を持って確かめてください。下の点検は、雇っている場合の準備として使えます。`)
     }
     html += `<p><strong>10項目のうち、できている ${okCount}・一部・あいまい ${part.length}・まだ ${no.length}</strong>（参考の点検）</p>`
     if (!no.length && !part.length) {

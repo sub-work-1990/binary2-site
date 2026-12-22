@@ -41,6 +41,7 @@ const OPTIONAL = [
       <span class="tool-label">無期転換の数え方（2013年4月1日以降に始まった契約だけ）</span>
       <label id="prev-row">これまでの契約の期間の合計 <input type="number" id="prev-y" min="0" max="50" step="1" inputmode="numeric" value="0" aria-label="これまでの合計（年）" /> 年 <input type="number" id="prev-m" min="0" max="11" step="1" inputmode="numeric" value="0" aria-label="これまでの合計（か月）" /> か月</label>
       <label>これから結ぶ契約の期間 <input type="number" id="this-m" min="1" max="60" step="1" inputmode="numeric" value="12" aria-label="これから結ぶ契約の期間（か月）" /> か月</label>
+      <label><input type="checkbox" id="muki-tokurei" /> 次のどれかに当てはまる・迷う：契約と契約のあいだが空いたことがある／定年後の再雇用／大学・研究機関の研究者や教員／高度な専門職の特例</label>
     </div>
   </div>
   <fieldset class="rj-group">
@@ -73,6 +74,7 @@ const OPTIONAL = [
 
   type Row = [string, string, string] // 項目・いつ・書き方の例やメモ
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const pick = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value
   const num = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim()
   const table = (rows: Row[]) =>
@@ -161,7 +163,9 @@ const OPTIONAL = [
     // 4. 無期転換
     const muki: Row[] = []
     let mukiText = ''
-    if (yuki) {
+    // 空白期間（クーリング）・定年後の継続雇用・研究者等の10年・高度専門職の特例は、入力だけでは決められない
+    const tokurei = yuki && (document.getElementById('muki-tokurei') as HTMLInputElement).checked
+    if (yuki && !tokurei) {
       if (total > MUKI_MONTHS) {
         muki.push(
           ['無期転換を申し込めること（2024年4月から）', '更新のたび（申込権が生まれるとき）', 'この契約の期間中に申し込めば、満了の翌日から無期契約になる旨'],
@@ -189,7 +193,10 @@ const OPTIONAL = [
     if (tokutei.length) html += '<h2>パート・有期の人に文書で追加する項目</h2>' + table(tokutei)
     if (opt.length) html += '<h2>定めがあるので明示する項目</h2>' + table(opt)
     if (yuki) {
-      html += `<h2>無期転換</h2><p>${esc(mukiText)}</p>`
+      html += '<h2>無期転換</h2>'
+      html += tokurei
+        ? noJudge(`通算 ${total} か月と入っていますが、契約のあいだの空白や特例があると、前の期間を数えないことや、申込権の生まれる年数が変わることがあります。申込権が生まれる更新なら、無期転換を申し込めることと、転換した後の労働条件も通知書に書きます（上の項目の数には入れていません）。`)
+        : `<p>${esc(mukiText)}</p>`
       if (muki.length) html += table(muki)
     }
     if (setsumei.length) html += '<h2>あわせて説明すること</h2><ul>' + setsumei.map((s) => `<li>${esc(s)}</li>`).join('') + '</ul>'

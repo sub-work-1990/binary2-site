@@ -19,5 +19,8 @@ export default {
     { label: 'e-Gov 法令検索「出入国管理及び難民認定法」第21条（在留期間の更新。特例期間は第4項で第20条第6項を準用）', url: 'https://laws.e-gov.go.jp/law/326CO0000000319' },
     { label: 'e-Gov 法令検索「民法」第140条・第143条（期間の数え方）', url: 'https://laws.e-gov.go.jp/law/129AC0000000089' },
   ],
+  outOfScope: '永住者・特別永住者（在留期間の更新はありません）／在留資格そのものを変える申請／難民認定の申請中など、個別の事情がある人',
+  ask: '管轄の地方出入国在留管理官署（入管）',
+  checkedAt: '2026-12-21',
   startedAt: '2026-12-19',
 } satisfies ToolItem
