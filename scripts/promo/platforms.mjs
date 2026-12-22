@@ -85,6 +85,8 @@ export async function postToThreads(text, images = [], plainText = null, video =
     if (images.length === 1) return post({ media_type: 'IMAGE', image_url: imageUrl(config, images[0]), text: body })
     const children = []
     for (const img of images) children.push(await container({ media_type: 'IMAGE', image_url: imageUrl(config, img), is_carousel_item: 'true' }))
+    // 子の取り込みが終わる前にカルーセルを作ると、子の id が無効（subcode 4279004）として断られる（2026-12-22 に起きた）
+    for (const child of children) await waitFinished(api, token, child, 60000, 0)
     return post({ media_type: 'CAROUSEL', children: children.join(','), text: body })
   }
   const publish = async (body) => {
@@ -103,33 +105,34 @@ export async function postToThreads(text, images = [], plainText = null, video =
     }
     return p.id
   }
-  if (video) {
+  // 出し方を順に試し、どれかが通ればその日の投稿を落とさない。どの段の失敗も次の段に進む（2026-12-22：画像の出し直しが
+  // 別のエラー 4279004 で止まり、URL を外した本文まで行かずに落ちた）
+  //   1. 動画（あれば）→ 2. 画像か文字（本文にリンク・タグ付き）→ 3. 30秒待って、タグなしで同じもの → 4. URL を外した本文（タグなし）
+  const attempts = []
+  if (video) attempts.push({ label: '動画', video, body: text, tag: topicTag })
+  attempts.push({ label: images.length ? '画像' : '文字', body: text, tag: topicTag })
+  attempts.push({ label: '待ってタグなしで出し直し', body: text, tag: '', wait: 30000 })
+  if (plainText && plainText !== text) attempts.push({ label: 'URL を外した本文', body: plainText, tag: '' })
+  let lastError
+  for (const [i, a] of attempts.entries()) {
+    if (a.wait) await new Promise((r) => setTimeout(r, a.wait))
+    video = a.video
+    tag = a.tag
     try {
-      return await publish(text)
+      return await publish(a.body)
     } catch (e) {
-      console.error(`[warn] Threads の動画の投稿に失敗したので、${images.length ? '画像' : '文字'}で出し直します: ${String(e.message).slice(0, 200)}`)
-      video = undefined
+      lastError = e
+      const next = attempts[i + 1]
+      if (next) console.error(`[warn] Threads の投稿（${a.label}）に失敗したので、次は「${next.label}」で出します: ${String(e.message).slice(0, 200)}`)
     }
   }
-  try {
-    return await publish(text)
-  } catch (e) {
-    if (!e.badLink) throw e
-    console.error(`[warn] Threads がリンクのプレビューを作れませんでした。待って出し直します: ${e.message.slice(0, 200)}`)
-  }
-  try {
-    return await publish(text)
-  } catch (e) {
-    if (!e.badLink || !plainText || plainText === text) throw e
-    console.error('[warn] 出し直しても同じだったので、URL を外した本文で出します（サイトが Threads の取得を断っていないか確かめる）')
-  }
-  return publish(plainText)
+  throw lastError
 }
 
-// コンテナの取り込みが終わる（status が FINISHED）まで待つ。最初に30秒、その後10秒ごとに最大 maxWait（既定90秒、動画は300秒）まで
-async function waitFinished(api, token, id, maxWait = 90000) {
-  await new Promise((r) => setTimeout(r, 30000))
-  for (let waited = 30000; waited < maxWait; waited += 10000) {
+// コンテナの取り込みが終わる（status が FINISHED）まで待つ。最初に firstWait（既定30秒）、その後10秒ごとに最大 maxWait（既定90秒、動画は300秒）まで
+async function waitFinished(api, token, id, maxWait = 90000, firstWait = 30000) {
+  if (firstWait) await new Promise((r) => setTimeout(r, firstWait))
+  for (let waited = firstWait; waited < maxWait; waited += 10000) {
     const res = await fetch(`${api}/${id}?fields=status,error_message&access_token=${encodeURIComponent(token)}`)
     const s = await res.json().catch(() => ({}))
     if (!res.ok || s.status === 'FINISHED' || s.status === 'PUBLISHED') return

@@ -21,7 +21,12 @@ if (errors.length) {
 }
 
 const posted = loadPosted()
-const todays = queue.filter((p) => p.date === date)
+// 前の日に出せなかった分（どこかの投稿先で失敗したもの）も、1日だけ遅れて出し直す（2026-12-22 の Threads の漫画が落ちたため）。
+// 2日以上前のものは出さない（古い話題を何度も出さないため。必要なら workflow_dispatch で日付を指定する）
+const yesterday = new Date(Date.parse(`${date}T00:00:00Z`) - 86400000).toISOString().slice(0, 10)
+const missed = queue.filter((p) => p.date === yesterday && config.platforms.some((pl) => !posted[p.id]?.[pl]))
+for (const p of missed) console.log(`[catch-up] ${p.id}: 前の日に出せなかった投稿先（${config.platforms.filter((pl) => !posted[p.id]?.[pl]).join('・')}）に出し直します`)
+const todays = [...missed, ...queue.filter((p) => p.date === date)]
 if (!todays.length) {
   console.log(`${date} の投稿はありません`)
   process.exit(0)
