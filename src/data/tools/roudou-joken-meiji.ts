@@ -17,7 +17,7 @@ export default {
     { label: '厚生労働省「令和6年4月から労働条件明示のルールが改正されます」', url: 'https://www.mhlw.go.jp/stf/newpage_32105.html' },
     { label: '厚生労働省 パンフレット「2024年4月からの労働条件明示のルール変更 備えは大丈夫ですか？」', url: 'https://www.mhlw.go.jp/content/11200000/001298244.pdf' },
     { label: '厚生労働省「無期転換ルールについて」', url: 'https://www.mhlw.go.jp/stf/newpage_21917.html' },
-    { label: '厚生労働省 リーフレット「無期転換ルールの特例」（静岡労働局 掲載。計画の認定・書面で示す事項）', url: 'https://jsite.mhlw.go.jp/shizuoka-roudoukyoku/content/contents/leaflet.pdf' },
+    { label: '厚生労働省 パンフレット「高度専門職・継続雇用の高齢者に関する無期転換ルールの特例」（計画の認定・書面で示す事項）', url: 'https://www.mhlw.go.jp/content/11200000/001539047.pdf' },
     { label: '外国人労働者の雇用管理の改善等に関する指針（鹿児島労働局 掲載）', url: 'https://jsite.mhlw.go.jp/kagoshima-roudoukyoku/content/contents/2019-0625-1_shishin.pdf' },
   ],
   outOfScope: '派遣で受け入れる人（条件を示すのは、雇い主の派遣会社です）／業務委託・フリーランスの人（取引条件の明示は別の法律です）／船員',
