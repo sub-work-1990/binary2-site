@@ -47,7 +47,7 @@ const ITEMS = [
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
+  const notYet = (reason: string): string => (window as any).b2NoJudge(reason, true)
   const num = (id: string) => {
     const v = $<HTMLInputElement>(id).value.trim()
     return v === '' ? null : Math.max(0, Number(v))
@@ -70,7 +70,7 @@ const ITEMS = [
     }
     const lowest = Math.min(...rows.map((r) => r.total))
     const blanks = rows.filter((r) => r.unknown.length)
-    let html = blanks.length ? noJudge(`どの見積もりがいちばん低いかは、まだ決められません。金額の入っていない費用があります：${blanks.map((r) => `${esc(r.name)}（${r.unknown.join('・')}）`).join('、')}。各社に聞いた金額か、かからないなら 0 を入れてください。`) : ''
+    let html = blanks.length ? notYet(`どの見積もりがいちばん低いかは、まだ決められません。金額の入っていない費用があります：${blanks.map((r) => `${esc(r.name)}（${r.unknown.join('・')}）`).join('、')}。各社に聞いた金額か、かからないなら 0 を入れてください。`) : ''
     html += '<h2>3年間の総額</h2><table><tr><th>見積もり</th><th>3年間の総額</th><th>内訳</th></tr>'
     for (const r of [...rows].sort((a, b) => a.total - b.total)) {
       const mark = !blanks.length && r.total === lowest ? ' <strong>（いちばん低い）</strong>' : ''

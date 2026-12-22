@@ -93,7 +93,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     if (a && a.getTime() > t.getTime()) { out.innerHTML = '<p class="zk-ng">申請した日が今日より後になっています。まだ申請していないときは「まだしていない」を選んでください。</p>'; return }
 
     if (len === 'unsure') {
-      out.innerHTML = noJudge(`在留期間の長さが分からないと、申請を出せる時期と、特例期間の対象になるか（30日以下の人は対象外）を決められません。在留カードの「在留期間」の欄を見て、選び直してください。どの長さでも、更新の申請は満了日（${fmt(d)}）までに出します。${days(t, d) < 0 && !applied ? `もう${-days(t, d)}日過ぎているので、すぐに相談してください。` : ''}`)
+      out.innerHTML = noJudge(`在留期間の長さが分からないと、申請を出せる時期と、特例期間の対象になるか（30日以下の人は対象外）を決められません。在留カードの「在留期間」の欄を見て、選び直してください。どの長さでも、更新の申請は満了日（${fmt(d)}）までに出します。${days(t, d) < 0 && !applied ? `もう${-days(t, d)}日過ぎているので、すぐに相談してください。` : ''}${a && a.getTime() > d.getTime() ? `申請した日（${fmt(a)}）が満了日より後です。満了日を過ぎてからの申請は特例期間に当たらないので、すぐに相談してください。` : ''}`)
       ;(window as any).b2ToolUse?.()
       return
     }

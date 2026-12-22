@@ -15,7 +15,8 @@ export interface ToolItem {
   template?: { label: string; href: string } // 関係する有料の Excel テンプレート（/templates/#<名前>）への小さな案内。related とは別に、根拠の上に1行で出す
   notes: string[] // 知っておきたいこと（2つ以上・合わせて120字以上）。計算機だけの薄いページにしないため
   basis: { label: string; url: string }[] // 根拠。1つ以上は公的機関（go.jp・lg.jp・都道府県・市区町村）のページ
-  outOfScope: string // このツールでは判定できない人・場合。入力の前に1行で出す（「／」で区切る。文末の「。」は付けない）
+  outOfScope: string // このツールでは判定できない人・場合。入力の前に箇条書きで出す（「／」で区切る。文末の「。」は付けない）
+  scopeNote?: string // 対象外ではないが、このツールが見ないこと・言葉の説明。チェックの対象にしない（どの利用者にも当てはまる論点を outOfScope に入れると、使える人まで閉じてしまう）
   ask: string // 判定できないときの確かめ先（窓口・専門家）。「〜で確かめてください」につながる名詞で書く
   checkedAt: string // 根拠を一次情報で最後に確かめた日 YYYY-MM-DD（根拠を読み直したときだけ直す。180日より古いと check-prototypes が一覧に出す）
   startedAt: string // 公開（計測の開始）日 YYYY-MM-DD

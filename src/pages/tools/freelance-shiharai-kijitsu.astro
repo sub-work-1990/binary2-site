@@ -49,9 +49,10 @@ import ToolFrame from '../../components/ToolFrame.astro'
   .fs-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
   .fs-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; }
   .fs-box legend { font-weight: 600; padding: 0 0.25rem; }
-  .fs-ok { color: #1d6b3a; font-weight: 600; }
-  .fs-ng { color: #b3261e; font-weight: 600; }
-  :global(#fs-result th) { white-space: nowrap; vertical-align: top; text-align: left; padding-right: 0.75rem; }
+  :global(#fs-result .fs-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#fs-result .fs-ng) { color: #b3261e; font-weight: 600; }
+  :global(#fs-result td) { white-space: normal; overflow-wrap: anywhere; }
+  :global(#fs-result th) { min-width: 5em; vertical-align: top; text-align: left; padding-right: 0.75rem; }
 </style>
 
 <script>
@@ -163,7 +164,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       rows.unshift(`<tr><th>予定の支払日</th><td>${fmt(pay)} ${payNote}<br><span class="muted small">受領日を1日目として${nth(r, pay)}日目</span></td></tr>`)
       // 60日目は過ぎているが2か月以内：月単位の締切なら問題にしない運用（Q48）なので、締切の取引かどうかが分かるまで決めない
       const monthly = !cycle && !special && pay.getTime() > limit.getTime() && pay.getTime() <= twoMonths(r).getTime()
-      if (monthly) verdict = noJudge(`支払日は60日目（${fmt(limit)}）を${nth(limit, pay) - 1}日過ぎていますが、受領日から2か月以内です。「月末締め・翌月末払い」のような月単位の締切で払う取引なら、公正取引委員会は問題にしない運用です（Q48）。上の「締め日と支払日で決めている」を選んで入れ直してください。1回だけの支払いなど、月単位の締切でない取引なら上限を超えているので、支払日を早めてください。`)
+      if (monthly) verdict = noJudge(`<strong>「月末締め・翌月末払い」のように締め日で払っているなら、上の「締め日と支払日で決めている」を選んで入れ直してください。</strong>1回だけの支払いなど、締め日のない取引なら上限を超えているので、支払日を早めてください。支払日は60日目（${fmt(limit)}）を${nth(limit, pay) - 1}日過ぎています。受領日から2か月以内なので、月単位の締切なら公正取引委員会は問題にしない運用です（Q48）。`)
       else verdict = pay.getTime() <= limit.getTime()
         ? `<p class="fs-ok">上限の内側です（上限まであと${nth(pay, limit) - 1}日）。</p><p class="muted small">上限の内側でも「できる限り短い期間内」に決める決まりです。今まで納品後すぐ払っていた取引を、上限いっぱいに遅らせるのは問題になります（Q49）。</p>`
         : `<p class="fs-ng">上限を${nth(limit, pay) - 1}日超えています。</p><p>このままだと、法律上は <strong>${fmt(deemed)}</strong> が支払期日とみなされ、その日までに払わないと支払遅延になります（${deemArt}・第5項）。${cycle && !special ? '月単位の締切で2か月以内として見てもらえるのは締切の運用の範囲だけで、超えたときにみなされるのは60日目です。' : ''}支払日か締め日を早めてください。</p>`

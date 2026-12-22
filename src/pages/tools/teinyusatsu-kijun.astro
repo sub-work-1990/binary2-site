@@ -45,7 +45,7 @@ const ITEMS = [
   const TAX = 1.1
   const { ITEMS } = JSON.parse(document.getElementById('tk-data')!.textContent!) as { ITEMS: { key: string; label: string; rate: number }[] }
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
-  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
+  const notYet = (reason: string): string => (window as any).b2NoJudge(reason, true)
   const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
   const pct = (n: number) => `${(Math.floor(n * 10000) / 100).toFixed(2)}%`
   // 浮動小数の誤差（0.97×100 など）を避けるため、係数は100倍の整数で掛けて割る
@@ -79,7 +79,7 @@ const ITEMS = [
     // 空の費目を0円とみなすと、入れ忘れただけでも低い基準価格が出て、失格になる額で入札しかねない
     const blank = ITEMS.filter((_, i) => amounts[i] === null).map((it) => it.label)
     if (blank.length) {
-      $('tk-result').innerHTML = noJudge(`金額の入っていない費目があります：${blank.join('・')}。このまま計算すると、基準価格が実際より低く出ます。設計書の金額か、設計書に無い費目なら 0 を入れて、もう一度「計算する」を押してください。`)
+      $('tk-result').innerHTML = notYet(`金額の入っていない費目があります：${blank.join('・')}。このまま計算すると、基準価格が実際より低く出ます。設計書の金額か、設計書に無い費目なら 0 を入れて、もう一度「計算する」を押してください。`)
       return
     }
     const unit = Number($<HTMLSelectElement>('tk-round').value)

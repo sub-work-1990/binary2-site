@@ -275,6 +275,8 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .tool-body[hidden], .tool-nojudge[hidden] { display: none; }
 .tool-scope { margin: 24px 0 0; font-size: .92rem; }
 .tool-scope p { margin: 0 0 6px; }
+.tool-scope ul { margin: 0 0 8px; padding-left: 1.3em; list-style: disc; }
+.tool-scope label + p { margin: 6px 0 0; }
 .tool-scope label { display: inline-block; font-weight: 600; }
 .tool-nojudge { margin: 16px 0; padding: 12px 16px; border: 1px solid #e5c77a; border-left: 4px solid #d19a1a; border-radius: 8px; background: #fffaf0; overflow-wrap: anywhere; }
 .tool-nojudge p { margin: 0 0 6px; }

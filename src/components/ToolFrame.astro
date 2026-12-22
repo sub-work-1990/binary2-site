@@ -63,13 +63,16 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       <p class="lead">{item.tagline}</p>
       <p class="muted small">{item.note ?? '無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算です。最終的な判断は、根拠の公的情報やお住まいの自治体の案内で確かめてください。'}</p>
       <div class="tool-scope">
-        <p><strong>このツールでは判定できない場合</strong>：{item.outOfScope}。</p>
+        <p><strong>このツールでは判定できない場合</strong></p>
+        <ul>{item.outOfScope.split('／').map((s) => <li>{s}</li>)}</ul>
         <label><input type="checkbox" id="tool-out" autocomplete="off" /> 当てはまるものがある・迷う</label>
+        {item.scopeNote && <p class="muted small">{item.scopeNote}</p>}
       </div>
       <div aria-live="polite">
         <div class="tool-nojudge" id="tool-out-msg" hidden>
           <p><strong>このツールでは判定しません。</strong></p>
           <p>「問題ない」「手続きは要らない」という意味ではありません。{item.ask}で確かめてください。</p>
+          <p>当てはまらないと分かったら、上のチェックを外すと入力に戻れます。</p>
         </div>
       </div>
       <div class="tool-body" id="tool-body" data-slug={item.slug}><slot /></div>
@@ -102,8 +105,10 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       sent = true
       window.gtag?.('event', 'tool_use', { label: slug, page: location.pathname })
     }
-    // 判定しないときの箱。reason は呼ぶ側で作った HTML（入力した文字を入れるときは呼ぶ側でエスケープする）
-    window.b2NoJudge = function (reason) {
+    // 判定しないときの箱。reason は呼ぶ側で作った HTML（入力した文字を入れるときは呼ぶ側でエスケープする）。
+    // retry は、入力を直せば判定できるとき（窓口に聞く話ではないので、確かめ先は出さない）
+    window.b2NoJudge = function (reason, retry) {
+      if (retry) return '<div class="tool-nojudge"><p><strong>まだ判定できません。</strong></p><p>' + reason + '</p></div>'
       const a = document.createElement('p')
       a.textContent = '確かめ先：' + ask
       return '<div class="tool-nojudge"><p><strong>ここは判定しません。</strong></p><p>' + reason + '</p>' + a.outerHTML + '</div>'

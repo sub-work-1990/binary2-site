@@ -69,16 +69,16 @@ import ToolFrame from '../../components/ToolFrame.astro'
   $('gt-calc').addEventListener('click', () => {
     const out = $('gt-result')
     const d = parse($<HTMLInputElement>('gt-date').value)
+    const status = $<HTMLSelectElement>('gt-status').value
+    if (status === 'unsure') {
+      out.innerHTML = noJudge('在留資格が分からないと、届出が要る人かどうかを決められません。外国人の方なら、在留カードかパスポートを見せてもらい、選び直してください。名前や言葉から外国人と分からない人にまで、確かめる必要はありません（厚生労働省Q&amp;A 問1）。特別永住者と、在留資格「外交」「公用」の人のほかは、届出が必要です。')
+      return
+    }
     if (!d) { out.innerHTML = '<p class="gt-ng">日付を入れてください。</p>'; return }
     const leave = (document.querySelector('input[name="gt-kind"]:checked') as HTMLInputElement).value === 'leave'
     const insValue = (document.querySelector('input[name="gt-ins"]:checked') as HTMLInputElement).value
     const ins = insValue === 'yes'
-    const status = $<HTMLSelectElement>('gt-status').value
 
-    if (status === 'unsure') {
-      out.innerHTML = noJudge('在留資格が分からないと、届出が要る人かどうかを決められません。在留カードかパスポート、特別永住者証明書を本人に見せてもらい、選び直してください。特別永住者と、在留資格「外交」「公用」の人のほかは、届出が必要です。')
-      return
-    }
     if (status !== 'normal') {
       const who = status === 'tokubetsu' ? '特別永住者' : '在留資格「外交」「公用」の人'
       out.innerHTML = `<p class="gt-ok">${who}は、外国人雇用状況の届出の対象外です。</p>${status === 'tokubetsu' ? `<p>雇用保険に入る人なら、日本人と同じく雇用保険の資格${leave ? '喪失届' : '取得届'}は必要です（外国人の欄は書きません）。</p>` : ''}<p class="muted small">参考の判定です。迷うときは管轄のハローワークで確かめてください。</p>`
@@ -91,7 +91,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       // 雇用保険に入る人の期限のほうが必ず早い（翌月10日＜翌月末日、離職日＋10日＜翌月末日）
       const early = leave ? new Date(d.getTime() + LEAVE_DAYS * DAY) : new Date(Date.UTC(y, m + 1, HIRE_DAY))
       const late = new Date(Date.UTC(y, m + 2, 0))
-      out.innerHTML = noJudge(`雇用保険に入る人かどうかで、期限と出す書類が変わります。入る人なら <strong>${fmt(early)}</strong> まで（雇用保険の資格${leave ? '喪失届' : '取得届'}）、入らない人なら ${fmt(late)} まで（様式第3号）です。早いほうの ${fmt(early)} に間に合うように、入るかどうかを確かめてください。`)
+      out.innerHTML = noJudge(`雇用保険に入る人かどうかで、期限と出す書類が変わります。入る人なら <strong>${fmt(early)}</strong> まで（雇用保険の資格${leave ? '喪失届' : '取得届'}）、入らない人なら ${fmt(late)} まで（様式第3号）です。${early.getTime() < today().getTime() ? `早いほうの ${fmt(early)} はもう過ぎています。入る人なら、気づいた時点で、できるだけ早く届け出てください。` : `早いほうの ${fmt(early)} に間に合うように、入るかどうかを確かめてください。`}`)
       ;(window as any).b2ToolUse?.()
       return
     }

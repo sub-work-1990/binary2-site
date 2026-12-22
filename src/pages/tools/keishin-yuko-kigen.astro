@@ -85,15 +85,17 @@ import ToolFrame from '../../components/ToolFrame.astro'
     // 境目：1年7か月後が2月になる月末の決算日（7月31日）は、最後の日が一次情報の例で確かめられない。
     // ほかの決算日でも、契約の日が有効期限の翌日なら「1日遅く書いた案内」（notes）と食い違うので決めない
     const febEdge = isMonthEnd(k) && end.getUTCMonth() === 1
+    // 確かめられない日を「契約できる」と言い切らないよう、画面に出す最後の日は1日前にする
+    const safe = febEdge ? addDays(end, -1) : end
     const cEdge = !!c && (days(end, c) === 1 || (febEdge && days(end, c) === 0))
 
     if (left < 0) {
       msgs.push(`<p class="kk-ng">この結果通知書の有効期限（${fmt(end)}）を${-left}日過ぎています。新しい結果通知書を受け取るまでは、対象の公共工事（1件500万円以上、建築一式は1,500万円以上）の契約ができません。</p><p>次の決算（${fmt(nextFy)}）以降を審査基準日とする経審をまだ申請していなければ、決算変更届・経営状況分析・経審の申請を急ぎ、発注機関と経審の窓口に相談してください。</p>`)
-    } else {
-      msgs.push(`<p class="kk-ok">この結果通知書で契約できるのは ${fmt(end)} まで（今日から、あと${left}日）です。</p>`)
+    } else if (days(t, safe) >= 0) {
+      msgs.push(`<p class="kk-ok">この結果通知書で契約できるのは ${fmt(safe)} まで（今日から、あと${days(t, safe)}日）です。</p>`)
     }
 
-    if (febEdge) msgs.push(noJudge(`審査基準日が${k.getUTCMonth() + 1}月の末日だと、1年7か月後が2月になり、最後の日が ${fmt(end)} か、その前の日かを、一次情報の例で確かめられませんでした。${fmt(end)} の近くで契約するときは、前もって確かめてください。`))
+    if (febEdge) msgs.push(noJudge(`審査基準日が${k.getUTCMonth() + 1}月の末日だと、1年7か月後が2月になり、最後の日が ${fmt(end)} か、その前の日かを、公的な資料の例で確かめられませんでした。このため、上では1日早い ${fmt(safe)} までとしています。${fmt(end)} に契約するときは、前もって確かめてください。`))
 
     if (c) {
       if (cEdge) {
@@ -106,10 +108,10 @@ import ToolFrame from '../../components/ToolFrame.astro'
     }
 
     rows.push(`<tr><th>審査基準日</th><td>${fmt(k)}</td></tr>`)
-    rows.push(`<tr><th>契約できる最後の日</th><td><strong>${fmt(end)}</strong><br><span class="muted small">審査基準日から1年7か月。結果通知書が届いた日からではありません</span></td></tr>`)
+    rows.push(`<tr><th>契約できる最後の日</th><td><strong>${fmt(safe)}</strong>${febEdge ? `（${fmt(end)} は確かめが必要）` : ''}<br><span class="muted small">審査基準日から1年7か月。結果通知書が届いた日からではありません</span></td></tr>`)
     rows.push(`<tr><th>次の決算日</th><td>${fmt(nextFy)}<br><span class="muted small">審査基準日の1年後として出しています。決算期を変えたときは使えません</span></td></tr>`)
     rows.push(`<tr><th>決算変更届の期限</th><td><strong>${fmt(report)}</strong>まで<br><span class="muted small">次の決算日から4か月以内（建設業法11条2項）。経審の申請の前に出します</span></td></tr>`)
-    rows.push(`<tr><th>経審の申請</th><td>目安：<strong>${fmt(report)}</strong>ごろ（決算から約4か月。九州地方整備局の手引の「3月決算は7月末を目安」）<br>遅くとも：<strong>${fmt(apply)}</strong>まで（北海道の案内の「3月決算は遅くても9月末」にならい、有効期限の前の月の末日）<br><span class="muted small">新しい結果通知書を ${fmt(end)} までに受け取るためです。その前に経営状況分析も受けます。審査の日数は窓口ごとに違うので、遅くともの日まで待たずに出してください</span></td></tr>`)
+    rows.push(`<tr><th>経審の申請</th><td>目安：<strong>${fmt(report)}</strong>ごろ（決算から約4か月。九州地方整備局の手引の「3月決算は7月末を目安」）<br>遅くとも：<strong>${fmt(apply)}</strong>まで（北海道の案内の「3月決算は遅くても9月末」にならい、有効期限の前の月の末日）<br><span class="muted small">新しい結果通知書を ${fmt(safe)} までに受け取るためです。その前に経営状況分析も受けます。審査の日数は窓口ごとに違うので、遅くともの日まで待たずに出してください</span></td></tr>`)
 
     if (days(t, nextFy) < 0 && left >= 0) {
       msgs.push(`<p>次の決算日（${fmt(nextFy)}）はもう過ぎています。決算変更届と経審の申請の準備が進んでいるかを確かめてください。</p>`)

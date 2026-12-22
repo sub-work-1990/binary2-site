@@ -14,7 +14,8 @@ export default {
   basis: [
     { label: 'IPA「情報システム・モデル取引・契約書」', url: 'https://www.ipa.go.jp/digital/model/model20201222.html' },
   ],
-  outOfScope: '作業時間の単価だけで、総額の決まっていない見積もり／契約書の条件が有利か不利か／工事や印刷など、システム開発でない見積もり',
+  outOfScope: '作業時間の単価だけで、総額の決まっていない見積もり／工事や印刷など、システム開発でない見積もり',
+  scopeNote: '契約書の条件が有利か不利かは見ません。',
   ask: '見積もりを出した会社（契約書の中身は弁護士など）',
   checkedAt: '2026-12-16',
   startedAt: '2026-12-16',

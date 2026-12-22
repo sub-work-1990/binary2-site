@@ -5,7 +5,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
 <ToolFrame slug="minpaku-180">
   <label class="tool-label" for="stays">宿泊の一覧（1行に「チェックイン日 泊数」）</label>
   <textarea id="stays" rows="8" placeholder={'2026-04-03 2\n2026/4/10 3\n2026-05-01 1'}></textarea>
-  <p class="muted small">日付は 2026-04-03・2026/4/3 のどちらでも。同じ夜に予約が重なっていても1日として数えます（正午から翌日の正午までを1日、4月1日正午から翌年4月1日正午までを1年）。</p>
+  <p class="muted small">180日は住宅ごとに数えるので、住宅ごとに分けて入れてください。日付は 2026-04-03・2026/4/3 のどちらでも。同じ夜に予約が重なっていても1日として数えます（正午から翌日の正午までを1日、4月1日正午から翌年4月1日正午までを1年）。</p>
   <button type="button" class="btn btn-primary btn-sm" id="calc">数える</button>
   <div id="result" class="tool-result" aria-live="polite"></div>
 </ToolFrame>
@@ -45,7 +45,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     return `${startYear}年${startMonth}・${endMonth}月分（${idx === 0 ? startYear + 1 : startYear}年${REPORT_DUE[idx]}まで）`
   }
 
-  const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
+  const notYet = (reason: string): string => (window as any).b2NoJudge(reason, true)
   const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
 
   document.getElementById('calc')!.addEventListener('click', () => {
@@ -59,7 +59,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     let html = ''
     if (errors.length) html += `<ul class="tool-errors">${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`
     // 読めない行があるまま「上限まであと何日」を出すと、少なく数えた日数で「まだ泊められる」と見えてしまう
-    if (errors.length) html += noJudge(`読めない行が${errors.length}行あるので、180日に収まっているかは判定しません。上の行を「2026-04-03 2」の形に直して、もう一度「数える」を押してください。${byYear.size ? '下は、読めた行だけの日数です。' : ''}`)
+    if (errors.length) html += notYet(`読めない行が${errors.length}行あるので、180日に収まっているかは判定しません。上の行を「2026-04-03 2」の形に直して、もう一度「数える」を押してください。${byYear.size ? '下は、読めた行だけの日数です。' : ''}`)
     if (byYear.size) {
       html += '<h2>年度ごとの日数</h2><table><tr><th>年度（4月1日正午から）</th><th>日数</th><th>上限まで</th></tr>'
       for (const [y, n] of [...byYear].sort((a, b) => a[0] - b[0])) {

@@ -30,7 +30,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     <fieldset class="kz-box">
       <legend>最低賃金</legend>
       <label>働く場所の都道府県の最低賃金（時間額）<input type="number" id="kz-minwage" min="1" step="1" inputmode="numeric" placeholder="例 1100" /> 円</label>
-      <p class="muted small">都道府県ごとに毎年改定されます。根拠の「地域別最低賃金の全国一覧」で今の額と発効日を確かめてください。空欄なら最低賃金の確かめは省きます。</p>
+      <p class="muted small">都道府県ごとに毎年改定されます。根拠の「地域別最低賃金の全国一覧」で今の額と発効日を確かめてください。産業別の「特定最低賃金」もある仕事なら、高いほうの額を入れてください。空欄なら最低賃金の確かめは省きます。</p>
     </fieldset>
   </div>
   <button type="button" class="btn btn-primary btn-sm" id="kz-calc">確かめる</button>
@@ -61,6 +61,8 @@ import ToolFrame from '../../components/ToolFrame.astro'
   // 週40時間（労働基準法32条）を1か月の平均にした時間：40 × 365 ÷ 7 ÷ 12
   const LEGAL_MONTHLY = (40 * 365) / 7 / 12
   const LEGAL_DAILY = 8
+  // 週5日・1日8時間の会社でも、土日だけ休みの年は261日働くので、月の平均は 261 × 8 ÷ 12 = 174時間になる。ここまでは週40時間の内側として扱う
+  const LEGAL_MONTHLY_MAX = (261 * LEGAL_DAILY) / 12
   const DAYS_YEAR = 365
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -70,6 +72,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
   const yenHour = (n: number) => `${(Math.round(n * 100) / 100).toLocaleString('ja-JP', { maximumFractionDigits: 2 })}円`
   const hours = (n: number) => `${(Math.floor(n * 10) / 10).toLocaleString('ja-JP')}時間`
   const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
+  const notYet = (reason: string): string => (window as any).b2NoJudge(reason, true)
   const toNum = (s: string) => (s === '' ? NaN : Number(s))
 
   document.getElementById('kz-calc')!.addEventListener('click', () => {
@@ -132,10 +135,10 @@ import ToolFrame from '../../components/ToolFrame.astro'
     ]
 
     // 所定労働時間が1日8時間・週40時間を超えると、変形労働時間制などでない限り、時間あたりの賃金が低く出て「足りる」と誤る
-    const overLegal = monthly > LEGAL_MONTHLY + 0.005 || (monthlyIn === '' && daily > LEGAL_DAILY)
+    const overLegal = monthly > LEGAL_MONTHLY_MAX + 0.005 || (monthlyIn === '' && daily > LEGAL_DAILY)
 
     let html = enough && overLegal
-      ? noJudge(`入れた所定労働時間が、法律の原則（1日${LEGAL_DAILY}時間・週40時間）を超えています。このまま計算すると1時間あたりの賃金が低く出て、固定残業代が足りているように見えてしまいます。所定労働時間を確かめて入れ直してください。変形労働時間制や、週44時間の特例のある小さな店などは、このツールでは判定できません。`)
+      ? noJudge(`<strong>所定労働時間を確かめて、入れ直してください。</strong>法律の原則（1日${LEGAL_DAILY}時間・週40時間）を超えているので、このままでは固定残業代が足りているように見えてしまいます。変形労働時間制や、週44時間の特例のある小さな店などは、このツールでは判定できません。`)
       : enough
       ? `<p class="kz-ok">計算上、${esc(name)} ${yen(fixed)} は ${h}時間分の割増賃金に足りています（必要な最低の額 ${yen(need)}）。</p>`
       : `<p class="kz-ng">${esc(name)} ${yen(fixed)} は ${h}時間分の割増賃金に ${yen(need - fixed)} 足りません（必要な最低の額 ${yen(need)}）。額を上げるか、時間数を ${hours(covered)} 以下にして書く必要があります。</p>`
@@ -145,11 +148,11 @@ import ToolFrame from '../../components/ToolFrame.astro'
       // 丸めずに比べる（浮動小数の誤差だけ許す）。表示は銭まで
       mwOk = unitMw >= minWage - 1e-9
       html += mwOk
-        ? `<p class="kz-ok">基本給と手当（精皆勤手当を除く）を時間あたりにした ${yenHour(unitMw)} は、入力した最低賃金 ${yen(minWage)} 以上です。</p>`
+        ? `<p class="kz-ok">基本給と手当（精皆勤手当を除く）を時間あたりにした ${yenHour(unitMw)} は、入力した最低賃金 ${yen(minWage)} 以上です。</p><p class="muted small">産業別の「特定最低賃金」もある仕事では、高いほうの額と比べる必要があります。</p>`
         : `<p class="kz-ng">基本給と手当（精皆勤手当を除く）を時間あたりにした ${yenHour(unitMw)} は、入力した最低賃金 ${yen(minWage)} を下回ります。固定残業代・精皆勤手当は最低賃金と比べる額に入らないので、基本給（または対象の手当）を上げる必要があります。</p>`
     }
 
-    if (minWage === null) html += noJudge('最低賃金の欄が空なので、最低賃金を下回らないかは見ていません。根拠の「地域別最低賃金の全国一覧」で、働く場所の都道府県の今の額を確かめて入れてください。')
+    if (minWage === null) html += notYet('最低賃金の欄が空なので、最低賃金を下回らないかは見ていません。根拠の「地域別最低賃金の全国一覧」で、働く場所の都道府県の今の額を確かめて入れてください。')
 
     html += '<h2>計算の内訳</h2><table><tr><th>項目</th><th>値</th></tr>' + rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('') + '</table>'
 
@@ -157,7 +160,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     if (h > LIMIT_MONTH) cautions.push(`時間数が${LIMIT_MONTH}時間を超えています。時間外労働の上限は原則として月${LIMIT_MONTH}時間です（臨時的な特別の事情があり、特別条項付きの36協定を結んだ場合を除く）。上限を超える残業を前提にしているように見えるため、時間数の見直しを考えてください。`)
     if (h > OVER60) cautions.push('60時間を超える部分は5割以上の割増で計算しています。')
     if (monthlyIn === '' && daily > LEGAL_DAILY) cautions.push(`1日の所定労働時間が${LEGAL_DAILY}時間を超えています。変形労働時間制でなければ、${LEGAL_DAILY}時間を超える部分は所定の時間ではなく時間外労働になります。`)
-    if (monthly > LEGAL_MONTHLY + 0.005) cautions.push(`1か月平均所定労働時間が、週40時間を平均にした約${(Math.floor(LEGAL_MONTHLY * 10) / 10).toLocaleString('ja-JP')}時間を超えています。変形労働時間制などでなければ、所定労働時間の決め方を確かめてください。`)
+    if (monthly > LEGAL_MONTHLY_MAX + 0.005) cautions.push(`1か月平均所定労働時間が、週40時間を平均にした約${(Math.floor(LEGAL_MONTHLY * 10) / 10).toLocaleString('ja-JP')}時間を超えています。変形労働時間制などでなければ、所定労働時間の決め方を確かめてください。`)
     if (cautions.length) html += '<h2>気をつけること</h2><ul>' + cautions.map((c) => `<li>${esc(c)}</li>`).join('') + '</ul>'
 
     // 求人票に書く3項目（若者雇用促進法に基づく指針 第二の一（一）ハ（ハ）の記載例の形）

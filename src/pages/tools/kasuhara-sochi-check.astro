@@ -130,22 +130,23 @@ const ITEMS = [
 
   document.getElementById('ks-calc')!.addEventListener('click', () => {
     const result = document.getElementById('ks-result')!
+    const koyo = val('koyo')
+
+    // 雇っていない・迷う人には、10問に答える前でも先に出す
+    let html = ''
+    if (koyo === 'no') {
+      html += noJudge(`<strong>いまは人を雇っていないとのことですが、この答えだけでは「対策は要らない」とは言えません。</strong>措置の義務は、人を雇う事業主にかかります。家族に給料を払って働いてもらっている、近いうちに人を雇う、といった場合は対象になりえます。派遣スタッフを受け入れているお店も、事業主とみなされて措置の対象です（指針）。点検は、人を雇うときの準備として使えます。`)
+    } else if (koyo === 'unsure') {
+      html += noJudge(`<strong>雇っているかどうか迷う場合は、ここでは判断しません。</strong>業務委託の契約でも、働き方の実態によっては雇用とみなされることがあります。契約書と働き方のメモ（指示の受け方・時間の決め方・報酬の決め方）を持って確かめてください。点検は、雇っている場合の準備として使えます。`)
+    }
     const missing = items.filter((it) => !val(`q-${it.id}`))
     if (missing.length) {
-      result.innerHTML = `<ul class="tool-errors"><li>答えていない質問が ${missing.length} 問あります（${missing.map((it) => esc(it.group)).join('、')}）。すべてに答えてください。</li></ul>`
+      result.innerHTML = html + `<ul class="tool-errors"><li>答えていない質問が ${missing.length} 問あります（${missing.map((it) => esc(it.group)).join('、')}）。すべてに答えてください。</li></ul>`
       return
     }
     const no = items.filter((it) => val(`q-${it.id}`) === 'no')
     const part = items.filter((it) => val(`q-${it.id}`) === 'part')
     const okCount = items.length - no.length - part.length
-    const koyo = val('koyo')
-
-    let html = ''
-    if (koyo === 'no') {
-      html += noJudge(`<strong>いまは人を雇っていないとのことですが、この答えだけでは「対策は要らない」とは言えません。</strong>措置の義務は、人を雇う事業主にかかります。家族に給料を払って働いてもらっている、近いうちに人を雇う、といった場合は対象になりえます。派遣スタッフを受け入れているお店も、事業主とみなされて措置の対象です（指針）。下の点検は、人を雇うときの準備として使えます。`)
-    } else if (koyo === 'unsure') {
-      html += noJudge(`<strong>雇っているかどうか迷う場合は、ここでは判断しません。</strong>業務委託の契約でも、働き方の実態によっては雇用とみなされることがあります。契約書と働き方のメモ（指示の受け方・時間の決め方・報酬の決め方）を持って確かめてください。下の点検は、雇っている場合の準備として使えます。`)
-    }
     html += `<p><strong>10項目のうち、できている ${okCount}・一部・あいまい ${part.length}・まだ ${no.length}</strong>（参考の点検）</p>`
     if (!no.length && !part.length) {
       html += '<p>指針の10項目は、答えのうえではすべてそろっています。方針の紙や手順の表が古くなっていないか、新しく入ったスタッフにも伝わっているかを、年に1回は見直してください。全部できていても、法令に合っていると認めるものではありません。</p>'
