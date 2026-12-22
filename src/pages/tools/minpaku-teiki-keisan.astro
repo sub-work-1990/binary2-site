@@ -1,0 +1,232 @@
+---
+// 民泊の定期報告（住宅宿泊事業法14条・施行規則12条）の4つの数字の計算。
+// 読めない行・人数の合わない行があるときは数字を出さない（報告した数字を自分で直せるのは締切までなので、少ない数字を写させない）。
+// 期間をまたぐ人は、両方の期間の宿泊者数にそれぞれ1人と数える（観光庁 FAQ「月をまたいで宿泊した場合」）
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="minpaku-teiki-keisan">
+  <div class="tk-grid">
+    <div>
+      <label class="tool-label" for="tk-period">1. 報告する期間</label>
+      <select id="tk-period"></select>
+    </div>
+    <div>
+      <label class="tool-label" for="tk-stays">2. 宿泊の一覧（1行に1件。チェックイン日／チェックアウト日か泊数／人数／国籍 の順）</label>
+      <textarea id="tk-stays" rows="8" placeholder={'2027-01-05 2泊 3 日本\n2027/1/10 2027/1/16 5 台湾3 米国2\n2027-01-30 3泊 2'}></textarea>
+      <p class="muted small">1つの届出住宅の分だけを入れてください。表計算ソフトの列をこの順にすれば、貼り付けもできます（日付には年を付け、時刻は消してください）。国籍は省けます。2つ以上あるときは「台湾3 米国2」のように人数を付けます。同じ人が続けて泊まった予約は、1行にまとめてください。</p>
+      <button type="button" class="btn btn-ghost btn-sm" id="tk-sample">例を入れる</button>
+    </div>
+    <label><input type="checkbox" id="tk-none" autocomplete="off" /> この期間は、宿泊が1件もなかった</label>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="tk-calc">4つの数字を出す</button>
+  <div id="tk-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .tk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; min-width: 0; }
+  .tk-grid select { width: 100%; }
+  :global(#tk-result .tk-num) { font-size: 1.15rem; font-weight: 600; }
+  :global(#tk-result td) { overflow-wrap: anywhere; }
+</style>
+
+<script>
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const DAY = 86400_000
+  const MAX_NIGHTS = 180 // 1件の泊数の上限（入力の間違いを止める。年180日の上限と同じ）
+  const MAX_GUESTS = 99
+  const PAST_PERIODS = 6 // さかのぼって選べる期間の数（1年分）
+  // 民泊制度運営システムの国籍の区分。無いものは「その他」に入れる
+  const NATIONS = ['日本', '韓国', '台湾', '香港', '中国', 'タイ', 'シンガポール', 'マレーシア', 'インドネシア', 'フィリピン', 'ベトナム', 'インド', '英国', 'ドイツ', 'フランス', 'イタリア', 'スペイン', 'ロシア', '米国', 'カナダ', 'オーストラリア']
+  const ALIAS: Record<string, string> = { アメリカ: '米国', イギリス: '英国', 大韓民国: '韓国', 日本人: '日本', 豪州: 'オーストラリア' }
+
+  interface Stay { line: number; start: number; nights: number; guests: number; nations: Map<string, number> }
+  interface Period { start: number; end: number; label: string; due: string; dueAt: number }
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+  const md = (t: number) => { const d = new Date(t); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日` }
+  const noJudge = (reason: string, retry = false): string => (window as any).b2NoJudge(reason, retry)
+
+  // 期間（2か月）。m0 は最初の月（0始まり。報告の期間は偶数月から始まるので 1・3・5…11。負の数は前の年）
+  function period(y: number, m0: number): Period {
+    const start = Date.UTC(y, m0, 1)
+    const next = new Date(Date.UTC(y, m0 + 2, 1))
+    const s = new Date(start), e = new Date(next.getTime() - DAY)
+    const sy = s.getUTCFullYear(), ey = e.getUTCFullYear()
+    return {
+      start, end: next.getTime(),
+      label: `${sy}年${s.getUTCMonth() + 1}月・${ey === sy ? '' : `${ey}年`}${e.getUTCMonth() + 1}月`,
+      due: `${next.getUTCFullYear()}年${next.getUTCMonth() + 1}月15日`,
+      dueAt: next.getTime() + 14 * DAY,
+    }
+  }
+
+  // 今日（日本時間）の入っている期間から、1年分さかのぼって並べる。締切前の終わった期間があれば、それを選んでおく
+  const jst = new Date(Date.now() + 9 * 3600_000)
+  const today = Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate())
+  const thisMonth = jst.getUTCMonth() + 1
+  const m0 = jst.getUTCMonth() - (thisMonth % 2)
+  const periods = Array.from({ length: PAST_PERIODS + 1 }, (_, i) => period(jst.getUTCFullYear(), m0 - i * 2))
+  const inDue = thisMonth % 2 === 0 && jst.getUTCDate() <= 15
+  $('tk-period').innerHTML = periods.map((p, i) => `<option value="${i}"${i === (inDue ? 1 : 0) ? ' selected' : ''}>${p.label}（締切 ${p.due}）</option>`).join('')
+
+  // 期間や一覧を変えたら、前の期間の数字を残さない
+  const clear = () => { $('tk-result').innerHTML = '' }
+  for (const id of ['tk-period', 'tk-stays', 'tk-none']) $(id).addEventListener('input', clear)
+
+  $('tk-sample').addEventListener('click', () => {
+    if ($<HTMLTextAreaElement>('tk-stays').value.trim()) {
+      $('tk-result').innerHTML = noJudge('一覧に入力があるので、例は入れませんでした。一覧を空にしてから押してください。', true)
+      return
+    }
+    clear()
+    const p = periods[+$<HTMLSelectElement>('tk-period').value]
+    const iso = (t: number) => new Date(t).toISOString().slice(0, 10)
+    $<HTMLTextAreaElement>('tk-stays').value = `${iso(p.start + 4 * DAY)} 2泊 3 日本\n${iso(p.start + 9 * DAY)} ${iso(p.start + 15 * DAY)} 5 台湾3 米国2`
+    $<HTMLInputElement>('tk-none').checked = false
+  })
+
+  const DATE = '(\\d{4})(?:[-/.]|年)(\\d{1,2})(?:[-/.]|月)(\\d{1,2})日?'
+  const LINE = new RegExp(`^${DATE}\\s+(?:${DATE}|(\\d{1,3})泊?)\\s+(\\d{1,3})(?:人|名)?(?:\\s+(.+))?$`)
+  function day(y: string, m: string, d: string): number | null {
+    const t = Date.UTC(+y, +m - 1, +d)
+    const x = new Date(t)
+    return x.getUTCMonth() === +m - 1 && x.getUTCDate() === +d ? t : null
+  }
+
+  function nationsOf(text: string, guests: number): Map<string, number> | string {
+    const map = new Map<string, number>()
+    const parts = text.split(/\s+/).filter(Boolean)
+    for (const part of parts) {
+      const m = /^([^\d]+?)(?:(\d{1,3})(?:人|名)?)?$/.exec(part)
+      if (!m) return `国籍「${part}」を読めませんでした`
+      if (!m[2] && parts.length > 1) return '国籍が2つ以上あるときは「台湾3 米国2」のように人数を付けてください'
+      const name = ALIAS[m[1]] ?? m[1]
+      map.set(name, (map.get(name) ?? 0) + (m[2] ? +m[2] : guests))
+    }
+    const sum = [...map.values()].reduce((a, b) => a + b, 0)
+    return map.size && sum !== guests ? `国籍の人数の合計（${sum}人）が、人数（${guests}人）と合いません` : map
+  }
+
+  function parse(text: string): { stays: Stay[]; errors: string[] } {
+    const stays: Stay[] = []
+    const errors: string[] = []
+    let first = true
+    text.split(/\r?\n/).forEach((raw, i) => {
+      const s = raw.normalize('NFKC').replace(/\([日月火水木金土]\)/g, '').replace(/[,、\t]+/g, ' ').trim()
+      if (!s) return
+      const header = first && !/\d/.test(s) // 表計算ソフトの見出し行
+      first = false
+      if (header) return
+      const bad = (msg: string) => errors.push(`${i + 1}行目「${raw.trim()}」：${msg}`)
+      const m = LINE.exec(s)
+      if (!m) return bad('読めませんでした。「2027-01-05 2泊 3 日本」の順と形にしてください（日付には年が要ります。時刻は消してください）')
+      const start = day(m[1], m[2], m[3])
+      const out = m[4] ? day(m[4], m[5], m[6]) : null
+      if (start === null || (m[4] && out === null)) return bad('暦にない日付です')
+      const nights = out === null ? +m[7] : (out - start) / DAY
+      if (nights < 1) return bad('チェックアウト日は、チェックイン日より後にしてください（泊数は1以上）')
+      if (nights > MAX_NIGHTS) return bad(`${nights}泊になっています。日付を確かめてください`)
+      const guests = +m[8]
+      if (guests < 1 || guests > MAX_GUESTS) return bad(`人数は1〜${MAX_GUESTS}で入れてください`)
+      const nations = nationsOf(m[9] ?? '', guests)
+      if (typeof nations === 'string') return bad(nations)
+      stays.push({ line: i + 1, start, nights, guests, nations })
+    })
+    return { stays, errors }
+  }
+
+  // 連続した日をまとめて「1月5日〜6日」のように書く（報告の画面で宿泊日を選ぶときに見る）
+  function ranges(days: number[]): string {
+    const out: string[] = []
+    for (let i = 0; i < days.length; i++) {
+      const from = days[i]
+      while (days[i + 1] === days[i] + DAY) i++
+      out.push(from === days[i] ? md(from) : `${md(from)}〜${md(days[i])}`)
+    }
+    return out.join('、')
+  }
+
+  $('tk-calc').addEventListener('click', () => {
+    const out = $('tk-result')
+    const p = periods[+$<HTMLSelectElement>('tk-period').value]
+    const none = $<HTMLInputElement>('tk-none').checked
+    const { stays, errors } = parse($<HTMLTextAreaElement>('tk-stays').value)
+    const errorList = errors.length ? `<ul class="tool-errors">${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''
+    if (errors.length) {
+      out.innerHTML = errorList + noJudge(`直す行が${errors.length}行あるので、数字は出していません。締切を過ぎると、報告した数字は自分では直せません。上の行を直して、もう一度押してください。`, true)
+      return
+    }
+
+    const rows = stays
+      .map((s) => {
+        const nights = Array.from({ length: s.nights }, (_, n) => s.start + n * DAY).filter((t) => t >= p.start && t < p.end)
+        return { ...s, inPeriod: nights, before: s.start < p.start, after: s.start + s.nights * DAY > p.end }
+      })
+      .filter((s) => s.inPeriod.length)
+      .sort((a, b) => a.start - b.start)
+    if (none && rows.length) {
+      out.innerHTML = noJudge(`「宿泊が1件もなかった」に印がありますが、一覧にはこの期間の宿泊が${rows.length}件あります。どちらかを直してください。`, true)
+      return
+    }
+    if (!none && !rows.length) {
+      out.innerHTML = noJudge(stays.length
+        ? `入れた${stays.length}件は、どれも${p.label}の宿泊ではありません。期間の選び方と日付を確かめてください。本当に1件もなかったときは「宿泊が1件もなかった」に印を付けてください。`
+        : '宿泊の一覧を入れてください。1件もなかったときは「宿泊が1件もなかった」に印を付けてください。', true)
+      return
+    }
+
+    const count = new Map<number, number>()
+    for (const s of rows) for (const t of s.inPeriod) count.set(t, (count.get(t) ?? 0) + 1)
+    const days = [...count.keys()].sort((a, b) => a - b)
+    const total = rows.reduce((a, s) => a + s.guests, 0)
+    const guestNights = rows.reduce((a, s) => a + s.guests * s.inPeriod.length, 0)
+    const same = rows.filter((a) => rows.some((b) => b.line < a.line && b.start === a.start && b.nights === a.nights && b.guests === a.guests))
+    const outside = stays.filter((s) => !rows.some((x) => x.line === s.line))
+    const crossing = rows.filter((s) => s.before || s.after)
+    const crossGuests = crossing.reduce((a, s) => a + s.guests, 0)
+
+    let html = ''
+    const box = (title: string, body: string) => `<div class="tool-nojudge"><p><strong>${title}</strong></p><p>${body}</p></div>`
+    if (p.end > today) html += box('途中の数字です。', `${p.label}は、まだ終わっていません。期間が終わってから、もう一度数えてください。`)
+    else if (today > p.dueAt) html += box('締切を過ぎています。', `${p.label}分の締切は${p.due}でした。まだ報告していなければ早めに報告し、報告の画面で入れられないときは自治体の窓口に連絡してください。`)
+    if (outside.length) html += box(`数えていない行が${outside.length}行あります。`, `${outside.map((s) => `${s.line}行目（${md(s.start)}から${s.nights}泊）`).join('、')}は、この期間の宿泊ではありません。日付の打ち間違いなら直してください。`)
+    if (same.length) html += box('同じ内容の行があります。', `${same.map((s) => `${s.line}行目`).join('、')}は、前の行と日付・泊数・人数が同じです。二重に入れていないかを確かめてください。いまは別の予約として数えています。`)
+    html += `<h2>${p.label}の報告の数字（締切 ${p.due}）</h2><table>
+      <tr><td>宿泊日数</td><td class="tk-num">${days.length}日</td></tr>
+      <tr><td>宿泊者数</td><td class="tk-num">${total}人</td></tr>
+      <tr><td>延べ宿泊者数</td><td class="tk-num">${guestNights}人</td></tr></table>`
+    if (crossing.length) html += `<p>期間をまたいで泊まった${crossGuests}人（${crossing.map((s) => `${md(s.start)}から${s.nights}泊`).join('、')}）も、宿泊者数に入れています。もう一方の期間の報告でも、それぞれ1人と数えます（観光庁 FAQ）。日数と延べ宿泊者数は、この期間の夜の分だけです。</p>`
+
+    if (rows.length) {
+      const byNation = new Map<string, number>()
+      const others = new Set<string>()
+      for (const s of rows) {
+        if (!s.nations.size) byNation.set('未入力', (byNation.get('未入力') ?? 0) + s.guests)
+        for (const [name, n] of s.nations) {
+          const key = NATIONS.includes(name) ? name : 'その他'
+          if (key === 'その他' && name !== 'その他') others.add(name)
+          byNation.set(key, (byNation.get(key) ?? 0) + n)
+        }
+      }
+      const order = [...NATIONS, 'その他', '未入力']
+      html += `<h2>国籍別の人数</h2><table>${order.filter((n) => byNation.has(n)).map((n) => `<tr><td>${n}${n === 'その他' && others.size ? `（${esc([...others].join('・'))}）` : ''}</td><td>${byNation.get(n)}人</td></tr>`).join('')}</table>`
+      if (byNation.has('未入力')) html += '<p class="muted small">報告の画面の宿泊者数は、国籍別の人数の合計で自動で計算されます。「未入力」の分も、宿泊者名簿で国籍を確かめて入れてください。</p>'
+      html += `<h2>宿泊日（泊まった夜の日付）</h2><p>${ranges(days)}</p>`
+
+      const checks: string[] = []
+      const doubled = days.filter((t) => count.get(t)! > 1)
+      if (doubled.length) checks.push(`${ranges(doubled)}の夜は、予約が重なっています。宿泊日数は1日と数えました。同じ予約を2回書いていないかを確かめてください。`)
+      const linked = rows.filter((a) => rows.some((b) => b !== a && b.start === a.start + a.nights * DAY))
+      if (linked.length) checks.push(`${linked.map((s) => md(s.start + s.nights * DAY)).filter((x, i, a) => a.indexOf(x) === i).join('、')}に、チェックアウトと次のチェックインが続いています。同じ人が予約を分けて続けて泊まったのなら、宿泊者数は1人と数えるので、1行にまとめて数え直してください。別の人なら、このままで大丈夫です。`)
+      checks.push('人数は、予約の人数ではなく、宿泊者名簿にある実際に泊まった人数で数えます。')
+      checks.push('当日のキャンセルや、来なかった予約（ノーショー）は、自治体が認めれば日数に数えない扱いです（国の施行要領）。一覧に入れるか外すかは、窓口で確かめてください。')
+      checks.push(`年180日の残りは、1年分の宿泊を<a href="${BASE}/tools/minpaku-180/">年180日カウンター</a>に入れると分かります。`)
+      html += `<h2>写す前に確かめること</h2><ul>${checks.map((c) => `<li>${c}</li>`).join('')}</ul>`
+    } else {
+      html += '<p>宿泊が1件もなくても、報告は必要です。民泊制度運営システムの「事業実績報告登録」で、宿泊日数・宿泊者数・延べ人数をどれも「0」と入れて保存します（観光庁「定期報告に関するQA」）。</p>'
+    }
+    out.innerHTML = html
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
