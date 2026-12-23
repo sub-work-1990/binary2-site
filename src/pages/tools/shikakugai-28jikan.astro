@@ -233,7 +233,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     const next = at(days.length)
     if (other !== 'unsure' && vac !== 'unsure' && !(next >= vf && next <= vt) && last6.every((d) => !d.blank && !d.vac)) {
       const left = WEEK_LIMIT - last6.reduce((s, d) => s + d.min, 0)
-      rows.push(`<tr><th>次の日の残り</th><td>${fmt(next)}に働けるのは、28時間から直前の6日間を引いて <strong>${hm(Math.max(0, left))}</strong> まで${left > 8 * 60 ? '<br><span class="small">これは28時間だけの計算です。労働基準法の1日8時間の決まりは別に掛かります</span>' : ''}</td></tr>`)
+      rows.push(`<tr><th>次の日の残り</th><td>${fmt(next)}は、直前の6日間と合わせて28時間まであと <strong>${hm(Math.max(0, left))}</strong>${left > 8 * 60 ? '<br><span class="small">28時間だけの計算です。労働基準法の1日8時間（原則）の決まりは別に掛かります</span>' : ''}</td></tr>`)
     }
     if (rows.length) html.push(`<table>${rows.join('')}</table>`)
     if (labor.length) html.push(`<p class="small">長期休業のあいだに、7日間の合計が40時間を超えるところがあります（${range(labor[0])} ${hm(labor[0].total)}${labor.length > 1 ? ' など' : ''}）。労働基準法の法定労働時間（原則、週40時間）を超えるときは、時間外労働の協定（36協定）と割増賃金が要ります。くわしくは労働基準監督署に確かめてください。</p>`)
