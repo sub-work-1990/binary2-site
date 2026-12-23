@@ -14,6 +14,7 @@ export interface GuideItem {
   title: string
   description: string
   publishedAt: string // YYYY-MM-DD
+  updatedAt?: string // 事実や中身を直した日（YYYY-MM-DD）。誤字・リンクだけの直しでは変えない。記事の日付・構造化データ・sitemap の lastmod に出る
   tool?: GuideLink // 題材のミニツール
   service?: GuideLink // 案内先の有料サービスの紹介ページかテンプレ（あると /partner の案内の代わりになる）
 }
@@ -98,6 +99,8 @@ export const GUIDES: GuideItem[] = [
     title: '求人の年齢制限はどこまでOK？6つの例外と理由の書き方・言い換えの例',
     description: '募集・採用の年齢制限は労働施策総合推進法で原則禁止。認められる6つの例外（定年を上限・法令・キャリア形成・技能の継承・芸術芸能・高年齢者など）と付けられる上限・下限、例外を使うときの理由の示し方、「35歳まで」「若い方歓迎」の言い換え、性別の表現、出す前のチェックリストをまとめました。',
     publishedAt: '2026-12-20',
+    updatedAt: '2026-12-24',
+    tool: { label: '求人の年齢制限 例外に当たるかのチェック', href: '/tools/kyujin-nenrei-reigai/' },
     service: { label: '求人票チェック（無料プランあり）', href: '/lab/kyujin-check/', lead: '求人原稿を貼るだけで、年齢・性別の表現と書き漏れをまとめて確かめたい方へ。' },
   },
   {
@@ -111,8 +114,9 @@ export const GUIDES: GuideItem[] = [
   {
     slug: 'nyusatsu-shikaku-koushin',
     title: '入札参加資格の更新と期限の管理｜国・県・市で違う有効期間と定期受付、逃したときの扱い',
-    description: '入札参加資格の更新で気にする3つの期限（有効期間・定期受付・証明書の発行日）、全省庁統一資格・国土交通省・埼玉県の日程の例、更新を逃したときの失効の例、建設工事の経審の有効期限、まとめて管理する表の列と計算の例、申請の共通化の動きをまとめました。',
+    description: '入札参加資格の更新で気にする3つの期限（有効期間・定期受付・証明書の発行日）、全省庁統一資格・国土交通省・埼玉県の日程の例、更新を逃したときの失効の例、建設工事の経審の有効期限、まとめて管理する表の列と計算の例、自治体の有効期間を2年にそろえる案をまとめました。',
     publishedAt: '2026-12-21',
+    updatedAt: '2026-12-24',
     tool: { label: '経審の有効期限の計算（建設工事）', href: '/tools/keishin-yuko-kigen/' },
     service: { label: '入札アラートAI（準備中のサービス）', href: '/lab/nyusatsu-alert/', lead: '資格を取ったあと、自社に合う入札案件を毎朝メールで受け取りたい方へ。' },
   },

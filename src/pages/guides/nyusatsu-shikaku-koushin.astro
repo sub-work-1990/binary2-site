@@ -2,12 +2,13 @@
 // 読みもの：入札参加資格の更新と期限。国（全省庁統一資格・国土交通省の工事）・県・市で有効期間と定期受付の時期が違うこと、
 // 更新を逃したときの扱い（栃木県の例）、提出書類の発行日の条件、建設工事は経審の有効期限も重なること、
 // 期限をまとめて管理する表の列と知らせの時期、地方公共団体の申請の共通化の動き。
-// 根拠は特許庁・厚生労働省・国土交通省・埼玉県・栃木県・東京都主税局・総務省の一次情報（2026-12-21 確認）。
+// 根拠は特許庁・厚生労働省・国土交通省・埼玉県・栃木県・東京都主税局・総務省の一次情報（2026-12-21 確認。7節の共通化は第2次報告書を 2026-12-24 に読み直して、有効期間を3年→2年に直した）。
 // 受付の時期・書類は機関ごと・回ごとに変わるので言い切らず、各機関の案内へ案内する。
 import GuideFrame from '../../components/GuideFrame.astro'
 import { u } from '../../site'
 
 const CHECKED_AT = '2026年12月21日'
+const CHECKED_KYOTSU = '2026年12月24日' // 7節（申請の共通化）だけ読み直した日
 ---
 <GuideFrame slug="nyusatsu-shikaku-koushin">
   <p>国や自治体の入札に参加するための<strong>入札参加資格</strong>には、有効期間があります。期間が終わる前の決まった時期（定期受付）に更新の申請をしないと、資格者の名簿から外れて、その機関の入札に参加できなくなります。困るのは、<strong>国・県・市で有効期間の長さも、受付の時期も、書類の条件もばらばら</strong>なことです。参加する機関が3つ、4つと増えると、どれかの受付を見落としやすくなります。</p>
@@ -71,7 +72,17 @@ const CHECKED_AT = '2026年12月21日'
   <p>列や関数を自分で作るのが手間な方向けに、<a href="https://meru-soft.booth.pm/items/9434295?utm_source=meru-soft&utm_medium=referral&utm_campaign=nyusatsu-shikaku&utm_content=guide_nyusatsu-shikaku-koushin" rel="noopener" data-track="cta_click" data-label="guide_nyusatsu-shikaku-koushin_booth">入札参加資格の更新・提出書類管理表（BOOTH・有料 980円）</a>も用意しています（<a href={u('/templates/#nyusatsu-shikaku')} data-track="cta_click" data-label="guide_nyusatsu-shikaku-koushin_templates">表の説明</a>）。</p>
 
   <h2>7. これからの動き：地方の申請は共通化が検討されている</h2>
-  <p>自治体ごとにばらばらな申請を減らすため、総務省の「地方公共団体の調達関連手続の共通化・デジタル化に係る実務検討会」が、物品・役務等の入札参加資格について報告書（令和7年3月）をまとめています。概要では、共通の有効期間を3年、資格がつく日を4月1日、定期申請の受付をその直前の10月1日〜11月30日とする形が示され、総務省は令和7年6月に全国単位の共通システムをめざす方針を決めています。建設工事等についても第2次報告書（令和8年3月）が出ています。ただし、共通システムの運用を始める時期は決まっていません（{CHECKED_AT}時点）。当面は、いまの各機関の日程で管理を続ける必要があります。</p>
+  <p>自治体ごとにばらばらな申請を減らすため、総務省の「地方公共団体の調達関連手続の共通化・デジタル化に係る実務検討会」が、報告書を2回まとめています（総務省は令和7年6月に、全国単位の共通システムをめざす方針も決めています）。新しいほうの第2次報告書（令和8年3月）が示している形は次のとおりです。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>項目</th><th>検討会が示した共通の形</th></tr>
+      <tr><td>資格の有効期間</td><td><strong>2年</strong>（物品・役務等も、建設工事等も同じ）。1回目の報告書（令和7年3月）では物品・役務等を3年としていましたが、2年に改められました</td></tr>
+      <tr><td>資格がつく日</td><td>4月1日（2年後の3月31日まで）</td></tr>
+      <tr><td>定期受付</td><td>資格がつく日の直前の10月1日〜11月30日（この期間でよいかは、あらためて検討するとされています）</td></tr>
+      <tr><td>共通システムを始める時期</td><td>決まっていない（報告書は、いまの時点では示せないとしています）</td></tr>
+    </table>
+  </div>
+  <p>これは地方公共団体の資格の話で、国の全省庁統一資格（3年）とは別です。いまの各自治体の有効期間がすぐ2年に変わるわけでもありません。当面は、いまの各機関の日程で管理を続ける必要があります。物品・役務の資格が3年の自治体に登録している場合は、<strong>先々、更新の間隔が短くなる可能性がある</strong>とみて、6節の表の「有効期間の終わり」を案内が出るたびに確かめてください。（{CHECKED_KYOTSU}に第2次報告書で確認）</p>
 
   <h2>出す前のチェックリスト</h2>
   <ul>
@@ -94,7 +105,8 @@ const CHECKED_AT = '2026年12月21日'
     <li><a href="https://www.pref.tochigi.lg.jp/i02/pref/nyuusatsu/sankashikaku/tebiki4.html" rel="noopener">栃木県 競争入札参加資格の手引（更新）</a>（更新しなかった場合の失効）</li>
     <li><a href="https://mirasapo-plus.go.jp/hint/1954/" rel="noopener">ミラサポplus（中小企業庁）官公需への参加の解説</a>（全省庁統一資格はどこか1か所に申請すれば共通で使える）</li>
     <li><a href="https://www.tax.metro.tokyo.lg.jp/scene/certification/fixed_assets/nouzei_youshiki" rel="noopener">東京都主税局「納税証明書交付申請書（競争入札参加資格審査申請用）の全国統一様式について」</a></li>
-    <li><a href="https://www.soumu.go.jp/main_content/001001417.pdf" rel="noopener">総務省 地方公共団体の調達関連手続の共通化・デジタル化に係る実務検討会 報告書（概要）</a>（有効期間3年・定期申請10月1日〜11月30日の形）</li>
+    <li><a href="https://www.soumu.go.jp/main_content/001064632.pdf" rel="noopener">総務省 地方公共団体の調達関連手続の共通化・デジタル化に係る実務検討会 第2次報告書（ポイント）</a>（有効期間2年・資格がつく日4月1日・定期受付10月1日〜11月30日。{CHECKED_KYOTSU}確認）</li>
+    <li><a href="https://www.soumu.go.jp/main_content/001082969.pdf" rel="noopener">同 第2次報告書（本文、令和8年3月）</a>（物品・役務等の3年を2年に変更・導入の時期は示せない。{CHECKED_KYOTSU}確認）</li>
     <li><a href="https://www.soumu.go.jp/main_sosiki/kenkyu/chihou_chotatsu_digital/index.html" rel="noopener">総務省「地方公共団体の調達関連手続の共通化・デジタル化に係る実務検討会」</a>（報告書 令和7年3月・第2次報告書 令和8年3月）</li>
     <li><a href="https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/f8d58542-0062-4b58-a0b4-919ed4bf5a4c/112c9db0/20261015_meeting_kyotsu_r7houshin_siryou1.pdf" rel="noopener">デジタル庁 掲載資料「入札参加資格審査システムに係る共通化推進方針」（令和7年6月2日 総務省決定）</a></li>
   </ul>
