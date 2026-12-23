@@ -18,6 +18,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     <div id="sk-vacwrap" class="sk-sub">
       <label class="tool-label" for="sk-vac">入れる期間に、学校の長期休業（夏休みなど）はありますか</label>
       <select id="sk-vac">
+        <option value="">選んでください</option>
         <option value="no">ない</option>
         <option value="yes">ある</option>
         <option value="unsure">分からない</option>
@@ -30,6 +31,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
 
     <label class="tool-label" for="sk-other">ほかの勤務先（掛け持ち）</label>
     <select id="sk-other">
+      <option value="">選んでください</option>
       <option value="no">ない（本人に確かめた）</option>
       <option value="yes">ある（時間も入れる）</option>
       <option value="unsure">分からない・時間を聞いていない</option>
@@ -159,6 +161,9 @@ import ToolFrame from '../../components/ToolFrame.astro'
       return
     }
 
+    if (!vac) return retry('学校の長期休業があるかを選んでください。分からないときは「分からない」を選びます。')
+    if (!other) return retry('ほかの勤務先があるかを選んでください。すべての勤務先の時間を合わせて数えるためです。')
+
     let vf = NaN, vt = NaN
     if (vac === 'yes') {
       vf = parseDate(val('sk-vfrom')); vt = parseDate(val('sk-vto'))
@@ -193,6 +198,8 @@ import ToolFrame from '../../components/ToolFrame.astro'
     const over = wins.filter((w) => w.term > WEEK_LIMIT) // ふだんの日だけで超えている
     const mixed = wins.filter((w) => w.vacDays > 0 && w.vacDays < 7 && w.term <= WEEK_LIMIT && w.total > WEEK_LIMIT)
     const vacOver = days.filter((d) => d.vac && d.min > VAC_DAY_LIMIT)
+    // 休業かどうか分からないとき：休業中なら1日8時間が上限なので、8時間を超える日があれば「超えない」と言えない
+    const vacMaybe = vac === 'unsure' ? days.filter((d) => d.min > VAC_DAY_LIMIT) : []
     const blanks = days.filter((d) => d.blank)
     const labor = wins.filter((w) => w.vacDays === 7 && w.total > LABOR_WEEK)
 
@@ -208,13 +215,14 @@ import ToolFrame from '../../components/ToolFrame.astro'
       if (mons.length && mons.every((w) => w.term <= WEEK_LIMIT)) html.push('<p>月曜から日曜で区切るとどの週も28時間以内ですが、数え始める曜日をずらすと超えています。</p>')
       html.push('<p>これからの予定なら、この期間の勤務を減らしてください。もう働いた分なら、そのままにせず、勤務の記録を持って早めに入管か、行政書士・弁護士などの専門家に相談してください。</p>')
     }
+    if (vacMaybe.length) html.push(noJudge(`1日8時間を超えている日があります（${vacMaybe.map((d) => `${fmt(d.t)} ${hm(d.min)}`).join('、')}）。学校の長期休業のあいだなら、1日8時間以内の決まりを超えています。学校の予定表で休業の初日と最終日を確かめて、選び直してください。`, true))
     if (vacOver.length) html.push(`<p class="sk-ng">長期休業の日で、1日8時間を超えている日があります：${vacOver.map((d) => `${fmt(d.t)} ${hm(d.min)}`).join('、')}</p>`)
     if (mixed.length) html.push(noJudge(`長期休業の日とふだんの日が混ざる7日間で、合わせて28時間を超えるところがあります（${mixed.map((w) => `${range(w)} 合計${hm(w.total)}、うちふだんの日${hm(w.term)}`).join('、')}）。混ざるときの数え方を書いた公的な資料が見つけられなかったので、判定しません。合わせて28時間以内に抑えるか、入管に確かめてください。`))
     if (!over.length && other === 'unsure') {
       html.push(noJudge('この店の時間だけでは、28時間を超える7日間は見つかりませんでした。ただし、すべての勤務先の時間を合わせて数える決まりなので、ほかの勤務先が分からないままでは判定できません。本人に、ほかの勤務先の有無と日ごとの時間を聞いて入れてください。', true))
     } else if (!over.length && blanks.length) {
       html.push(noJudge(`空の日が${blanks.length}日あります（${blanks.slice(0, 5).map((d) => fmt(d.t)).join('、')}${blanks.length > 5 ? ' など' : ''}）。休みなら 0 を入れてください。「空の日を休み（0）にする」でまとめて入れられます。`, true))
-    } else if (!over.length && !mixed.length && !vacOver.length) {
+    } else if (!over.length && !mixed.length && !vacOver.length && !vacMaybe.length) {
       html.push(`<p class="sk-ok">入れた${days.length}日間では、${vac === 'yes' ? '長期休業の日は1日8時間、それ以外は続く7日間で28時間を' : 'どの曜日から数えても、続く7日間で28時間を'}超えるところは見つかりませんでした。</p>`)
     }
     if (over.length && (other === 'unsure' || blanks.length)) html.push('<p class="small">ほかの勤務先や空の日の分は入っていないので、超える期間はもっと多いかもしれません。</p>')
