@@ -1,0 +1,244 @@
+---
+// 資格外活動の週28時間の計算。日ごとの勤務時間から、1日ずつずらした続く7日間の合計をすべて出す
+// （どの曜日から起算しても常に28時間以内・全勤務先を合算：ハローワーク「外国人の雇用に関するQ&A」Q22）。
+// 留学で、学則の長期休業にあたる日は、28時間ではなく1日8時間以内で見る（入管法施行規則19条5項1号）。
+// 休業の日とふだんの日が混ざる7日間の数え方は一次情報に見当たらないので、
+// ふだんの日だけで28時間を超えるときだけ「超過」とし、合わせて超えるときは判定しない。
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="shikakugai-28jikan">
+  <div class="sk-grid">
+    <label class="tool-label" for="sk-status">在留資格（在留カードの表）</label>
+    <select id="sk-status">
+      <option value="ryugaku">留学</option>
+      <option value="kazoku">家族滞在</option>
+      <option value="unsure">そのほか・分からない</option>
+    </select>
+
+    <div id="sk-vacwrap" class="sk-sub">
+      <label class="tool-label" for="sk-vac">入れる期間に、学校の長期休業（夏休みなど）はありますか</label>
+      <select id="sk-vac">
+        <option value="no">ない</option>
+        <option value="yes">ある</option>
+        <option value="unsure">分からない</option>
+      </select>
+      <div id="sk-vacdates" class="sk-two" hidden>
+        <label>休業の初日<input type="date" id="sk-vfrom" /></label>
+        <label>休業の最終日<input type="date" id="sk-vto" /></label>
+      </div>
+    </div>
+
+    <label class="tool-label" for="sk-other">ほかの勤務先（掛け持ち）</label>
+    <select id="sk-other">
+      <option value="no">ない（本人に確かめた）</option>
+      <option value="yes">ある（時間も入れる）</option>
+      <option value="unsure">分からない・時間を聞いていない</option>
+    </select>
+
+    <div class="sk-two">
+      <label>最初の日<input type="date" id="sk-start" /></label>
+      <label>入れる期間
+        <select id="sk-weeks">
+          <option value="2">2週間</option>
+          <option value="3">3週間</option>
+          <option value="4">4週間</option>
+          <option value="5">5週間</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <p class="small">働いた時間は「5」「5.5」「5:30」のように入れます。休みの日は 0 を入れてください（空の日は、休みとはみなしません）。</p>
+  <table class="sk-days">
+    <thead><tr><th scope="col">日</th><th scope="col">この店</th><th scope="col" class="sk-oth" hidden>ほかの勤務先</th></tr></thead>
+    <tbody id="sk-rows"></tbody>
+  </table>
+  <div class="sk-btns">
+    <button type="button" class="btn btn-sm" id="sk-zero">空の日を休み（0）にする</button>
+    <button type="button" class="btn btn-primary btn-sm" id="sk-calc">7日間ずつ確かめる</button>
+  </div>
+  <div id="sk-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .sk-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+  .sk-sub { display: grid; gap: 0.5rem; }
+  .sk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .sk-two label { display: grid; gap: 0.25rem; font-size: 0.9rem; min-width: 0; }
+  .sk-two input, .sk-two select { width: 100%; min-width: 0; }
+  .sk-sub[hidden], .sk-two[hidden] { display: none; }
+  .sk-days { width: 100%; table-layout: fixed; margin-bottom: 1rem; }
+  .sk-days th { text-align: left; white-space: normal; }
+  .sk-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  :global(#sk-rows td) { padding: 0.2rem 0.5rem 0.2rem 0; white-space: normal; }
+  :global(#sk-rows input) { width: 100%; max-width: 7rem; }
+  :global(#sk-rows .sk-mon td) { border-top: 2px solid #d6e4f0; }
+  :global(#sk-result .sk-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#sk-result .sk-ng) { color: #b3261e; font-weight: 600; }
+  :global(#sk-result table) { width: 100%; table-layout: fixed; }
+  :global(#sk-result th), :global(#sk-result td) { white-space: normal; overflow-wrap: anywhere; text-align: left; vertical-align: top; }
+</style>
+
+<script>
+  const DAY = 86400_000
+  const WEEK_LIMIT = 28 * 60 // 分。どの曜日から数えても続く7日間で28時間以内
+  const VAC_DAY_LIMIT = 8 * 60 // 分。留学の長期休業は1日8時間以内
+  const LABOR_WEEK = 40 * 60 // 分。労働基準法の週の法定労働時間
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const val = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id).value
+  const parseDate = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(v + 'T00:00:00Z') : NaN)
+  const W = ['日', '月', '火', '水', '木', '金', '土']
+  const fmt = (t: number) => { const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${W[d.getUTCDay()]}）` }
+  const hm = (m: number) => `${Math.floor(m / 60)}時間${m % 60 ? `${m % 60}分` : ''}`
+  const noJudge = (reason: string, retry = false): string => (window as any).b2NoJudge(reason, retry)
+
+  // 「5」「5.5」「5:30」「5時間30分」を分にする。空は null、読めない・24時間超は NaN
+  const toMin = (raw: string): number | null => {
+    const s = raw.normalize('NFKC').replace(/\s/g, '')
+    if (!s) return null
+    let m = /^(\d{1,2})(?::|時間)([0-5]?\d)分?$/.exec(s)
+    let n = NaN
+    if (m) n = Number(m[1]) * 60 + Number(m[2])
+    else if ((m = /^(\d{1,2}(?:\.\d+)?|\.\d+)(?:時間|h)?$/i.exec(s))) n = Math.ceil(Number(m[1]) * 60 - 1e-6)
+    return n <= 24 * 60 ? n : NaN
+  }
+
+  const start0 = () => parseDate(val('sk-start'))
+  const inputs = (cls: string) => [...document.querySelectorAll<HTMLInputElement>(`#sk-rows .${cls}`)]
+
+  function draw() {
+    const start = start0()
+    const n = Number(val('sk-weeks')) * 7
+    const oth = val('sk-other') === 'yes'
+    // 打ち込んだ時間は日付ごとに残す
+    const keep = new Map(inputs('sk-in').map((i) => [i.dataset.key, i.value]))
+    document.querySelector<HTMLElement>('.sk-oth')!.hidden = !oth
+    $('sk-rows').innerHTML = Number.isNaN(start) ? '' : Array.from({ length: n }, (_, i) => {
+      const t = start + i * DAY
+      const cell = (k: string, name: string) => `<td><input type="text" inputmode="text" autocomplete="off" class="sk-in ${k}" data-key="${k}${t}" aria-label="${fmt(t)} ${name}の時間" /></td>`
+      return `<tr class="${new Date(t).getUTCDay() === 1 ? 'sk-mon' : ''}"><td>${fmt(t)}</td>${cell('sk-own', 'この店')}${oth ? cell('sk-ext', 'ほかの勤務先') : ''}</tr>`
+    }).join('')
+    inputs('sk-in').forEach((i) => { i.value = keep.get(i.dataset.key!) ?? '' })
+    $('sk-result').innerHTML = ''
+  }
+
+  const toggle = () => {
+    $('sk-vacwrap').hidden = val('sk-status') !== 'ryugaku'
+    $('sk-vacdates').hidden = val('sk-vac') !== 'yes'
+  }
+  for (const id of ['sk-start', 'sk-weeks', 'sk-other']) $(id).addEventListener('change', draw)
+  for (const id of ['sk-status', 'sk-vac']) $(id).addEventListener('change', () => { toggle(); $('sk-result').innerHTML = '' })
+  // 入力を直したら、前の結果を残さない
+  for (const id of ['sk-vfrom', 'sk-vto']) $(id).addEventListener('input', () => { $('sk-result').innerHTML = '' })
+  $('sk-rows').addEventListener('input', () => { $('sk-result').innerHTML = '' })
+  $('sk-zero').addEventListener('click', () => {
+    inputs('sk-in').forEach((i) => { if (!i.value.trim()) i.value = '0' })
+    $('sk-result').innerHTML = ''
+  })
+
+  // 最初の日は、今週の月曜
+  const now = new Date()
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  $<HTMLInputElement>('sk-start').value = new Date(today - ((new Date(today).getUTCDay() + 6) % 7) * DAY).toISOString().slice(0, 10)
+  toggle()
+  draw()
+
+  $('sk-calc').addEventListener('click', () => {
+    const out = $('sk-result')
+    const retry = (msg: string) => { out.innerHTML = noJudge(msg, true) }
+    const start = start0()
+    if (Number.isNaN(start)) return retry('最初の日を入れてください。')
+    const status = val('sk-status')
+    const other = val('sk-other')
+    const vac = status === 'ryugaku' ? val('sk-vac') : 'no'
+
+    if (status === 'unsure') {
+      out.innerHTML = noJudge('在留資格によって、働ける時間の決まりが違います。在留カードの表の「在留資格」と「就労制限の有無」、裏の「資格外活動許可欄」を見てください。許可の内容が「原則週28時間以内」と書かれた包括許可でなければ、このツールの数え方は当てはまりません。')
+      ;(window as any).b2ToolUse?.()
+      return
+    }
+
+    let vf = NaN, vt = NaN
+    if (vac === 'yes') {
+      vf = parseDate(val('sk-vfrom')); vt = parseDate(val('sk-vto'))
+      if (Number.isNaN(vf) || Number.isNaN(vt)) return retry('長期休業の初日と最終日を入れてください。分からないときは「分からない」を選びます。')
+      if (vt < vf) return retry('長期休業の最終日が初日より前になっています。')
+    }
+
+    const own = inputs('sk-own').map((i) => toMin(i.value))
+    const ext = other === 'yes' ? inputs('sk-ext').map((i) => toMin(i.value)) : null
+    const at = (i: number) => start + i * DAY
+    const bad = own.map((_, i) => i).filter((i) => Number.isNaN(own[i]) || (ext && Number.isNaN(ext[i])))
+    if (bad.length) return retry(`${bad.map((i) => fmt(at(i))).join('、')}の時間が読めません。「5」「5.5」「5:30」のように、24時間以内で入れてください。`)
+
+    const days = own.map((o, i) => ({
+      t: at(i),
+      min: (o ?? 0) + (ext?.[i] ?? 0),
+      blank: o === null || (ext !== null && ext[i] === null),
+      vac: at(i) >= vf && at(i) <= vt,
+    }))
+    if (own.every((o) => o === null) && (!ext || ext.every((o) => o === null))) return retry('働いた時間（予定でもかまいません）を入れてください。')
+    const day24 = days.filter((d) => d.min > 24 * 60)
+    if (day24.length) return retry(`${day24.map((d) => fmt(d.t)).join('、')}は、合わせて24時間を超えています。入れ間違いがないか見てください。`)
+
+    // 1日ずつずらした、続く7日間
+    const wins = days.slice(0, days.length - 6).map((_, i) => {
+      const w = days.slice(i, i + 7)
+      const total = w.reduce((s, d) => s + d.min, 0)
+      const term = w.reduce((s, d) => s + (d.vac ? 0 : d.min), 0)
+      const vacDays = w.filter((d) => d.vac).length
+      return { from: w[0].t, to: w[6].t, total, term, blank: w.some((d) => d.blank), vacDays, mon: new Date(w[0].t).getUTCDay() === 1 }
+    })
+    const over = wins.filter((w) => w.term > WEEK_LIMIT) // ふだんの日だけで超えている
+    const mixed = wins.filter((w) => w.vacDays > 0 && w.vacDays < 7 && w.term <= WEEK_LIMIT && w.total > WEEK_LIMIT)
+    const vacOver = days.filter((d) => d.vac && d.min > VAC_DAY_LIMIT)
+    const blanks = days.filter((d) => d.blank)
+    const labor = wins.filter((w) => w.vacDays === 7 && w.total > LABOR_WEEK)
+
+    const range = (w: { from: number; to: number }) => `${fmt(w.from)}〜${fmt(w.to)}`
+    const ask = '管轄の地方出入国在留管理官署（入管）'
+    const html: string[] = []
+
+    if (over.length && vac === 'unsure') {
+      html.push(noJudge(`28時間を超える7日間が${over.length}個あります。学則で定める長期休業のあいだなら1日8時間以内、そうでなければ28時間以内で、どちらに当たるかで答えが変わります。学校の予定表で休業の初日と最終日を確かめて、選び直してください。`, true))
+    } else if (over.length) {
+      html.push(`<p class="sk-ng">28時間を超える7日間が${over.length}個あります。</p>`)
+      const mons = wins.filter((w) => w.mon)
+      if (mons.length && mons.every((w) => w.term <= WEEK_LIMIT)) html.push('<p>月曜から日曜で区切るとどの週も28時間以内ですが、数え始める曜日をずらすと超えています。</p>')
+      html.push('<p>これからの予定なら、この期間の勤務を減らしてください。もう働いた分なら、そのままにせず、勤務の記録を持って早めに入管か、行政書士・弁護士などの専門家に相談してください。</p>')
+    }
+    if (vacOver.length) html.push(`<p class="sk-ng">長期休業の日で、1日8時間を超えている日があります：${vacOver.map((d) => `${fmt(d.t)} ${hm(d.min)}`).join('、')}</p>`)
+    if (mixed.length) html.push(noJudge(`長期休業の日とふだんの日が混ざる7日間で、合わせて28時間を超えるところがあります（${mixed.map((w) => `${range(w)} 合計${hm(w.total)}、うちふだんの日${hm(w.term)}`).join('、')}）。混ざるときの数え方を書いた公的な資料が見つけられなかったので、判定しません。合わせて28時間以内に抑えるか、入管に確かめてください。`))
+    if (!over.length && other === 'unsure') {
+      html.push(noJudge('この店の時間だけでは、28時間を超える7日間は見つかりませんでした。ただし、すべての勤務先の時間を合わせて数える決まりなので、ほかの勤務先が分からないままでは判定できません。本人に、ほかの勤務先の有無と日ごとの時間を聞いて入れてください。', true))
+    } else if (!over.length && blanks.length) {
+      html.push(noJudge(`空の日が${blanks.length}日あります（${blanks.slice(0, 5).map((d) => fmt(d.t)).join('、')}${blanks.length > 5 ? ' など' : ''}）。休みなら 0 を入れてください。「空の日を休み（0）にする」でまとめて入れられます。`, true))
+    } else if (!over.length && !mixed.length && !vacOver.length) {
+      html.push(`<p class="sk-ok">入れた${days.length}日間では、${vac === 'yes' ? '長期休業の日は1日8時間、それ以外は続く7日間で28時間を' : 'どの曜日から数えても、続く7日間で28時間を'}超えるところは見つかりませんでした。</p>`)
+    }
+    if (over.length && (other === 'unsure' || blanks.length)) html.push('<p class="small">ほかの勤務先や空の日の分は入っていないので、超える期間はもっと多いかもしれません。</p>')
+
+    // いちばん多い7日間（休業だけの7日間は28時間の対象ではないので除く）
+    const judged = wins.filter((w) => w.vacDays < 7)
+    const top = judged.length ? judged.reduce((a, b) => (b.term > a.term ? b : a)) : null
+    const rows: string[] = []
+    if (top) {
+      const rest = WEEK_LIMIT - top.term
+      rows.push(`<tr><th>いちばん多い7日間</th><td><strong>${hm(top.term)}</strong>（${range(top)}）${top.vacDays ? '<br><span class="small">長期休業の日を除いた時間</span>' : ''}<br>${rest < 0 ? `28時間を${hm(-rest)}超えています` : rest === 0 ? '28時間ちょうどです。少しでも延びると超えます' : `28時間まであと${hm(rest)}`}</td></tr>`)
+    }
+    if (over.length) rows.push(`<tr><th>28時間を超える7日間</th><td>${over.slice(0, 10).map((w) => `${range(w)} ${hm(w.term)}`).join('<br>')}${over.length > 10 ? `<br>ほか${over.length - 10}個` : ''}</td></tr>`)
+    // 次の日に働ける残り：最後の6日間から数える
+    const last6 = days.slice(-6)
+    const next = at(days.length)
+    if (other !== 'unsure' && vac !== 'unsure' && !(next >= vf && next <= vt) && last6.every((d) => !d.blank && !d.vac)) {
+      const left = WEEK_LIMIT - last6.reduce((s, d) => s + d.min, 0)
+      rows.push(`<tr><th>次の日の残り</th><td>${fmt(next)}に働けるのは、28時間から直前の6日間を引いて <strong>${hm(Math.max(0, left))}</strong> まで${left > 8 * 60 ? '<br><span class="small">これは28時間だけの計算です。労働基準法の1日8時間の決まりは別に掛かります</span>' : ''}</td></tr>`)
+    }
+    if (rows.length) html.push(`<table>${rows.join('')}</table>`)
+    if (labor.length) html.push(`<p class="small">長期休業のあいだに、7日間の合計が40時間を超えるところがあります（${range(labor[0])} ${hm(labor[0].total)}${labor.length > 1 ? ' など' : ''}）。労働基準法の法定労働時間（原則、週40時間）を超えるときは、時間外労働の協定（36協定）と割増賃金が要ります。くわしくは労働基準監督署に確かめてください。</p>`)
+    html.push(`<p class="small">入れた期間の前後は見ていません。最初の日の前の6日間と、最後の日の次の6日間にも勤務があれば、その日も入れて確かめてください。この結果は時間だけの計算で、働いてよいことを保証するものではありません。資格外活動許可と在留期限は、在留カードの原本で確かめ、迷うときは${ask}に確かめてください。</p>`)
+    out.innerHTML = html.join('')
+    ;(window as any).b2ToolUse?.()
+  })
+</script>
