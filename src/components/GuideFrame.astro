@@ -31,12 +31,13 @@ const relTools = TOOLS.filter((t) => !t.closed && `/tools/${t.slug}/` !== item.t
 // 記事の案内先のツールが、ほかのサイトに貼れるもの（/embed/）なら案内を出す
 const toolSlug = item.tool?.href.match(/^\/tools\/([^/]+)\/$/)?.[1]
 const mangaLabel = (t: string) => (t.startsWith('「') ? `漫画 ${t}` : `漫画「${t}」`)
-// 構造化データ：記事。更新日・画像は根拠のある値が無いので入れない
+// 構造化データ：記事。更新日は中身を直した記事（updatedAt）だけ。画像は根拠のある値が無いので入れない
 const article = {
   '@type': 'Article',
   headline: item.title,
   description: item.description,
   datePublished: item.publishedAt,
+  ...(item.updatedAt ? { dateModified: item.updatedAt } : {}),
   inLanguage: 'ja',
   url: abs(`/guides/${item.slug}/`),
   author: { '@id': ORG_ID },
@@ -48,7 +49,7 @@ const article = {
     <article class="container narrow prose">
       <p class="eyebrow mono">Guide</p>
       <h1 class="page-title">{item.title}</h1>
-      <p class="muted small guide-meta">{SITE.name} ・ {item.publishedAt.replaceAll('-', '/')}</p>
+      <p class="muted small guide-meta">{SITE.name} ・ {item.publishedAt.replaceAll('-', '/')}{item.updatedAt && `（${item.updatedAt.replaceAll('-', '/')} 更新）`}</p>
       <slot />
       {item.service ? (
         <div class="guide-cta">
