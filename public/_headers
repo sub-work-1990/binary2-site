@@ -6,6 +6,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000
 
+# ほかのサイトに貼る無料ツール（ops#206）だけ、枠（iframe）の中での表示を許す。案内ページ（/embed/）と、ほかのページは DENY のまま
+# 「! 」は、上の /* で付けたヘッダーを外す書き方。貼れるツールを足すときは、ここにも1つずつ足す（check-prototypes が見る）
+/embed/minpaku-180/*
+  ! X-Frame-Options
+
 # ビルドごとにファイル名が変わる CSS・JS は長くキャッシュしてよい
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

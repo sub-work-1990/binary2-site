@@ -1,0 +1,73 @@
+---
+// ほかのサイトに貼る無料ツールの外枠（/embed/<slug>/）。サイトのメニュー・フッターは出さない。
+// - 検索には出さない（noindex。同じ中身の /tools/<slug>/ が検索に出る）
+// - 数えたあとの「結果は目安」の注意と紹介ページへの案内は components/EmbedAfter（年度の表のすぐ下）
+// - 対象外・判定しない・根拠・最終確認日は、ツールのページと同じ部品（ToolScope・ToolBasis）を使う
+// - リンクはすべて新しいタブ（base target）。枠の中で開くと、相手のサイトが枠の中の表示を断って真っ白になるため
+// - GA4 は、ほかのサイトに貼られて開かれたときだけ読み込む（src/embed.ts）。ページの表示（page_view）は送らず、
+//   embed_view と tool_use（label＝置いた先のドメイン）と cta_click だけを送る。tools の scripts/metrics が置いた先ごとに集計する
+// - 枠で開けるように、public/_headers でこのパスだけ X-Frame-Options を外している
+import '../styles/global.css'
+import { TOOLS, type ToolItem } from '../tools'
+import { SITE, u } from '../site'
+import { abs } from '../seo'
+import ToolBasis from '../components/ToolBasis.astro'
+import ToolScope from '../components/ToolScope.astro'
+interface Props { slug: string }
+const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
+if (!item?.embed) throw new Error(`src/data/tools/${Astro.props.slug}.ts に embed がありません`)
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base target="_blank" />
+    <title>{item.name} | {SITE.name}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body class="embed" data-ga={SITE.gaId} data-slug={item.slug}>
+    <main class="embed-main">
+      <h1 class="embed-title">{item.name}</h1>
+      <p class="small embed-lead">{item.tagline}。無料・登録不要で、入れた内容はこの画面の中だけで計算し、どこにも送りません。</p>
+      <ToolScope item={item} />
+      <div class="tool-body" id="tool-body" data-slug={item.slug}><slot /></div>
+      <ToolBasis item={item} />
+      <p class="muted small embed-credit">提供：<a href={abs(`/tools/${item.slug}/`)} data-utm data-label={`embed_${item.slug}_credit`}>{SITE.name}</a> ・ <a href={abs('/embed/')} data-utm data-label={`embed_${item.slug}_get`}>このツールを自分のサイトに貼る</a></p>
+      <p class="muted small embed-credit">表示と利用の回数を数えるために、アクセス解析（Google アナリティクスなど）を使っています（<a href={abs('/embed/#data')}>送られる情報</a>・<a href={abs('/privacy/')}>プライバシーポリシー</a>）</p>
+    </main>
+    <script>
+      import { placedHost, withUtm } from '../embed'
+      const w = window as any
+      const { ga, slug } = document.body.dataset
+      const host = placedHost(window.top !== window.self, document.referrer, [...(location.ancestorOrigins ?? [])])
+      if (host) {
+        document.querySelectorAll<HTMLAnchorElement>('a[data-utm]').forEach((a) => { a.href = withUtm(a.href, host) })
+        if (ga) {
+          const s = document.createElement('script')
+          s.async = true
+          s.src = `https://www.googletagmanager.com/gtag/js?id=${ga}`
+          document.head.append(s)
+          w.dataLayer = w.dataLayer || []
+          // gtag は引数の並び（arguments）のまま積む決まり
+          w.gtag = function () { w.dataLayer.push(arguments) }
+          w.gtag('js', new Date())
+          w.gtag('config', ga, { send_page_view: false })
+          const send = (name: string, label: string) => w.gtag('event', name, { label, page: location.pathname })
+          send('embed_view', host)
+          let used = false
+          w.b2ToolUse = () => {
+            if (used) return
+            used = true
+            send('tool_use', host)
+          }
+          document.addEventListener('click', (e) => {
+            const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-label]')
+            if (a) send('cta_click', a.dataset.label ?? slug ?? '')
+          })
+        }
+      }
+    </script>
+  </body>
+</html>

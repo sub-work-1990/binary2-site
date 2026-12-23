@@ -1,0 +1,36 @@
+---
+// 無料ツールの「判定できない場合」。入力の前に出し、「当てはまる・迷う」を選んだら入力と結果（#tool-body）を閉じて確かめ先を出す。
+// 中身のスクリプトが使う window.b2NoJudge（「判定しない」の箱）もここで用意する。
+// ToolFrame（/tools/<slug>/）と、ほかのサイトに貼る埋め込み（layouts/Embed.astro）で同じものを使う
+import type { ToolItem } from '../tools'
+interface Props { item: Pick<ToolItem, 'outOfScope' | 'scopeNote' | 'ask'> }
+const { item } = Astro.props
+---
+<div class="tool-scope">
+  <p><strong>このツールでは判定できない場合</strong></p>
+  <ul>{item.outOfScope.split('／').map((s) => <li>{s}</li>)}</ul>
+  <label><input type="checkbox" id="tool-out" autocomplete="off" /> 当てはまるものがある・迷う</label>
+  {item.scopeNote && <p class="muted small">{item.scopeNote}</p>}
+</div>
+<div aria-live="polite">
+  <div class="tool-nojudge" id="tool-out-msg" hidden>
+    <p><strong>このツールでは判定しません。</strong></p>
+    <p>「問題ない」「手続きは要らない」という意味ではありません。{item.ask}で確かめてください。</p>
+    <p>当てはまらないと分かったら、上のチェックを外すと入力に戻れます。</p>
+  </div>
+</div>
+<script is:inline define:vars={{ ask: item.ask }}>
+  // 判定しないときの箱。reason は呼ぶ側で作った HTML（入力した文字を入れるときは呼ぶ側でエスケープする）。
+  // retry は、入力を直せば判定できるとき（窓口に聞く話ではないので、確かめ先は出さない）
+  window.b2NoJudge = function (reason, retry) {
+    if (retry) return '<div class="tool-nojudge"><p><strong>まだ判定できません。</strong></p><p>' + reason + '</p></div>'
+    const a = document.createElement('p')
+    a.textContent = '確かめ先：' + ask
+    return '<div class="tool-nojudge"><p><strong>ここは判定しません。</strong></p><p>' + reason + '</p>' + a.outerHTML + '</div>'
+  }
+  const out = document.getElementById('tool-out')
+  out.addEventListener('change', function () {
+    document.getElementById('tool-out-msg').hidden = !out.checked
+    document.getElementById('tool-body').hidden = out.checked
+  })
+</script>

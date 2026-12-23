@@ -1,0 +1,28 @@
+---
+// 民泊の年180日カウンターの入力と結果。ツールのページ（ToolFrame）と埋め込み（layouts/Embed）の両方で使う。計算は src/minpaku180.ts
+// slot の after：数えたあと、年度の表と報告の期間の表のあいだに出すもの（埋め込みの注意と案内。components/EmbedAfter）
+---
+<label class="tool-label" for="stays">宿泊の一覧（1行に「チェックイン日 泊数」）</label>
+<textarea id="stays" rows="8" placeholder={'2026-04-03 2\n2026/4/10 3\n2026-05-01 1'}></textarea>
+<p class="muted small">住宅ごとに分けて入れてください（180日は住宅ごとの上限です）。日付は 2026-04-03・2026/4/3 のどちらでも。同じ夜に予約が重なっていても1日です。日付をまたがない短い宿泊も1日に数えるので、泊数を1にして入れてください。</p>
+<button type="button" class="btn btn-primary btn-sm" id="calc">数える</button>
+<div aria-live="polite">
+  <div id="result" class="tool-result"></div>
+  {Astro.slots.has('after') && <div id="result-after" hidden><slot name="after" /></div>}
+  <div id="result-reports" class="tool-result"></div>
+</div>
+
+<script>
+  import { render } from '../../minpaku180'
+  const $ = (id: string) => document.getElementById(id)
+  $('calc')!.addEventListener('click', () => {
+    const { years, reports, counted } = render(($('stays') as HTMLTextAreaElement).value, (reason) => (window as any).b2NoJudge(reason, true))
+    $('result')!.innerHTML = years
+    $('result-reports')!.innerHTML = reports
+    const after = $('result-after')
+    if (after) after.hidden = !counted
+    // 枠の中（ほかのサイトに貼ったとき）だけ、結果が見える所まで枠の中を動かす。貼った先のページは動かさない
+    if (after && window.top !== window.self) window.scrollTo({ top: $('calc')!.getBoundingClientRect().top + window.scrollY - 8 })
+    if (counted) (window as any).b2ToolUse?.()
+  })
+</script>

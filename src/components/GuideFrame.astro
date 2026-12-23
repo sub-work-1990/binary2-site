@@ -7,6 +7,7 @@ import { abs, ORG_ID } from '../seo'
 import { MANGA } from '../manga'
 import { TOOLS } from '../tools'
 import { areaOf } from '../areas'
+import EmbedNote from './EmbedNote.astro'
 interface Props { slug: string }
 const item = GUIDES.find((g) => g.slug === Astro.props.slug) as GuideItem
 if (!item) throw new Error(`src/guides.ts に ${Astro.props.slug} がありません`)
@@ -27,6 +28,8 @@ const relMangas = MANGA.filter((m) => hrefs.includes(m.related.href) || (m.servi
   .sort((a, b) => direct(a) - direct(b))
   .slice(0, 3)
 const relTools = TOOLS.filter((t) => !t.closed && `/tools/${t.slug}/` !== item.tool?.href && t.related && hrefs.includes(t.related.href)).slice(0, 3)
+// 記事の案内先のツールが、ほかのサイトに貼れるもの（/embed/）なら案内を出す
+const toolSlug = item.tool?.href.match(/^\/tools\/([^/]+)\/$/)?.[1]
 const mangaLabel = (t: string) => (t.startsWith('「') ? `漫画 ${t}` : `漫画「${t}」`)
 // 構造化データ：記事。更新日・画像は根拠のある値が無いので入れない
 const article = {
@@ -69,6 +72,7 @@ const article = {
           {relTools.map((t, i) => <>{(relMangas.length > 0 || i > 0) && '、'}<a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`guide_${item.slug}_tool_${t.slug}`}>{t.name}</a></>)}
         </p>
       )}
+      {toolSlug && <EmbedNote slug={toolSlug} from={`guide_${item.slug}`} />}
       <p class="muted small">ほかの読みもの：{others.map((g, i) => <>{i > 0 && '、'}<a href={u(`/guides/${g.slug}/`)}>{g.title}</a></>)} ／ <a href={u('/guides/')}>一覧</a></p>
     </article>
   </section>

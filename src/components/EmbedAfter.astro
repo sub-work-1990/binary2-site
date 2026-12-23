@@ -1,0 +1,13 @@
+---
+// 貼る無料ツールで、数えた直後に年度の表のすぐ下へ出す「結果は目安」の注意と、紹介ページへの案内（ops#206）。
+// 枠の高さは決まっているので、下のほうに置くと、数えた人が枠の中を長く動かさないと見えない
+import { TOOLS, type ToolItem } from '../tools'
+import { SITE } from '../site'
+import { abs } from '../seo'
+interface Props { slug: string }
+const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
+---
+<p class="small embed-caution"><strong>結果は目安です。</strong>届出・報告の前に、{item.ask}で確かめてください。</p>
+{item.related?.href.startsWith('/') && (
+  <p class="embed-related"><a href={abs(item.related.href)} class="btn btn-ghost btn-sm" data-utm data-label={`embed_${item.slug}_related`}>{item.related.label.replaceAll('{brand}', SITE.name)}</a></p>
+)}

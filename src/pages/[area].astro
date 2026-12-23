@@ -4,6 +4,7 @@
 // 並ぶものは slug の頭（prefixes）で自動で決まる。法令の中身はここに書き足さず、各ページの説明文から引く
 import Base from '../layouts/Base.astro'
 import ContactForm from '../components/ContactForm.astro'
+import EmbedNote from '../components/EmbedNote.astro'
 import { SITE, u } from '../site'
 import { SYSTEM_TOPIC } from '../contact'
 import { LAB, labBadge } from '../lab'
@@ -147,6 +148,7 @@ const no = () => String(++n).padStart(2, '0')
             </li>
           ))}
         </ul>
+        {tools.filter((t) => t.embed).map((t) => <EmbedNote slug={t.slug} from={key} />)}
       </div>
     </section>
   )}

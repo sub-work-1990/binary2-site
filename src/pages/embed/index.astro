@@ -1,0 +1,81 @@
+---
+// 無料ツールをほかのサイトに貼るための案内（ops#206）。見本・貼るコード・貼ると何が出て何が送られるか。
+// 貼れるツールが2本以上になったら一覧にする（2本目は1本目の判定＝2027-02-28 のあと）
+import Base from '../../layouts/Base.astro'
+import { TOOLS } from '../../tools'
+import { SITE, u } from '../../site'
+import { abs } from '../../seo'
+import { embedCode } from '../../embed'
+// closed にしても、貼った人が見に来るのでこのページは残す（サイトの中からの案内は EmbedNote が止める）
+const item = TOOLS.find((t) => t.embed)!
+const lp = item.related!.href
+// 高さの目安：貼ってすぐの中身が、パソコンの幅（700px 前後）でだいたい収まる高さ。足りない分は枠の中で縦に動く
+const HEIGHT = 900
+const path = `/embed/${item.slug}/`
+const code = embedCode(abs(path), `${item.name}（${SITE.name}）`, HEIGHT)
+---
+<Base title={`${item.name}をサイトに埋め込む（無料のブログパーツ）`} description={`「${item.name}」を、民泊のブログや管理会社・行政書士のサイトに無料で埋め込めます。コードを1つ貼るだけで、登録は要りません。貼ると出るものと、送られる情報もまとめました。`} breadcrumbs={[{ name: '無料ツール', path: '/tools/' }, { name: '自分のサイトに貼る', path: '/embed/' }]}>
+  <section class="section page">
+    <div class="container narrow prose">
+      <p class="eyebrow mono">Embed</p>
+      <h1 class="page-title">{item.name}を、自分のサイトに貼る</h1>
+      <p>民泊のブログを書いている方、管理会社・行政書士の方向けの、無料のブログパーツです。下のコードを1つ貼ってサイトに埋め込むと、読んだ人がその場で宿泊日数と180日までの残りを数えられます。無料で、登録も連絡も要りません。</p>
+
+      <h2>貼るコード</h2>
+      <textarea id="embed-code" class="embed-code" rows="6" readonly aria-label="貼るコード">{code}</textarea>
+      <p><button type="button" class="btn btn-primary btn-sm" id="embed-copy">コードをコピーする</button> <span id="embed-copied" class="small" aria-live="polite"></span></p>
+      <ul>
+        <li>HTML を書ける場所に貼ります（WordPress なら「カスタム HTML」のブロック）。ブログのサービスや料金プランによっては、<code>iframe</code> を貼れないことがあります。そのときは、<a href={u(`/tools/${item.slug}/`)} data-track="cta_click" data-label="embed_index_tool_alt">ツールのページ</a>へふつうのリンクを張ってください。</li>
+        <li>高さは <code>height="{HEIGHT}"</code> の数字を変えて合わせてください。中身が長いときは、枠の中で縦に動きます。</li>
+      </ul>
+
+      <h2>見本</h2>
+      <iframe class="embed-preview" src={u(path)} title={`${item.name}の見本`} height={HEIGHT} loading="lazy"></iframe>
+
+      <h2>貼ると出るもの</h2>
+      <ul>
+        <li>宿泊の一覧（チェックイン日と泊数）を入れる欄と、年度ごとの日数・180日までの残り・定期報告の期間ごとの日数</li>
+        <li>このツールでは判定できない場合と、根拠の法令・自治体の案内、根拠を最後に確かめた日</li>
+        <li>「結果は目安です。届出・報告の前に自治体の窓口で確かめてください」の注意</li>
+        <li>提供元（{SITE.name}）の名前と、{SITE.name}のサービス「<a href={u(lp)} data-track="cta_click" data-label="embed_index_related">民泊の定期報告アシスト</a>」（無料プランと有料プランがあります）への案内のボタン1つ、この案内ページへのリンク</li>
+      </ul>
+
+      <h2 id="data">読んだ人から送られる情報</h2>
+      <p>入れた宿泊の一覧は、どこにも送りません。ただし、貼ったページで枠が表示されると、読んだ人のブラウザから次の2か所に情報が送られます。</p>
+      <table class="info-table"><tbody>
+        <tr><th>送信先</th><td>Google LLC（Google アナリティクス）</td></tr>
+        <tr><th>送る情報</th><td>貼ったサイトのドメイン名、枠を表示した・数えた・リンクを押したこと、枠のページの URL、Cookie などの識別子（ブラウザが許すとき）、ブラウザと端末の種類、言語、画面の大きさ、IP アドレス（おおよその地域を推定します）など</td></tr>
+        <tr><th>使う目的</th><td>{SITE.name}：どのサイトで何回使われたかを数え、ツールを直すため。Google：受け取った情報を自社のサービスの提供・改善などにも使うことがあります（<a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">Google の説明</a>）</td></tr>
+      </tbody></table>
+      <table class="info-table"><tbody>
+        <tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr>
+        <tr><th>送る情報</th><td>枠のページの URL、参照元、ブラウザ・OS・端末の種類、表示の速さ、閲覧した国</td></tr>
+        <tr><th>使う目的</th><td>{SITE.name}：表示の速さと閲覧の状況を見て、ページを直すため。Cloudflare での取扱いは<a href="https://www.cloudflare.com/web-analytics/" rel="noopener">同社の説明</a>にあります</td></tr>
+      </tbody></table>
+      <p>止める方法は<a href={u('/privacy/')}>プライバシーポリシー</a>の「4. アクセス解析（外部送信）」にあります。自分のサイトのプライバシーポリシーなどに、外部に送る情報や使っている外部のサービスを書いている場合は、この2つも足してください。公表が要るサイトかどうかは、総務省の<a href="https://www.soumu.go.jp/main_sosiki/joho_tsusin/d_syohi/gaibusoushin_kiritsu_00002.html" rel="noopener">外部送信規律の FAQ</a>で確かめられます。</p>
+
+      <h2>貼る前に知っておいてほしいこと</h2>
+      <ul>
+        <li>計算は住宅宿泊事業法で届け出た民泊が対象です。旅館業の許可や特区民泊の宿泊には使えません。</li>
+        <li>法令や自治体の案内が変わったときは、中身を直します。貼ったコードはそのままで新しい中身になります。</li>
+        <li>予告なく中身を変えたり、公開をやめたりすることがあります。</li>
+        <li>設置の相談と、サイトごとの作り替えは受けていません。</li>
+      </ul>
+      <p class="muted small">ツールのページは<a href={u(`/tools/${item.slug}/`)} data-track="cta_click" data-label="embed_index_tool">{item.name}</a>、数え方のくわしい説明は<a href={u('/guides/minpaku-180nichi-kazoekata/')} data-track="cta_click" data-label="embed_index_guide">民泊の年180日の数え方</a>にあります。</p>
+    </div>
+  </section>
+  <script is:inline define:vars={{ slug: item.slug }}>
+    const code = document.getElementById('embed-code')
+    const done = document.getElementById('embed-copied')
+    document.getElementById('embed-copy').addEventListener('click', async function () {
+      code.select()
+      try {
+        await navigator.clipboard.writeText(code.value)
+        done.textContent = 'コピーしました'
+        window.gtag?.('event', 'cta_click', { label: 'embed_copy_' + slug, page: location.pathname })
+      } catch {
+        done.textContent = 'コピーできませんでした。選ばれているコードを、手でコピーしてください'
+      }
+    })
+  </script>
+</Base>
