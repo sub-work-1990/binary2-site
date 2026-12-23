@@ -73,12 +73,13 @@ const agentRows = AGENT_FEES.map((fee) => ({ fee, year: PROPERTIES.map((n) => fe
       <tr><td><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html" rel="noopener">電子宿泊者名簿</a>（観光庁のソフト）</td><td>観光庁のサイトからダウンロード（料金の記載なし）</td><td>名簿を入れておくと、システムに上げるCSVを作れる。Windows 10・11のパソコン用</td></tr>
       <tr><td><a href="https://www.gominpaku.com/" rel="noopener">GO MINPAKU</a></td><td>無料</td><td>予約ごとのリンクからゲスト本人が入力し、名簿と提出用のCSVができる。これからの予約を最初から集めたい人に</td></tr>
       <tr><td><a href="https://fireinbelly.com/minpaku-host-compliance/" rel="noopener">民泊コンプラ</a></td><td>1,500円の買い切り</td><td>iPhone・iPadのアプリ。名簿と2か月の集計。データは端末の中だけに保存</td></tr>
-      <tr><td><a href="https://minpaku-hub.jp/" rel="noopener">MinHub</a></td><td>4施設まで月200円、4施設ごとに＋200円（最初の7日間は無料）</td><td>宿泊者名簿のCSVと、報告の期限の管理。管理画面の見本に宿泊日数・宿泊者数・外国籍の人数の表示あり（延べ宿泊者数の集計は記載が見当たらず）。予約の自動の取り込みはBeds24だけ</td></tr>
+      <tr><td><a href="https://minpaku-hub.jp/" rel="noopener">MinHub</a></td><td>4施設まで月200円、4施設ごとに＋200円（最初の30日間は無料。12月23日に確かめ直し）</td><td>宿泊者名簿のCSVと、報告の期限の管理。管理画面の見本に宿泊日数・宿泊者数・外国籍の人数の表示あり（延べ宿泊者数の集計は記載が見当たらず）。予約の自動の取り込みはBeds24だけ</td></tr>
       <tr><td><a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-teiki-houkoku-daiko_inline">民泊の定期報告アシスト</a>（メルーソフト）</td><td>1件まで無料、3件まで月1,980円（税込）</td><td>予約サイトの一覧を貼ると4項目を集計（AIの読み取りは無料で月3回、有料で月30回まで）。ゲストに入力を頼まない。締切と年180日をメールで知らせる。国籍は予約ごとに自分で選ぶ。名簿は作れず、4件以上は使えない</td></tr>
       <tr><td><a href="https://kimchee.io/ja/japan-guest-register" rel="noopener">kimchee</a></td><td>民泊は1室 月1,980円（最初の1か月は無料）</td><td>予約サイトの在庫をまとめる宿泊管理システム。提出用のCSVを書き出せる</td></tr>
     </table>
   </div>
   <p class="muted small">MinHub・kimcheeのページには、税込か税抜かの記載が見当たりませんでした。</p>
+  <p>予約サイトの空室の同期もまとめて頼みたい人は、<a href={u('/guides/minpaku-fukusu-kanri-system/')}>複数物件の管理システムの料金（3件の月額の計算）</a>も見てください。</p>
   <p>選ぶときの分かれ目は、<strong>数字の元が今どこにあるか</strong>です。</p>
   <ul>
     <li><strong>紙やExcelの名簿がある</strong>：名簿から数えるほうが早く、国籍の内訳もそのまま出せます。</li>
