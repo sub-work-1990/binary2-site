@@ -1,0 +1,269 @@
+---
+// 求人の年齢制限が、労働施策総合推進法施行規則1条の3第1項の例外（1号・2号・3号イ〜ニ）に当たるかを確かめる。
+// 条件は厚生労働省のリーフレット（001475014.pdf）の「認められる例・認められない例」と Q&A（001474761.pdf）どおり。
+// - 1号：無期・上限が定年と同じ・下限なし　- 2号：下限だけ　- 3号イ：無期・上限だけ・経験不問・新卒と同等の処遇
+// - 3号ロ：無期・30〜49歳のうち5〜10歳幅・人数が上下の同じ幅のそれぞれ1/2以下　- 3号ハ：芸術・芸能　- 3号ニ：60歳以上の下限だけ
+// 国の施策（3号ニの後半）・風営法の店・45歳を超える3号イは、制度や時間帯で答えが変わるので判定しない。
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="kyujin-nenrei-reigai">
+  <div class="kn-grid" id="kn-form">
+    <div class="kn-two">
+      <label>下限（なければ空）
+        <span class="kn-age"><input type="text" inputmode="numeric" autocomplete="off" id="kn-low" /><span>歳以上</span></span>
+      </label>
+      <label>上限（なければ空）
+        <span class="kn-age"><input type="text" inputmode="numeric" autocomplete="off" id="kn-high" />
+          <select id="kn-unit" aria-label="上限の書き方"><option value="lt">歳未満</option><option value="le">歳以下</option></select></span>
+      </label>
+    </div>
+
+    <label class="tool-label" for="kn-why">年齢を付けたい理由（いちばん近いもの）</label>
+    <select id="kn-why">
+      <option value="">選んでください</option>
+      <option value="teinen">定年があるので、定年より下の人を募集したい</option>
+      <option value="law">18歳未満などを働かせてはいけない仕事だから</option>
+      <option value="young">若い人を採って、長く勤めてもらいながら育てたい</option>
+      <option value="skill">ある年齢層の社員が少なく、技能を引き継げない</option>
+      <option value="art">役者・モデルなど、役柄に合う年齢の人が要る</option>
+      <option value="senior">60歳以上の人を採りたい</option>
+      <option value="program">国の助成金・制度の対象に合わせたい</option>
+      <option value="other">そのほか（体力、職場やお客さんの年齢層、給与など）</option>
+      <option value="unsure">迷う・分からない</option>
+    </select>
+
+    <div class="kn-sub" data-for="teinen young skill" hidden>
+      <label class="tool-label" for="kn-term">雇う契約の期間</label>
+      <select id="kn-term">
+        <option value="">選んでください</option>
+        <option value="open">期間の定めなし（無期）</option>
+        <option value="fixed">期間の定めあり（1年更新など）</option>
+        <option value="unsure">分からない</option>
+      </select>
+    </div>
+    <div class="kn-sub" data-for="teinen" hidden>
+      <label class="tool-label" for="kn-teinen">会社の定年（就業規則の年齢。定年がなければ「なし」）</label>
+      <input type="text" autocomplete="off" id="kn-teinen" />
+    </div>
+    <div class="kn-sub" data-for="law" hidden>
+      <label class="tool-label" for="kn-job">仕事の種類</label>
+      <select id="kn-job">
+        <option value="">選んでください</option>
+        <option value="night">深夜（22時〜翌5時）に働く仕事</option>
+        <option value="danger">労働基準法62条の危険・有害な仕事</option>
+        <option value="guard">警備員（警備業法14条）</option>
+        <option value="fuei">接待のある店・パチンコ店・ゲームセンター・深夜のバーなど</option>
+        <option value="unsure">そのほか・分からない</option>
+      </select>
+    </div>
+    <div class="kn-sub" data-for="young" hidden>
+      <label class="tool-label" for="kn-exp">職務経験</label>
+      <select id="kn-exp">
+        <option value="">選んでください</option>
+        <option value="no">問わない（経験者の優遇もしない）</option>
+        <option value="yes">経験が要る・経験者を優遇する</option>
+        <option value="lic">実務経験がないと取れない資格を求める（1級建築士など）</option>
+      </select>
+      <label class="tool-label" for="kn-same">研修・配置・昇進などの扱い</label>
+      <select id="kn-same">
+        <option value="">選んでください</option>
+        <option value="yes">新卒で入った人と同じように育てる</option>
+        <option value="no">新卒とは違う扱い</option>
+        <option value="unsure">分からない・決めていない</option>
+      </select>
+    </div>
+    <div class="kn-sub" data-for="skill" hidden>
+      <p class="small">募集する職種の、期間の定めのない社員の人数を入れます。上の欄に下限と上限を入れると、比べる年齢が出ます。</p>
+      <div class="kn-three">
+        <label><span id="kn-l0">すぐ下の年齢層</span><input type="text" inputmode="numeric" autocomplete="off" id="kn-n0" /></label>
+        <label><span id="kn-l1">募集する年齢層</span><input type="text" inputmode="numeric" autocomplete="off" id="kn-n1" /></label>
+        <label><span id="kn-l2">すぐ上の年齢層</span><input type="text" inputmode="numeric" autocomplete="off" id="kn-n2" /></label>
+      </div>
+    </div>
+    <div class="kn-sub" data-for="art" hidden>
+      <label class="tool-label" for="kn-art">仕事の中身</label>
+      <select id="kn-art">
+        <option value="">選んでください</option>
+        <option value="play">演じる・モデルになる仕事で、その年齢でないと表現が成り立たない</option>
+        <option value="sell">接客・イベント・販売の仕事で、お客さんの年齢層に合わせたい</option>
+        <option value="unsure">どちらとも言えない</option>
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="kn-calc">例外に当たるか確かめる</button>
+  <div id="kn-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .kn-grid { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+  .kn-grid select, .kn-grid input { width: 100%; min-width: 0; }
+  .kn-sub { display: grid; gap: 0.5rem; }
+  .kn-sub[hidden] { display: none; }
+  .kn-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .kn-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; align-items: end; }
+  .kn-two label, .kn-three label { display: grid; gap: 0.25rem; font-size: 0.9rem; min-width: 0; }
+  .kn-age { display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+  .kn-age input { flex: 1 1 3rem; }
+  .kn-age select { flex: 0 0 auto; width: auto; }
+  @media (max-width: 480px) { .kn-two { grid-template-columns: 1fr; } }
+  :global(#kn-result .kn-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#kn-result .kn-ng) { color: #b3261e; font-weight: 600; }
+  :global(#kn-result .kn-text) { border-left: 3px solid #9cc7e6; padding-left: 0.75rem; }
+</style>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const val = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id).value
+  const noJudge = (reason: string, retry = false): string => (window as any).b2NoJudge(reason, retry)
+
+  // 整数。空は null、読めないものは NaN（「35歳」も読む）
+  const num = (id: string): number | null => {
+    const s = val(id).normalize('NFKC').replace(/[\s歳人]/g, '')
+    return s === '' ? null : /^\d{1,4}$/.test(s) ? Number(s) : NaN
+  }
+  // 上限は「◯歳未満」にそろえる（59歳以下＝60歳未満）
+  const under = (): number | null => {
+    const h = num('kn-high')
+    return h === null ? null : val('kn-unit') === 'le' ? h + 1 : h
+  }
+
+  function draw() {
+    const why = val('kn-why')
+    document.querySelectorAll<HTMLElement>('#kn-form .kn-sub').forEach((e) => { e.hidden = !e.dataset.for!.split(' ').includes(why) })
+    const lo = num('kn-low'), un = under()
+    const w = lo !== null && un !== null ? un - lo : NaN
+    const ok = w > 0 && w < 100
+    $('kn-l0').textContent = ok ? `${lo! - w}〜${lo! - 1}歳` : 'すぐ下の年齢層'
+    $('kn-l1').textContent = ok ? `${lo}〜${un! - 1}歳（募集）` : '募集する年齢層'
+    $('kn-l2').textContent = ok ? `${un}〜${un! + w - 1}歳` : 'すぐ上の年齢層'
+    $('kn-result').innerHTML = '' // 入力を直したら、前の結果を残さない
+  }
+  $('kn-form').addEventListener('input', draw)
+  $('kn-form').addEventListener('change', draw)
+  draw()
+
+  $('kn-calc').addEventListener('click', () => {
+    const out = $('kn-result')
+    const retry = (msg: string) => { out.innerHTML = noJudge(msg, true) }
+    const lo = num('kn-low'), hi = num('kn-high'), un = under()
+    const why = val('kn-why')
+    if (Number.isNaN(lo) || Number.isNaN(hi)) return retry('年齢は「35」のように数字で入れてください。')
+    if (lo === null && un === null) return retry('求人に書きたい下限か上限の年齢を入れてください。')
+    if ([lo, hi].some((a) => a !== null && (a < 15 || a > 99))) return retry('年齢は15〜99で入れてください。')
+    if (lo !== null && un !== null && lo >= un) return retry('下限が上限より上になっています。')
+    if (!why) return retry('年齢を付けたい理由を選んでください。')
+
+    const hiText = hi === null ? '' : `${hi}歳${val('kn-unit') === 'le' ? '以下' : '未満'}`
+    const range = lo !== null && hi !== null ? `${lo}歳以上${hiText}` : lo !== null ? `${lo}歳以上` : hiText
+    const ng: string[] = [] // この理由では付けられない点
+    const care: string[] = [] // 付けられるときに確かめること
+    let name = '' // 例外の名前
+    let text = '' // 求人に添える文の例
+    const show = (html: string) => { out.innerHTML = html; (window as any).b2ToolUse?.() }
+
+    if (why === 'unsure') return show(noJudge('年齢を付けたい理由によって、見る例外が変わります。認められる例外は、定年・法令の年齢制限・若い人のキャリア形成・技能の継承・芸術や芸能・60歳以上などの雇用促進だけです。どれにもはっきり当たらないなら、年齢を書かずに、仕事の中身・経験・資格で書くのが安全です。'))
+    if (why === 'program') return show(noJudge('国の制度に合わせた年齢は、その制度を実際に使う募集で、制度が決めた対象の年齢と同じときだけ書けます。対象の年齢・契約の条件・ハローワークを通す必要があるかは制度ごとに違い、年度で変わります。使う制度の名前と求人の案を持って確かめてください。'))
+    if (why === 'other') return show(`<p class="kn-ng">この理由では「${range}」と書けない見込みです。</p><p>体力、職場やお客さんの年齢層、給与の都合などは、省令の例外に入っていません。年齢を書かずに、仕事の中身・経験・資格で書いてください（例：「20kgほどの荷物を1日に何度か運びます」「夜の勤務が週2回あります」）。</p><p class="small">ほかの理由にも当てはまるときは、理由を選び直して確かめてください。</p>`)
+
+    // 無期の契約が条件の例外
+    if (['teinen', 'young', 'skill'].includes(why)) {
+      const term = val('kn-term')
+      if (!term) return retry('雇う契約の期間を選んでください。')
+      if (term === 'unsure') return show(noJudge('この例外は、期間の定めのない契約で雇う募集だけに使えます。契約の期間が決まってから確かめてください。', true))
+      if (term === 'fixed') ng.push('この例外は、期間の定めのない契約で雇う募集だけに使えます。1年契約などは、更新を続ける予定でも当たりません。')
+    }
+
+    if (why === 'teinen') {
+      name = '定年を上限（省令1条の3第1項1号）'
+      const raw = val('kn-teinen').normalize('NFKC').trim()
+      if (!raw) return retry('会社の定年を入れてください。定年がなければ「なし」と入れます。')
+      if (/^(なし|無し|無|ない)$/.test(raw)) ng.push('定年を定めていない会社では、この例外は使えません。継続雇用の上限の年齢や、契約の更新をやめる年齢も、定年の代わりにはなりません。')
+      else {
+        const t = num('kn-teinen')
+        if (t === null || Number.isNaN(t) || t > 99) return retry('定年は「60」のように数字で入れてください。定年がなければ「なし」と入れます。')
+        if (t < 60) return show(noJudge('定年は原則として60歳を下回れません（高年齢者雇用安定法8条）。就業規則の定年を、社会保険労務士か労働局に先に確かめてください。', true))
+        if (un === null) ng.push('この例外で付けられるのは上限だけです。')
+        else if (un !== t) ng.push(`上限は定年と同じにします。定年が${t}歳なら「${t}歳未満」（${t - 1}歳以下）です。研修の期間を差し引いて下げることもできません。`)
+        text = `${range}（定年が${t}歳のため。期間の定めのない雇用）`
+      }
+      if (lo !== null) ng.push('この例外では下限を付けられません。')
+      care.push('求人に、定年の年齢も書いてください。')
+    }
+
+    if (why === 'law') {
+      name = '法令の規定により年齢制限がある（省令1条の3第1項2号）'
+      const job = val('kn-job')
+      if (!job) return retry('仕事の種類を選んでください。')
+      if (job === 'fuei') return show(noJudge('風営法では、仕事の中身と時間帯で年齢の決まりが違います（18歳未満の接待の禁止、深夜の接客の禁止、20歳未満のお客さんへの酒・たばこの提供の禁止など）。店の営業の種類と、募集する仕事・時間帯を整理して確かめてください。'))
+      if (job === 'unsure') return show(noJudge('この例外は、法令が年齢を決めている仕事だけに使えます。どの法律の何条で年齢が決まっているかを確かめてから、求人に書いてください。'))
+      if (lo === null) ng.push('この例外で付けられるのは下限だけです。')
+      else if (lo !== 18) ng.push(`この仕事で法令が決めている年齢は18歳です。「${lo}歳以上」にはできません。`)
+      if (un !== null) ng.push('この例外では上限を付けられません。上限にも別の理由があるなら、上限だけを入れてその理由で確かめてください。')
+      const reason = { night: '深夜業（労働基準法61条）', danger: '危険有害業務（労働基準法62条）', guard: '警備業務（警備業法14条）' }[job]
+      text = `${range}（${reason}のため）`
+      if (job === 'night') care.push('深夜にかかる時間帯を書き、その時間のための18歳以上だと分かるようにしてください（例：「22時〜翌5時の勤務は深夜業のため18歳以上」）。昼だけの勤務もある募集なら、昼の分には付けられません。')
+      if (job === 'danger') care.push('仕事が労働基準法62条の範囲に入るかは、年少者労働基準規則で決まっています。迷うときは労働基準監督署に確かめてください。')
+    }
+
+    if (why === 'young') {
+      name = 'キャリア形成（省令1条の3第1項3号のイ）'
+      const exp = val('kn-exp'), same = val('kn-same')
+      if (!exp) return retry('職務経験を問うかを選んでください。')
+      if (!same) return retry('研修・配置・昇進などの扱いを選んでください。')
+      if (un === null) ng.push('この例外で付けられるのは上限だけです。')
+      if (lo !== null) ng.push(`この例外では下限を付けられません。${lo === 18 ? '深夜の仕事など、法令で18歳以上と決まっている仕事なら、下限だけを入れて「働かせてはいけない仕事」の理由で確かめてください。' : ''}`)
+      if (exp === 'yes') ng.push('職務経験を求める募集、経験者を優遇する募集には使えません。')
+      if (exp === 'lic') ng.push('実務経験がないと取れない資格を求めると、職務経験を求めるのと同じ扱いになります。普通自動車免許のように、経験なしで取れる資格は求められます。')
+      if (same === 'no') ng.push('新卒で入った人と同じように育てる募集だけに使えます（初任給が少し違うのはかまいません）。')
+      if (!ng.length && same === 'unsure') return show(noJudge('研修・配置・昇進などを、新卒で入った人と同じ扱いにすることが条件です。扱いを決めてから、もう一度確かめてください。', true))
+      if (!ng.length && un! > 45) return show(noJudge('この例外の「若い人」は、基本は35歳未満です。定年までの勤続が短くなりすぎないよう、国の資料は45歳未満をおおよその目安にしています。それを超える上限が認められるかは、このツールでは言えません。'))
+      if (un !== null && un > 35) care.push('国の資料では、この例外は基本として35歳未満を想定しています。35歳を超える上限は、定年まで十分に長く勤めて育てられる募集かどうかで見られます。求人を出す前にハローワークに確かめてください。')
+      if (un !== null && un <= 30) care.push('30歳未満のように狭くするときは、国の指針で、若い人が広く応募できるように努めることが求められています。35歳未満まで広げられないかも考えてください。')
+      care.push('「経験者優遇」「経験あれば尚可」は、ほかの欄にも書かないでください。')
+      text = `${range}（長く勤めてキャリアを積んでもらうため、期間の定めのない雇用で若い方を募集します。職務経験は問いません。研修などは新卒の方と同じです）`
+    }
+
+    if (why === 'skill') {
+      name = '技能・ノウハウの継承（省令1条の3第1項3号のロ）'
+      if (lo === null || un === null) return retry('この例外は、30〜49歳のなかで下限と上限の両方を付けるときだけ使えます。両方入れてください。')
+      const w = un - lo
+      if (lo < 30 || un > 50) ng.push('年齢は30〜49歳のなかに収めます。')
+      if (w < 5 || w > 10) ng.push(`年齢の幅は5〜10歳です（いまは${w}歳幅。例：30〜39歳は10歳幅）。`)
+      if (!ng.length) {
+        const n = ['kn-n0', 'kn-n1', 'kn-n2'].map(num)
+        if (n.some((x) => x === null || Number.isNaN(x))) return retry('3つの年齢層の人数を入れてください。いなければ 0 を入れます。')
+        const [a, b, c] = n as number[]
+        if (a === 0 || c === 0) return show(noJudge('上か下の年齢層にも人がいないので、「この年齢層だけが少ない」と言えるかが決まりません。職種ごとの年齢別の人数を持って確かめてください。'))
+        if (b * 2 > a || b * 2 > c) ng.push(`募集する年齢層の人数（${b}人）が、上下の年齢層（${a}人・${c}人）のそれぞれ2分の1以下になっていません。`)
+        else care.push(`募集する年齢層${b}人は、上下の${a}人・${c}人のどちらと比べても2分の1以下です。人数は会社全体で数えるのが基本で、事業所が自分で採用しているときは事業所ごとに数えられます。`)
+        care.push('職種は、厚生労働省や総務省の職業分類の細かい区分（小分類など）を参考に分けます。数えた表は、聞かれたときに出せるように残してください。')
+      }
+      text = `${lo}〜${un - 1}歳（技能・ノウハウの継承のため。この職種では、この年齢層の社員の数が、上下の同じ幅の年齢層のそれぞれ2分の1以下です。期間の定めのない雇用）`
+    }
+
+    if (why === 'art') {
+      name = '芸術・芸能の分野（省令1条の3第1項3号のハ）'
+      const art = val('kn-art')
+      if (!art) return retry('仕事の中身を選んでください。')
+      if (art === 'unsure') return show(noJudge('この例外は、演じる・モデルになるなど、表現の真実性のために特定の年齢の人が要る仕事だけに使えます。仕事の中身を整理して確かめてください。'))
+      if (art === 'sell') ng.push('お客さんの年齢層に合わせたい、という理由の接客・イベント・販売の仕事には使えません。')
+      care.push('どの役柄・表現のために、その年齢が要るのかを求人に書いてください。')
+      text = `${range}（◯◯の役を演じるため）`
+    }
+
+    if (why === 'senior') {
+      name = '高年齢者等の特定年齢層の雇用促進（省令1条の3第1項3号のニ）'
+      if (lo === null) ng.push('この例外で付けられるのは、60歳以上の下限だけです。')
+      else if (lo < 60) ng.push('下限は60歳以上にします（65歳以上なども書けます）。')
+      if (un !== null) ng.push('この例外では上限を付けられません（「60歳以上70歳未満」は認められない例とされています）。')
+      text = range
+    }
+
+    if (ng.length) {
+      show(`<p class="kn-ng">この条件では「${range}」と書けない見込みです。</p><p>見た例外：${name}</p><ul>${ng.map((x) => `<li>${x}</li>`).join('')}</ul><p class="small">条件を直すか、ほかの理由に当てはまるなら選び直してください。どれにも当たらないときは、年齢を書かずに、仕事の中身・経験・資格で書きます。</p>`)
+      return
+    }
+    if (un !== null && un <= 65) care.unshift('上限を付ける理由を、応募する人に書面かメールなどで示す決まりです（高年齢者雇用安定法20条1項）。求人にそのまま書いておくのが確実です。')
+    show(`<p class="kn-ok">入れた条件では「${range}」は例外に当たる見込みです。</p><p>見た例外：${name}</p><p>求人に添える文の例（このツールが作った例で、国が決めた文ではありません。実際の条件と合っているときだけ使ってください）：</p><p class="kn-text">${text}</p>${care.length ? `<ul>${care.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}<p class="small">例外に当たるかは募集の実際の中身で決まり、この結果は認められることを保証するものではありません。出す前に管轄のハローワークか都道府県労働局に確かめてください。応募した人を、書いていない年齢の基準で断ることはできません。</p>`)
+  })
+</script>
