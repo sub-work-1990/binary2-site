@@ -1,6 +1,7 @@
 ---
 // 無料のミニツールの一覧。中身は src/tools.ts
 import Base from '../../layouts/Base.astro'
+import EmbedNote from '../../components/EmbedNote.astro'
 import { TOOLS } from '../../tools'
 import { u } from '../../site'
 const open = TOOLS.filter((t) => !t.closed)
@@ -19,6 +20,7 @@ const open = TOOLS.filter((t) => !t.closed)
           </li>
         ))}
       </ul>
+      {open.filter((t) => t.embed).map((t) => <EmbedNote slug={t.slug} from="tools_index" />)}
     </div>
   </section>
 </Base>

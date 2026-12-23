@@ -119,6 +119,7 @@ h1, h2, h3, h4 { line-height: 1.35; margin: 0; letter-spacing: .01em; }
 .info-table th, .info-table td { text-align: left; padding: 14px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .info-table tr:last-child th, .info-table tr:last-child td { border-bottom: 0; }
 .info-table th { width: 32%; color: var(--muted); font-weight: 500; }
+.info-table a { color: var(--accent); text-decoration: underline; }
 /* スマホ幅では見出しと中身を縦に並べる（中身の欄が細くなりすぎないように） */
 @media (max-width: 480px) { .info-table th, .info-table td { display: block; width: auto; } .info-table th { padding-bottom: 0; border-bottom: 0; } }
 .prose h2 { font-size: 1.15rem; margin: 32px 0 8px; }
@@ -270,7 +271,8 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .embed-main .tool-scope { margin-top: 14px; }
 .embed-main .tool-body { padding: 16px; margin: 12px 0; }
 .embed-main .tool-body textarea { height: 8.5em; }
-.embed-main .embed-related { margin: 0 0 12px; }
+#result-after { margin-top: 12px; }
+.embed-caution, .embed-main .embed-related { margin: 0; }
 .embed-main .embed-credit { margin: 0; }
 .embed-credit a, .embed-note a { color: var(--accent); text-decoration: underline; }
 .embed-code { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-alt); font: .85rem/1.6 var(--mono); overflow-wrap: anywhere; }

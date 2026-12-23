@@ -7,7 +7,7 @@ export const UNKNOWN_HOST = 'unknown'
 
 function hostOf(url: string | undefined): string {
   if (!url || !/^https?:\/\//.test(url)) return ''
-  try { return new URL(url).hostname.toLowerCase().slice(0, 100) } catch { return '' } // GA4 の値は100文字まで
+  try { return new URL(url).hostname.toLowerCase().replace(/^www\./, '').slice(0, 100) } catch { return '' } // www あり・なしは同じサイト。GA4 の値は100文字まで
 }
 
 /** 置いた先のドメイン。数えない場合（自分のサイト・直接開いた）は null、分からなければ 'unknown'。

@@ -181,7 +181,7 @@ if (di > 0) {
     const f = path.join(dist, 'embed', item.slug, 'index.html')
     if (!fs.existsSync(f)) continue
     const html = fs.readFileSync(f, 'utf8')
-    const at = ['class="tool-scope"', 'class="tool-body"', '結果は目安です', 'tool-basis', `datetime="${item.checkedAt}"`, '提供：'].map((s) => html.indexOf(s))
+    const at = ['class="tool-scope"', 'class="tool-body"', '結果は目安です', 'tool-basis', `datetime="${item.checkedAt}"`, '提供：', '/embed/#data'].map((s) => html.indexOf(s))
     if (at.some((n, i) => n < 0 || (i > 0 && n < at[i - 1]))) fail(`embed/${item.slug}/`, '対象外（入力の前）・目安の注意・根拠・最終確認日・提供元（結果の後）が出ていません')
   }
   // 別枠（/extra/、src/extra.ts）は孤立ページ：/extra/ の外のページから /extra/ へのリンクがあってはいけない（sitemap.xml は除く）

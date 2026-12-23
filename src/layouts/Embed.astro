@@ -1,6 +1,7 @@
 ---
 // ほかのサイトに貼る無料ツールの外枠（/embed/<slug>/）。サイトのメニュー・フッターは出さない。
 // - 検索には出さない（noindex。同じ中身の /tools/<slug>/ が検索に出る）
+// - 数えたあとの「結果は目安」の注意と紹介ページへの案内は components/EmbedAfter（年度の表のすぐ下）
 // - 対象外・判定しない・根拠・最終確認日は、ツールのページと同じ部品（ToolScope・ToolBasis）を使う
 // - リンクはすべて新しいタブ（base target）。枠の中で開くと、相手のサイトが枠の中の表示を断って真っ白になるため
 // - GA4 は、ほかのサイトに貼られて開かれたときだけ読み込む（src/embed.ts）。ページの表示（page_view）は送らず、
@@ -32,12 +33,9 @@ if (!item?.embed) throw new Error(`src/data/tools/${Astro.props.slug}.ts に emb
       <p class="small embed-lead">{item.tagline}。無料・登録不要で、入れた内容はこの画面の中だけで計算し、どこにも送りません。</p>
       <ToolScope item={item} />
       <div class="tool-body" id="tool-body" data-slug={item.slug}><slot /></div>
-      <p class="small embed-caution"><strong>結果は目安です。</strong>届出・報告の前に、{item.ask}で確かめてください。</p>
       <ToolBasis item={item} />
-      {item.related?.href.startsWith('/') && (
-        <p class="embed-related"><a href={abs(item.related.href)} class="btn btn-ghost btn-sm" data-utm data-label={`embed_${item.slug}_related`}>{item.related.label.replaceAll('{brand}', SITE.name)}</a></p>
-      )}
-      <p class="muted small embed-credit">提供：<a href={abs(`/tools/${item.slug}/`)} data-utm data-label={`embed_${item.slug}_credit`}>{SITE.name}</a> ・ 表示と利用の回数を数えるために、アクセス解析（Google アナリティクスなど）を使っています（<a href={abs('/privacy/')}>プライバシーポリシー</a>）</p>
+      <p class="muted small embed-credit">提供：<a href={abs(`/tools/${item.slug}/`)} data-utm data-label={`embed_${item.slug}_credit`}>{SITE.name}</a> ・ <a href={abs('/embed/')} data-utm data-label={`embed_${item.slug}_get`}>このツールを自分のサイトに貼る</a></p>
+      <p class="muted small embed-credit">表示と利用の回数を数えるために、アクセス解析（Google アナリティクスなど）を使っています（<a href={abs('/embed/#data')}>送られる情報</a>・<a href={abs('/privacy/')}>プライバシーポリシー</a>）</p>
     </main>
     <script>
       import { placedHost, withUtm } from '../embed'

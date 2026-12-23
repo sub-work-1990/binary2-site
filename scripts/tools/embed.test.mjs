@@ -16,6 +16,7 @@ test('枠の中の枠なら、いちばん外側のページを使う', () => {
   assert.equal(placedHost(true, 'https://usercontent.example.net/x', ['https://usercontent.example.net', 'https://blog.example.jp']), 'blog.example.jp')
   assert.equal(placedHost(true, 'https://blog.example.jp/', ['null']), 'blog.example.jp')
 })
+test('www あり・なしは同じサイトに数える', () => assert.equal(placedHost(true, 'https://www.example.jp/'), 'example.jp'))
 test('分からないときは unknown', () => assert.equal(placedHost(true, '', []), 'unknown'))
 test('utm と、# や今ある ? を壊さないこと', () => {
   assert.equal(withUtm('https://meru-soft.com/lab/minpaku-report/', 'blog.example.jp'), 'https://meru-soft.com/lab/minpaku-report/?utm_source=embed&utm_medium=blog.example.jp')
