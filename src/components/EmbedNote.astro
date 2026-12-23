@@ -1,0 +1,9 @@
+---
+// 「このツールは自分のサイトに貼れます」の小さな案内（ツール・記事・紹介ページ・業界の窓口から /embed/ へ）
+import { TOOLS } from '../tools'
+import { u } from '../site'
+interface Props { slug: string; from: string }
+const { slug, from } = Astro.props
+const item = TOOLS.find((t) => t.slug === slug && t.embed && !t.closed)
+---
+{item && <p class="small embed-note">民泊の管理会社・行政書士・ブログを書いている方へ：「{item.name}」は、無料で自分のサイトに貼れます。<a href={u('/embed/')} data-track="cta_click" data-label={`${from}_embed`}>貼り方を見る</a></p>}

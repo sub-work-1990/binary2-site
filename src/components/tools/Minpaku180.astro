@@ -1,0 +1,17 @@
+---
+// 民泊の年180日カウンターの入力と結果。ツールのページ（ToolFrame）と埋め込み（layouts/Embed）の両方で使う。計算は src/minpaku180.ts
+---
+<label class="tool-label" for="stays">宿泊の一覧（1行に「チェックイン日 泊数」）</label>
+<textarea id="stays" rows="8" placeholder={'2026-04-03 2\n2026/4/10 3\n2026-05-01 1'}></textarea>
+<p class="muted small">180日は住宅ごとに数えるので、住宅ごとに分けて入れてください。日付は 2026-04-03・2026/4/3 のどちらでも。同じ夜に予約が重なっていても1日として数えます（正午から翌日の正午までを1日、4月1日正午から翌年4月1日正午までを1年）。</p>
+<button type="button" class="btn btn-primary btn-sm" id="calc">数える</button>
+<div id="result" class="tool-result" aria-live="polite"></div>
+
+<script>
+  import { render } from '../../minpaku180'
+  document.getElementById('calc')!.addEventListener('click', () => {
+    const { html, counted } = render((document.getElementById('stays') as HTMLTextAreaElement).value, (reason) => (window as any).b2NoJudge(reason, true))
+    document.getElementById('result')!.innerHTML = html
+    if (counted) (window as any).b2ToolUse?.()
+  })
+</script>

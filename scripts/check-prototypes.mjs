@@ -84,7 +84,15 @@ for (const { file, item } of tools) {
   const page = path.join(ROOT, 'src/pages/tools', `${item.slug}.astro`)
   const where = `src/pages/tools/${item.slug}.astro`
   if (!fs.existsSync(page)) { fail(where, 'ページがありません'); continue }
-  const src = fs.readFileSync(page, 'utf8')
+  // 中身を部品（src/components/tools/）に分けたツールは、部品も合わせて見る
+  const parts = [...fs.readFileSync(page, 'utf8').matchAll(/from '\.\.\/\.\.\/components\/tools\/([A-Za-z0-9]+\.astro)'/g)].map((m) => path.join(ROOT, 'src/components/tools', m[1]))
+  const src = [page, ...parts].map((f) => fs.readFileSync(f, 'utf8')).join('\n')
+  // ほかのサイトに貼れるツール（ops#206）：貼るページがあり、そのパスだけ枠の中での表示を許しているか
+  if (item.embed) {
+    const embed = path.join(ROOT, 'src/pages/embed', `${item.slug}.astro`)
+    if (!fs.existsSync(embed) || !fs.readFileSync(embed, 'utf8').includes(`<Embed slug="${item.slug}"`)) fail(`src/pages/embed/${item.slug}.astro`, `ページを作り <Embed slug="${item.slug}"> で包む`)
+    if (!fs.readFileSync(path.join(ROOT, 'public/_headers'), 'utf8').includes(`\n/embed/${item.slug}/*\n  ! X-Frame-Options\n`)) fail('public/_headers', `/embed/${item.slug}/* で X-Frame-Options を外す（外さないと、ほかのサイトで開けない）`)
+  }
   if (!src.includes(`<ToolFrame slug="${item.slug}"`)) fail(where, `<ToolFrame slug="${item.slug}"> で包む`)
   if (!/b2ToolUse\s*(\?\.)?\s*\(/.test(src)) fail(where, '計算したときに window.b2ToolUse() を呼ぶ（GA4 の tool_use）')
   if (!/b2NoJudge\s*\(/.test(src)) fail(where, '入力が足りない・境目にあるときは window.b2NoJudge(理由) で「判定しない」を出す（黙って「問題なし」にしない）')
@@ -166,6 +174,15 @@ if (di > 0) {
     const html = fs.readFileSync(path.join(dist, 'tools', item.slug, 'index.html'), 'utf8')
     const at = ['class="tool-scope"', 'class="tool-body"', 'tool-basis', `datetime="${item.checkedAt}"`].map((s) => html.indexOf(s))
     if (at.some((n, i) => n < 0 || (i > 0 && n < at[i - 1]))) fail(`tools/${item.slug}/`, '対象外（入力の前）と、根拠・最終確認日（結果の後）が出ていません')
+  }
+  // 貼るページ（/embed/<slug>/）：検索に出さない・対象外は入力の前・目安の注意と根拠・最終確認日は結果の後
+  for (const { item } of tools.filter(({ item }) => item.embed)) {
+    if (noindex(`embed/${item.slug}`) === false) fail(`embed/${item.slug}/`, 'noindex がありません（同じ中身の /tools/ と検索で重なる）')
+    const f = path.join(dist, 'embed', item.slug, 'index.html')
+    if (!fs.existsSync(f)) continue
+    const html = fs.readFileSync(f, 'utf8')
+    const at = ['class="tool-scope"', 'class="tool-body"', '結果は目安です', 'tool-basis', `datetime="${item.checkedAt}"`, '提供：'].map((s) => html.indexOf(s))
+    if (at.some((n, i) => n < 0 || (i > 0 && n < at[i - 1]))) fail(`embed/${item.slug}/`, '対象外（入力の前）・目安の注意・根拠・最終確認日・提供元（結果の後）が出ていません')
   }
   // 別枠（/extra/、src/extra.ts）は孤立ページ：/extra/ の外のページから /extra/ へのリンクがあってはいけない（sitemap.xml は除く）
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]))

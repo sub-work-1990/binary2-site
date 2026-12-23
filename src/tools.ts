@@ -22,6 +22,7 @@ export interface ToolItem {
   startedAt: string // 公開（計測の開始）日 YYYY-MM-DD
   closed?: boolean // 宣伝をやめたら true（一覧から外し、検索にも出さない＝noindex。ページは残す）
   note?: string // 冒頭の注意書きを差し替えるとき（法令の計算でないツールなど）
+  embed?: boolean // ほかのサイトに貼れる（/embed/<slug>/ がある。案内は /embed/）。ops#206
   order?: number // 一覧での並び（無ければ新しい順で後ろ）
 }
 

@@ -1,7 +1,7 @@
 ---
 // ミニツールの外枠：見出し・「参考の計算」の注意・根拠・案内先。中身（入力と計算）は <slot />。
 // 中身のスクリプトは、計算したときに window.b2ToolUse() を呼ぶ（GA4 に tool_use をページごとに1回だけ送る）
-// 判定できない場合（item.outOfScope）は入力の前に出し、「当てはまる・迷う」を選んだら入力と結果を閉じて確かめ先（item.ask）を出す。
+// 判定できない場合（item.outOfScope、ToolScope.astro）は入力の前に出し、「当てはまる・迷う」を選んだら入力と結果を閉じて確かめ先（item.ask）を出す。
 // 入力が足りない・境目にあるときは、中身のスクリプトが window.b2NoJudge(理由のHTML) の返す箱を結果に入れる
 import Base from '../layouts/Base.astro'
 import { TOOLS, type ToolItem } from '../tools'
@@ -11,7 +11,9 @@ import { areaOf } from '../areas'
 import { u, SITE } from '../site'
 import { abs, ORG_ID } from '../seo'
 import CoCreateNote from './CoCreateNote.astro'
+import EmbedNote from './EmbedNote.astro'
 import ToolBasis from './ToolBasis.astro'
+import ToolScope from './ToolScope.astro'
 interface Props { slug: string }
 const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
 if (!item) throw new Error(`src/tools.ts に ${Astro.props.slug} がありません`)
@@ -62,19 +64,7 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       <h1 class="page-title">{item.name}</h1>
       <p class="lead">{item.tagline}</p>
       <p class="muted small">{item.note ?? '無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算です。最終的な判断は、根拠の公的情報やお住まいの自治体の案内で確かめてください。'}</p>
-      <div class="tool-scope">
-        <p><strong>このツールでは判定できない場合</strong></p>
-        <ul>{item.outOfScope.split('／').map((s) => <li>{s}</li>)}</ul>
-        <label><input type="checkbox" id="tool-out" autocomplete="off" /> 当てはまるものがある・迷う</label>
-        {item.scopeNote && <p class="muted small">{item.scopeNote}</p>}
-      </div>
-      <div aria-live="polite">
-        <div class="tool-nojudge" id="tool-out-msg" hidden>
-          <p><strong>このツールでは判定しません。</strong></p>
-          <p>「問題ない」「手続きは要らない」という意味ではありません。{item.ask}で確かめてください。</p>
-          <p>当てはまらないと分かったら、上のチェックを外すと入力に戻れます。</p>
-        </div>
-      </div>
+      <ToolScope item={item} />
       <div class="tool-body" id="tool-body" data-slug={item.slug}><slot /></div>
       <ToolBasis item={item} />
       <h2 class="tool-notes-title">知っておきたいこと</h2>
@@ -91,6 +81,7 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
         {guides.map((g, i) => <>{i > 0 && '、'}<a href={u(`/guides/${g.slug}/`)} data-track="cta_click" data-label={`tool_${item.slug}_guide_${g.slug}`}>{g.title}</a></>)}
         {mangas.map((m, i) => <>{(guides.length > 0 || i > 0) && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`tool_${item.slug}_manga_${m.slug}`}>{mangaLabel(m.title)}</a></>)}
       </p>}
+      {item.embed && <EmbedNote slug={item.slug} from={`tool_${item.slug}`} />}
       <CoCreateNote from={`tool_${item.slug}`} slug={item.slug} />
       {others.length > 0 && (
         <p class="muted small tool-others">ほかの無料ツール：{others.map((t, i) => <>{i > 0 && '、'}<a href={u(`/tools/${t.slug}/`)} data-track="cta_click" data-label={`tool_${item.slug}_other_${t.slug}`}>{t.name}</a></>)}</p>
@@ -98,25 +89,12 @@ const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.r
       <p class="muted small"><a href={u('/tools/')}>無料ツールの一覧</a> ／ <a href={u('/lab/')}>サービスの一覧</a></p>
     </div>
   </section>
-  <script is:inline define:vars={{ slug: item.slug, ask: item.ask }}>
+  <script is:inline define:vars={{ slug: item.slug }}>
     let sent = false
     window.b2ToolUse = function () {
       if (sent) return
       sent = true
       window.gtag?.('event', 'tool_use', { label: slug, page: location.pathname })
     }
-    // 判定しないときの箱。reason は呼ぶ側で作った HTML（入力した文字を入れるときは呼ぶ側でエスケープする）。
-    // retry は、入力を直せば判定できるとき（窓口に聞く話ではないので、確かめ先は出さない）
-    window.b2NoJudge = function (reason, retry) {
-      if (retry) return '<div class="tool-nojudge"><p><strong>まだ判定できません。</strong></p><p>' + reason + '</p></div>'
-      const a = document.createElement('p')
-      a.textContent = '確かめ先：' + ask
-      return '<div class="tool-nojudge"><p><strong>ここは判定しません。</strong></p><p>' + reason + '</p>' + a.outerHTML + '</div>'
-    }
-    const out = document.getElementById('tool-out')
-    out.addEventListener('change', function () {
-      document.getElementById('tool-out-msg').hidden = !out.checked
-      document.getElementById('tool-body').hidden = out.checked
-    })
   </script>
 </Base>

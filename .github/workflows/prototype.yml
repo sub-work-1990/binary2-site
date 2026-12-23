@@ -42,8 +42,8 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node scripts/mobile/check-mobile.mjs --dist dist --width 375
-      - name: 別枠の計算のテスト
-        run: node --test scripts/extra/*.test.mjs
+      - name: 計算のテスト（別枠・無料ツール）
+        run: node --test scripts/extra/*.test.mjs scripts/tools/*.test.mjs
       - name: 根拠リンクが今開けるか（変わったファイルだけ）
         if: github.event.action != 'labeled' && github.event.action != 'unlabeled'
         env:

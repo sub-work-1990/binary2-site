@@ -22,5 +22,6 @@ export default {
   ask: '住宅のある自治体の民泊の窓口（保健所など）',
   checkedAt: '2026-12-23',
   startedAt: '2026-12-16',
+  embed: true,
   order: 1,
 } satisfies ToolItem
