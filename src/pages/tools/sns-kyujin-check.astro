@@ -1,0 +1,191 @@
+---
+// SNSの募集の投稿に、職業安定法5条の4で要るとされる6つの情報があるかを確かめ、投稿文を組み立てる。
+// 数え方は厚生労働省の Q&A（r0604anteisokukaisei1_00006.html）とリーフレット（001358676.pdf）どおり。
+// - Q1 住所はビル名・階数・部屋番号まで　- Q2 連絡先は電話・メール・自社サイトの専用フォームのどれか（DMだけは不可）
+// - Q3 募集要項へのリンクだけは不可　- Q4「応相談」「時給1500円～」は、書いてあれば直ちに違反とはならない（個別に判断）
+// 画像の中だけ・返信の続き・金額の無い賃金は、国の資料に書かれていないので判定しない。
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="sns-kyujin-check">
+  <div class="sk-grid" id="sk-form">
+    <label class="tool-label" for="sk-where">6つの情報を書く場所</label>
+    <select id="sk-where">
+      <option value="">選んでください</option>
+      <option value="body">募集の投稿の文章（これから書く人もこちら）</option>
+      <option value="link">リンク先の募集要項だけ（投稿にはリンクだけ）</option>
+      <option value="other">画像・動画の中、プロフィール、返信の続きなど</option>
+    </select>
+
+    <label class="tool-label" for="sk-name">1. 募集主の名前（会社名。個人の店は店名と代表者の氏名）</label>
+    <input type="text" autocomplete="off" id="sk-name" placeholder="例：株式会社〇〇（〇〇食堂）" />
+
+    <label class="tool-label" for="sk-addr">2. 募集主の住所</label>
+    <input type="text" autocomplete="off" id="sk-addr" placeholder="例：東京都〇〇区〇〇1-2-3 〇〇ビル2階 201号室" />
+    <select id="sk-bldg" aria-label="建物の種類">
+      <option value="">建物の種類を選んでください</option>
+      <option value="room">ビル・マンション・商業施設の中</option>
+      <option value="whole">一戸建て・建物の全体を使っている</option>
+    </select>
+
+    <label class="tool-label" for="sk-ctype">3. 連絡先</label>
+    <select id="sk-ctype">
+      <option value="">連絡の方法を選んでください</option>
+      <option value="tel">電話番号</option>
+      <option value="mail">メールアドレス</option>
+      <option value="form">自社サイトの専用の問い合わせフォーム</option>
+      <option value="dm">SNSのDM・メッセージだけ</option>
+      <option value="site">ホームページのトップや募集要項のページだけ</option>
+      <option value="other">そのほか・迷う</option>
+    </select>
+    <input type="text" autocomplete="off" id="sk-contact" aria-label="連絡先の番号・アドレス・URL" placeholder="番号・アドレス・フォームのURL" />
+
+    <label class="tool-label" for="sk-job">4. 業務内容</label>
+    <input type="text" autocomplete="off" id="sk-job" placeholder="例：ホールでの接客と配膳" />
+
+    <label class="tool-label" for="sk-ptype">5. 就業場所</label>
+    <select id="sk-ptype">
+      <option value="">選んでください</option>
+      <option value="same">2の住所と同じ</option>
+      <option value="diff">ほかの場所（在宅・候補がいくつかある場合も）</option>
+    </select>
+    <input type="text" autocomplete="off" id="sk-place" aria-label="就業場所" placeholder="例：〇〇店か△△店（応相談）" hidden />
+
+    <label class="tool-label" for="sk-pay">6. 賃金</label>
+    <input type="text" autocomplete="off" id="sk-pay" placeholder="例：時給1,500円〜" />
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="sk-calc">6つの情報を確かめる</button>
+  <div id="sk-result" class="tool-result" aria-live="polite"></div>
+  <div id="sk-post" hidden>
+    <label class="tool-label" for="sk-text">投稿文の例（入れた内容から作っています。直してから使ってください）</label>
+    <textarea id="sk-text" rows="9" readonly></textarea>
+    <button type="button" class="btn btn-ghost btn-sm" id="sk-copy">コピーする</button>
+    <p class="small" id="sk-count" aria-live="polite"></p>
+  </div>
+</ToolFrame>
+
+<style>
+  .sk-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+  .sk-grid select, .sk-grid input { width: 100%; min-width: 0; }
+  .sk-grid input[hidden] { display: none; }
+  #sk-post { margin-top: 1rem; }
+  #sk-post textarea { width: 100%; box-sizing: border-box; font: inherit; line-height: 1.7; padding: 0.75rem; margin-bottom: 0.5rem; }
+  :global(#sk-result .sk-ok) { color: #1d6b3a; font-weight: 600; }
+  :global(#sk-result .sk-ng) { color: #b3261e; font-weight: 600; }
+  :global(#sk-result .sk-list) { list-style: none; padding: 0; }
+  :global(#sk-result .sk-list li) { padding: 0.5rem 0; border-bottom: 1px solid #d9e6ef; }
+</style>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const val = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id).value.trim()
+  const nfkc = (s: string) => s.normalize('NFKC')
+  const noJudge = (reason: string, retry = false): string => (window as any).b2NoJudge(reason, retry)
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+  type Row = { label: string; state: 'ok' | 'ng' | 'unsure'; why: string }
+  const ONLY_TALK = /^[\s、。・]*(応相談|要相談|相談|未定|当社規定.*|規定による|面談.*|面接.*|DM.*|お問い合わせ.*|全国|各地|どこでも)[\s、。・]*$/i
+  const VAGUE_JOB = /^(簡単な?|かんたんな?|誰でもできる|だれでもできる|楽な|単純な?|軽い)*(お?仕事|作業|軽作業|業務|業務全般|バイト|アルバイト|パート|スタッフ|お手伝い|いろいろ|色々)*(です)?[。!]*$/
+  const LURE = /高額|高収入|即日入金|即日払|即金|ホワイト案件|誰でも(簡単|稼)|簡単に稼/
+
+  function clear() {
+    $('sk-place').hidden = val('sk-ptype') !== 'diff'
+    $('sk-result').innerHTML = '' // 入力を直したら、前の結果を残さない
+    $('sk-post').hidden = true
+  }
+  $('sk-form').addEventListener('input', clear)
+  $('sk-form').addEventListener('change', clear)
+  clear()
+
+  // X の数え方：半角の英数字などは1、日本語や絵文字は2、URL は長さにかかわらず23。280まで
+  function weight(s: string): number {
+    let n = 0
+    const rest = s.replace(/https?:\/\/[^\s]+/g, () => { n += 23; return '' })
+    for (const ch of rest) {
+      const c = ch.codePointAt(0)!
+      n += c <= 0x10ff || (c >= 0x2000 && c <= 0x200d) || (c >= 0x2010 && c <= 0x201f) || (c >= 0x2032 && c <= 0x2037) ? 1 : 2
+    }
+    return n
+  }
+
+  function checkAddr(): Row {
+    const label = '住所', s = nfkc(val('sk-addr'))
+    if (!s) return { label, state: 'ng', why: '書かれていません。' }
+    if (!/\d|[一二三四五六七八九十]+(丁目|番|の|-)/.test(s)) return { label, state: 'ng', why: '番地まで書いてください。市区町村や駅名だけでは足りません。' }
+    if (val('sk-bldg') === 'room' && !/階|\d\s*F|号室|\d{3,}号|地下|B\d|[-‐ー−]\d+[-‐ー−]\d+[-‐ー−]\d+|\s\d{3,4}$/i.test(s)) return { label, state: 'ng', why: 'ビル名・階数・部屋番号まで書いてください（国の Q&A の Q1）。' }
+    return { label, state: 'ok', why: val('sk-bldg') === 'room' ? 'ビル名・階数・部屋番号のうち抜けがないか、もう一度見てください。' : '都道府県から番地まであるか、もう一度見てください。' }
+  }
+  function checkContact(): Row {
+    const label = '連絡先', type = val('sk-ctype'), s = nfkc(val('sk-contact'))
+    if (type === 'dm') return { label, state: 'ng', why: 'SNSのDMだけでは足りません。電話番号・メールアドレス・自社サイトの専用の問い合わせフォームのどれかを書いてください（Q2）。DMでの受付は、そのうえで書き足せます。' }
+    if (type === 'site') return { label, state: 'ng', why: 'ホームページや募集要項へのリンクは、連絡先の代わりになりません。電話番号・メールアドレス・専用の問い合わせフォームのどれかを書いてください（Q2・Q3）。' }
+    if (type === 'other') return { label, state: 'unsure', why: '国の Q&A が挙げている連絡先は、電話番号・メールアドレス・自社サイトの専用の問い合わせフォームの3つです。LINE や外部の応募フォームなどで足りるとは書かれていないので、3つのどれかも書いてください。' }
+    if (!s) return { label, state: 'ng', why: '番号・アドレス・URL が書かれていません。' }
+    if (type === 'tel' && !/^0\d{9,10}$/.test(s.replace(/[-‐ー−()\s]/g, ''))) return { label, state: 'ng', why: '電話番号として読めません。市外局番から書いてください。' }
+    if (type === 'mail' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return { label, state: 'ng', why: 'メールアドレスとして読めません。' }
+    if (type === 'form' && !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(s)) return { label, state: 'ng', why: 'フォームの URL を https:// から書いてください。' }
+    return { label, state: 'ok', why: type === 'form' ? '開くとすぐ問い合わせの入力ができる、自社サイトのフォームかを確かめてください。' : '' }
+  }
+
+  $('sk-calc').addEventListener('click', () => {
+    const out = $('sk-result')
+    $('sk-post').hidden = true
+    const retry = (msg: string) => { out.innerHTML = noJudge(msg, true) }
+    const show = (html: string) => { out.innerHTML = html; (window as any).b2ToolUse?.() }
+    const where = val('sk-where')
+    if (!where) return retry('6つの情報を書く場所を選んでください。')
+    if (where === 'link') return show('<p class="sk-ng">リンクだけの募集では足りません。</p><p>国の Q&A（Q3）では、募集要項へのリンクだけの投稿は、求人かどうかも含めて誤解を招くため認められないとされています。6つの情報を投稿そのものに書いてください。上の「書く場所」を「募集の投稿の文章」にすると、投稿文を作れます。</p>')
+    if (where === 'other') return show(noJudge('画像や動画の中だけ、プロフィールだけ、返信の続きだけに書いた場合に足りるかは、国の Q&A に書かれていません。はっきりしているのは、募集の広告そのものに6つの情報が要ることです。投稿の文章に6つとも書くのが確実です。'))
+
+    const name = val('sk-name'), job = val('sk-job'), pay = val('sk-pay'), ptype = val('sk-ptype'), place = val('sk-place')
+    if (!name && !job && !pay && !val('sk-addr') && !val('sk-contact')) return retry('投稿に書く内容を入れてください。')
+    if (val('sk-addr') && !val('sk-bldg')) return retry('建物の種類を選んでください。')
+    if (!val('sk-ctype')) return retry('連絡の方法を選んでください。')
+    if (!ptype) return retry('就業場所を選んでください。')
+
+    const rows: Row[] = []
+    rows.push(!name ? { label: '募集主の名前', state: 'ng', why: '書かれていません。' }
+      : /^[@＠]/.test(name) ? { label: '募集主の名前', state: 'ng', why: 'アカウント名ではなく、会社名か氏名を書いてください。' }
+      : { label: '募集主の名前', state: 'ok', why: /会社|法人|組合|\(株\)|㈱|\(有\)|㈲/.test(nfkc(name) + name) ? '' : '店の名前だけのときは、運営する会社名か代表者の氏名も書いてください。' })
+    const addr = checkAddr()
+    rows.push(addr, checkContact())
+    rows.push(!job ? { label: '業務内容', state: 'ng', why: '書かれていません。' }
+      : VAGUE_JOB.test(nfkc(job).replace(/\s/g, '')) ? { label: '業務内容', state: 'ng', why: '何をする仕事かが伝わりません。「ホールでの接客と配膳」「倉庫での箱詰め」のように書いてください。' }
+      : { label: '業務内容', state: 'ok', why: '' })
+    rows.push(ptype === 'same' ? { label: '就業場所', state: addr.state, why: addr.state === 'ok' ? '投稿には「上の住所と同じ」と書けます。' : '2の住所と同じにするには、先に住所をそろえてください。' }
+      : !place ? { label: '就業場所', state: 'ng', why: '書かれていません。' }
+      : ONLY_TALK.test(nfkc(place)) ? { label: '就業場所', state: 'ng', why: '候補の場所を書いてください。国の Q&A で「応相談」が挙がっているのは、候補をいくつか示したうえでの例です（Q4）。' }
+      : { label: '就業場所', state: 'ok', why: '入社した直後に働く場所が分かれば、直ちに違反とはならないとされています（Q4）。' })
+    const p = nfkc(pay)
+    rows.push(!pay ? { label: '賃金', state: 'ng', why: '書かれていません。' }
+      : !/\d[\d,.]*\s*(円|万|千)|[¥\\]\s*\d/.test(p) ? { label: '賃金', state: 'unsure', why: '金額が読み取れません。国の資料の例は「時給1500円～」のように金額を書いたもので、「応相談」「当社規定による」だけで足りるとは書かれていません。金額を数字と「円」で書いてください。' }
+      : { label: '賃金', state: 'ok', why: /時給|日給|週給|月給|年俸|年収|固定給|報酬|1件|時間/.test(p) ? '' : '時給・日給・月給のどれかも書いてください。' })
+
+    const ng = rows.filter((r) => r.state === 'ng'), unsure = rows.filter((r) => r.state === 'unsure')
+    const mark = { ok: '<span class="sk-ok">あり</span>', ng: '<span class="sk-ng">足りない</span>', unsure: '<strong>言い切れない</strong>' }
+    const list = `<ul class="sk-list">${rows.map((r) => `<li><strong>${r.label}</strong>：${mark[r.state]}${r.why ? `<br /><span class="small">${r.why}</span>` : ''}</li>`).join('')}</ul>`
+    const care: string[] = []
+    const all = nfkc([name, job, place, pay].join(' '))
+    if (LURE.test(all)) care.push('「高額」「即日入金」などの言葉は、闇バイトの募集によく使われ、国の悪い例にも出てきます。実際の金額と仕事の中身で伝えてください。')
+    if (/\d+\s*(歳|才)|\d+代|若い|若者|男性|女性|男子|女子|主婦/.test(all)) care.push(`年齢や性別で応募者を限る書き方は、原則として認められていません。年齢は<a href="${BASE}/tools/kyujin-nenrei-reigai/">求人の年齢制限のチェック</a>で確かめられます。`)
+    const tail = care.length ? `<ul>${care.map((c) => `<li>${c}</li>`).join('')}</ul>` : ''
+
+    if (ng.length) return show(`<p class="sk-ng">足りない情報が${ng.length}つあります（${ng.map((r) => r.label).join('・')}）。</p>${list}${tail}<p class="small">直してもう一度押すと、投稿文の例が出ます。</p>`)
+    if (unsure.length) return show(`${noJudge(`6つがそろっているとは言い切れません（${unsure.map((r) => r.label).join('・')}）。下の説明を見て書き足すか、投稿の案を持って確かめてください。`)}${list}${tail}`)
+    show(`<p class="sk-ok">6つの情報は、どれも書かれています。</p>${list}${tail}<p class="small">見たのは書いてあるかどうかだけで、内容が正しいか、法令に合っているかを保証するものではありません。</p>`)
+
+    const text = ['【スタッフ募集】', `募集主：${name}`, `住所：${val('sk-addr')}`, `仕事：${job}`, `働く場所：${ptype === 'same' ? '上の住所と同じ' : place}`, `賃金：${pay}`, `連絡先：${val('sk-contact')}`].join('\n')
+    $<HTMLTextAreaElement>('sk-text').value = text
+    const w = weight(text)
+    $('sk-count').textContent = w <= 280
+      ? `X の1投稿（全角で140字分）に収まる見込みです（全角でおよそ${Math.ceil(w / 2)}字分）。`
+      : `全角でおよそ${Math.ceil(w / 2)}字分あり、X の無料アカウントの1投稿（全角140字分）に入りきりません。6つの情報は削らず、業務内容などを短く書き直してください。`
+    $('sk-copy').textContent = 'コピーする'
+    $('sk-post').hidden = false
+  })
+
+  $('sk-copy').addEventListener('click', async () => {
+    const t = $<HTMLTextAreaElement>('sk-text')
+    try { await navigator.clipboard.writeText(t.value); $('sk-copy').textContent = 'コピーしました' }
+    catch { t.focus(); t.select(); $('sk-copy').textContent = '選んだ文をコピーしてください' }
+  })
+</script>
