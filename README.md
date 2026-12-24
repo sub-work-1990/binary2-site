@@ -71,6 +71,8 @@ Claude の予約タスク「作る係」「試作係」が、毎晩あわせて2
 **品質チェック**：`npm run check`（ビルド後は `node scripts/check-prototypes.mjs --dist dist`）。根拠に公的機関のページがあるか、`notes` が2つ以上・120字以上か、
 `b2ToolUse` と `b2NoJudge` を呼ぶか、対象外・確かめ先・最終確認日があるか、`fetch`・フォーム・保存・外部スクリプトを使っていないか、準備中ページに必要な項目と「予定」があるかを見ます。PR と公開のたびに Actions でも動きます。
 
+**無料で配る Excel**（`public/downloads/`）：民泊の宿泊者名簿は `python3 scripts/meibo/build.py public/downloads/minpaku-shukuhakusha-meibo.xlsx` で作り、`python3 scripts/meibo/check.py` で定期報告の数字を確かめます（openpyxl と LibreOffice が要る。CI では動かないので、直したら手元で回す）。
+
 **スマホ幅の確認**：`node scripts/mobile/check-mobile.mjs --dist dist`（ビルド後）。全ページをスマホ幅 375px で開き、横にはみ出す（右が切れる・横スクロールが出る）ページがあれば落とします。
 `--width 320` で小さい機種、`--shots <フォルダ>` で全ページの画面も保存できます。PR のたびに Actions でも動きます。横スクロールの箱（`overflow-x: auto`）でも、中身が箱より広ければ「右が切れて見える」ので落とします。表は折り返しや余白で幅に収め、列の多い計算結果などわざと横に流すものだけ `data-mobile-scroll` を付けます。
 
