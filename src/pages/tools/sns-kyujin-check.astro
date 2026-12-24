@@ -23,7 +23,8 @@ import ToolFrame from '../../components/ToolFrame.astro'
     <input type="text" autocomplete="off" id="sk-addr" placeholder="例：東京都〇〇区〇〇1-2-3 〇〇ビル2階 201号室" />
     <select id="sk-bldg" aria-label="建物の種類">
       <option value="">建物の種類を選んでください</option>
-      <option value="room">ビル・マンション・商業施設の中</option>
+      <option value="room">ビル・マンションなどの一室（部屋番号・区画番号がある）</option>
+      <option value="floor">ビルなどの中だが、部屋番号も区画番号もない（階の全体を使うなど）</option>
       <option value="whole">一戸建て・建物の全体を使っている</option>
     </select>
 
@@ -83,7 +84,11 @@ import ToolFrame from '../../components/ToolFrame.astro'
   const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
 
   type Row = { label: string; state: 'ok' | 'ng' | 'unsure'; why: string }
-  const ONLY_TALK = /^[\s、。・]*(応相談|要相談|相談|未定|当社規定.*|規定による|面談.*|面接.*|DM.*|お問い合わせ.*|全国|各地|どこでも)[\s、。・]*$/i
+  // 場所や仕事の中身を示さずに「応相談」「詳細はDMで」とだけ書いたもの。決まり文句を取り除いて何も残らなければ当たる
+  const onlyTalk = (v: string) => nfkc(v)
+    .replace(/(勤務地|勤務場所|就業場所|仕事内容|業務内容|内容|場所|仕事|詳細|詳しく|くわしく)/g, '')
+    .replace(/(応相談|要相談|相談|未定|当社規定|規定|面談|面接|DM|お問い合わせ|問い合わせ|全国|各地|どこでも|ホワイト案件|案件)/gi, '')
+    .replace(/(による|にて|ください|します|です|まで|のうえ|時|は|が|で|に|を|の|と|も|へ)|[\s、。・!()「」]/g, '') === ''
   const VAGUE_JOB = /^(簡単な?|かんたんな?|誰でもできる|だれでもできる|楽な|単純な?|軽い)*(お?仕事|作業|軽作業|業務|業務全般|バイト|アルバイト|パート|スタッフ|お手伝い|いろいろ|色々)*(です)?[。!]*$/
   const LURE = /高額|高収入|即日入金|即日払|即金|ホワイト案件|誰でも(簡単|稼)|簡単に稼/
 
@@ -111,8 +116,10 @@ import ToolFrame from '../../components/ToolFrame.astro'
     const label = '住所', s = nfkc(val('sk-addr'))
     if (!s) return { label, state: 'ng', why: '書かれていません。' }
     if (!/\d|[一二三四五六七八九十]+(丁目|番|の|-)/.test(s)) return { label, state: 'ng', why: '番地まで書いてください。市区町村や駅名だけでは足りません。' }
-    if (val('sk-bldg') === 'room' && !/階|\d\s*F|号室|\d{3,}号|地下|B\d|[-‐ー−]\d+[-‐ー−]\d+[-‐ー−]\d+|\s\d{3,4}$/i.test(s)) return { label, state: 'ng', why: 'ビル名・階数・部屋番号まで書いてください（国の Q&A の Q1）。' }
-    return { label, state: 'ok', why: val('sk-bldg') === 'room' ? 'ビル名・階数・部屋番号のうち抜けがないか、もう一度見てください。' : '都道府県から番地まであるか、もう一度見てください。' }
+    const b = val('sk-bldg')
+    if (b === 'room' && !/号室|\d{3,}号|区画|[-‐ー−]\d+[-‐ー−]\d+[-‐ー−]\d+|\s[A-Z]?-?\d{3,4}$/i.test(s)) return { label, state: 'ng', why: '部屋番号が読み取れません。ビル名・階数・部屋番号まで書いてください（国の Q&A の Q1）。' }
+    if (b === 'floor' && !/階|\d\s*F|地下|B\d/i.test(s)) return { label, state: 'ng', why: '階数が読み取れません。ビル名と階数まで書いてください（国の Q&A の Q1）。' }
+    return { label, state: 'ok', why: b === 'whole' ? '都道府県から番地まであるか、もう一度見てください。' : 'ビル名と階数も入っているか、もう一度見てください。' }
   }
   function checkContact(): Row {
     const label = '連絡先', type = val('sk-ctype'), s = nfkc(val('sk-contact'))
@@ -149,15 +156,16 @@ import ToolFrame from '../../components/ToolFrame.astro'
     const addr = checkAddr()
     rows.push(addr, checkContact())
     rows.push(!job ? { label: '業務内容', state: 'ng', why: '書かれていません。' }
-      : VAGUE_JOB.test(nfkc(job).replace(/\s/g, '')) ? { label: '業務内容', state: 'ng', why: '何をする仕事かが伝わりません。「ホールでの接客と配膳」「倉庫での箱詰め」のように書いてください。' }
+      : (onlyTalk(job) || VAGUE_JOB.test(nfkc(job).replace(/\s/g, ''))) ? { label: '業務内容', state: 'ng', why: '何をする仕事かが伝わりません。「ホールでの接客と配膳」「倉庫での箱詰め」のように書いてください。' }
       : { label: '業務内容', state: 'ok', why: '' })
     rows.push(ptype === 'same' ? { label: '就業場所', state: addr.state, why: addr.state === 'ok' ? '投稿には「上の住所と同じ」と書けます。' : '2の住所と同じにするには、先に住所をそろえてください。' }
       : !place ? { label: '就業場所', state: 'ng', why: '書かれていません。' }
-      : ONLY_TALK.test(nfkc(place)) ? { label: '就業場所', state: 'ng', why: '候補の場所を書いてください。国の Q&A で「応相談」が挙がっているのは、候補をいくつか示したうえでの例です（Q4）。' }
+      : onlyTalk(place) ? { label: '就業場所', state: 'ng', why: '候補の場所を書いてください。国の Q&A で「応相談」が挙がっているのは、候補をいくつか示したうえでの例です（Q4）。' }
       : { label: '就業場所', state: 'ok', why: '入社した直後に働く場所が分かれば、直ちに違反とはならないとされています（Q4）。' })
-    const p = nfkc(pay)
+    // 交通費・手当・祝い金などの額は賃金の額に数えない
+    const p = nfkc(pay).replace(/(交通費|通勤費|手当|祝い?金|支度金|ボーナス|賞与|食事補助)[^\d、。/]{0,8}\d[\d,.]*\s*(万|千)?円?(まで|支給)?/g, '')
     rows.push(!pay ? { label: '賃金', state: 'ng', why: '書かれていません。' }
-      : !/\d[\d,.]*\s*(円|万|千)|[¥\\]\s*\d/.test(p) ? { label: '賃金', state: 'unsure', why: '金額が読み取れません。国の資料の例は「時給1500円～」のように金額を書いたもので、「応相談」「当社規定による」だけで足りるとは書かれていません。金額を数字と「円」で書いてください。' }
+      : !/\d[\d,.]*\s*(円|万|千)|[¥\\]\s*\d/.test(p) ? { label: '賃金', state: 'unsure', why: '賃金の額が読み取れません（交通費や手当の額は数えません）。国の資料の例は「時給1500円～」のように金額を書いたもので、「応相談」「当社規定による」だけで足りるとは書かれていません。金額を数字と「円」で書いてください。' }
       : { label: '賃金', state: 'ok', why: /時給|日給|週給|月給|年俸|年収|固定給|報酬|1件|時間/.test(p) ? '' : '時給・日給・月給のどれかも書いてください。' })
 
     const ng = rows.filter((r) => r.state === 'ng'), unsure = rows.filter((r) => r.state === 'unsure')
@@ -173,7 +181,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     if (unsure.length) return show(`${noJudge(`6つがそろっているとは言い切れません（${unsure.map((r) => r.label).join('・')}）。下の説明を見て書き足すか、投稿の案を持って確かめてください。`)}${list}${tail}`)
     show(`<p class="sk-ok">6つの情報は、どれも書かれています。</p>${list}${tail}<p class="small">見たのは書いてあるかどうかだけで、内容が正しいか、法令に合っているかを保証するものではありません。</p>`)
 
-    const text = ['【スタッフ募集】', `募集主：${name}`, `住所：${val('sk-addr')}`, `仕事：${job}`, `働く場所：${ptype === 'same' ? '上の住所と同じ' : place}`, `賃金：${pay}`, `連絡先：${val('sk-contact')}`].join('\n')
+    const text = ['【スタッフ募集】', `募集主：${name}`, `住所：${val('sk-addr')}`, `仕事：${job}`, `働く場所：${ptype === 'same' ? '上の住所と同じ' : place}`, `賃金：${pay}`, `連絡先：${val('sk-contact')}`, 'くわしい条件は面談のときまでにお伝えします。'].join('\n')
     $<HTMLTextAreaElement>('sk-text').value = text
     const w = weight(text)
     $('sk-count').textContent = w <= 280
