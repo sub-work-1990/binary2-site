@@ -17,7 +17,7 @@ const XLSX = u('/downloads/minpaku-shukuhakusha-meibo.xlsx')
 
   <h2 id="template">無料の Excel テンプレート（定期報告の数字も出る）</h2>
   <p>住宅宿泊事業法の項目に合わせた名簿です。1人1行で書くと、書きもれのある行と、期間を選んだときの<strong>宿泊日数・宿泊者数・延べ宿泊者数・国籍別の人数</strong>が自動で出ます。</p>
-  <p><a href={XLSX} download class="btn btn-primary btn-sm" data-track="cta_click" data-label="guide_minpaku-shukuhakusha-meibo_xlsx">名簿の Excel をダウンロード</a> <span class="muted small">無料・登録なし・マクロなし（約90KB、500人分）</span></p>
+  <p><a href={XLSX} download class="btn btn-primary btn-sm" data-track="cta_click" data-label="guide_minpaku-shukuhakusha-meibo_xlsx">名簿の Excel をダウンロード</a> <span class="muted small">無料・登録なし・マクロなし（500人分）</span></p>
   <div class="tool-scroll">
     <table class="guide-table">
       <tr><th>シート</th><th>できること</th></tr>
@@ -31,6 +31,7 @@ const XLSX = u('/downloads/minpaku-shukuhakusha-meibo.xlsx')
     <li>開いて数字が出ないときは、Excel の上に出る「編集を有効にする」を押してください。</li>
     <li>氏名と旅券番号が入るので、ファイルにパスワードを付けて保存してください。入力した内容が当サイトに送られることはありません。</li>
     <li>Windows のパソコンなら、観光庁が無料で配っている「電子宿泊者名簿」も選べます。名簿から、報告のシステムに読み込ませる CSV まで作れます。Mac の方や、いつもの表計算ソフトで済ませたい方には、この Excel が合います。</li>
+    <li>予約サイトの一覧から日付と人数を読み取りたい方、締切の前にメールで知らせてほしい方には、<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-shukuhakusha-meibo_service-inline">民泊の定期報告アシスト</a>があります（届出住宅1件まで無料）。</li>
   </ul>
 
   <h2>1. 書く項目：氏名・住所・職業・宿泊日（＋外国人は国籍・旅券番号）</h2>
@@ -78,6 +79,7 @@ const XLSX = u('/downloads/minpaku-shukuhakusha-meibo.xlsx')
   <ul>
     <li>名簿を正確にするため、<strong>宿泊が始まるまでに宿泊者それぞれの本人確認</strong>をします（観光庁の施行要領）。</li>
     <li>対面でなくても、次の両方を満たすICT（テレビ電話・タブレットなど）なら、対面と同じ扱いになります。①宿泊者の顔と旅券が画像で鮮明に確かめられる、②その画像が届出住宅やその近くから送られていると確かめられる。</li>
+    <li>宿泊者のスマートフォンに頼るビデオ通話は、そのままでは認められないことがあります。観光庁の「よくあるご質問」は管理業者に向けて、機器を自分の側で用意することを求め、宿泊者の機器を使えるのは、代わりの手段を用意したうえで宿泊者が希望した場合などに限るとしています。自分で管理している方も、始める前に窓口で確かめてください。</li>
     <li>京都市のように、条例で面接による本人確認を求めている地域もあります。届出先の条例も見ておきます。</li>
     <li>7日以上の滞在は、途中で面会（オンラインを含む）や電話で、泊まっている人を確かめることが望ましいとされています（施行要領）。</li>
   </ul>
@@ -112,7 +114,7 @@ const XLSX = u('/downloads/minpaku-shukuhakusha-meibo.xlsx')
   <div class="tool-scroll">
     <table class="guide-table">
       <tr><th>名簿（2月・3月）</th><th>国籍別に数えると</th></tr>
-      <tr><td>A-101：オーストラリア国籍2人（日本に住所なし）<br />A-104：アメリカ国籍1人・イギリス国籍1人（同じ予約、日本に住所なし）<br />A-102：日本人1人<br />A-103：ベトナム国籍1人（日本に住所あり）</td><td>オーストラリア 2人、アメリカ 1人、イギリス 1人、日本 2人<br />（日本人と、日本に住所のあるベトナム国籍の方は「日本」に分類）</td></tr>
+      <tr><td>A-101：オーストラリア国籍2人（日本に住所なし）<br />A-104：米国籍1人・英国籍1人（同じ予約、日本に住所なし）<br />A-102：日本人1人<br />A-103：ベトナム国籍1人（日本に住所あり）</td><td>オーストラリア 2人、米国 1人、英国 1人、日本 2人<br />（日本人と、日本に住所のあるベトナム国籍の方は「日本」に分類）</td></tr>
     </table>
   </div>
   <p>予約サイトの一覧で国を「オーストラリア」と表示していても、宿泊者の国籍が違うことがあります。報告の締切や日数・人数の数え方は<a href={u('/guides/minpaku-teiki-houkoku/')}>民泊の定期報告のやり方</a>にまとめています。予約の一覧から4つの数字を出すだけなら無料の<a href={u('/tools/minpaku-teiki-keisan/')} data-track="cta_click" data-label="guide_minpaku-shukuhakusha-meibo_keisan-inline">定期報告の計算</a>で、年度の宿泊日数だけなら<a href={u('/tools/minpaku-180/')}>民泊の年180日カウンター</a>で数えられます。</p>
@@ -135,7 +137,8 @@ const XLSX = u('/downloads/minpaku-shukuhakusha-meibo.xlsx')
     <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/responsibility01.html" rel="noopener">観光庁 民泊制度ポータルサイト「住宅宿泊事業者の責務」（宿泊者名簿の備付け等）</a></li>
     <li><a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">観光庁「住宅宿泊事業法施行要領（ガイドライン）」（PDF・令和6年12月24日改正）</a></li>
     <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/attention.html" rel="noopener">観光庁 民泊制度ポータルサイト「住宅宿泊事業者の方へ」（罰則）</a></li>
-    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html" rel="noopener">観光庁 民泊制度ポータルサイト「電子宿泊者名簿・定期報告方法」</a></li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html" rel="noopener">観光庁 民泊制度ポータルサイト「電子宿泊者名簿・定期報告方法」</a>（名簿ソフトの動作環境・国籍の分け方。12月25日にも確認）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/faq.html" rel="noopener">観光庁 民泊制度ポータルサイト「よくあるご質問」（宿泊者の機器での本人確認。12月25日確認）</a></li>
     <li><a href="https://www.city.minato.tokyo.jp/kankyoueiseishidou/minpaku/syukuhakusyameibo_01.html" rel="noopener">港区「住宅宿泊事業法における宿泊者名簿への記載等の徹底について」（平成29年12月26日の厚生労働省・観光庁の通知の抜粋）</a></li>
     <li><a href="https://www4.city.kanazawa.lg.jp/material/files/group/56/jutaku_hou.pdf" rel="noopener">住宅宿泊事業法の条文（金沢市の掲載・PDF。第8条・第11条第2項・第36条）</a></li>
     <li><a href="https://www.city.kyoto.lg.jp/hokenfukushi/cmsfiles/contents/0000287/287839/R71016syukuhakusyameibo.pdf" rel="noopener">京都市「宿泊者名簿について」（PDF・面接による本人確認）</a></li>
