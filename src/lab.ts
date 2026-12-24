@@ -7,6 +7,7 @@
 // - アイデアの段階（kind が 'service' でないもの）は検索に出さない（noindex）。訪問は SNS・ツールからの案内で集める
 //   （中身の薄いページを量産すると、サイト全体の検索の評価が下がるため）。作ってある service の LP は検索に出す
 // 判定のルールは ops の README「実験枠」を参照。期限が来たページは closed: true にして登録を止める
+export interface LabFaq { q: string; a: string; link?: { href: string; label: string } }
 export interface LabItem {
   slug: string // URL（/lab/<slug>/）と GA4 の label に使う
   name: string
@@ -14,6 +15,8 @@ export interface LabItem {
   audience: string
   problem: string[] // 誰の、どんな面倒を解くか
   features: string[] // 予定している機能
+  // 先頭のすぐ下に出す「選ばれる理由」（3つまで）。他社の名前や優劣は書かず、うちができること（body）と、できないこと・自分ですること（note）を並べる
+  points?: { title: string; body: string; note: string }[]
   plan: string // 料金（有料プランの申し込みを受け付けるまでは必ず「予定」と書く）
   basis: { label: string; url: string }[] // 根拠の法律・公的情報（無ければ空）
   startedAt: string // 計測の開始日（YYYY-MM-DD）
@@ -29,7 +32,8 @@ export interface LabItem {
   seoTitle?: string
   // よくある質問（ページの下と FAQPage の構造化データに出す）。「いつから」「料金」「だれ向け」は自動で足すので、
   // ここにはその業務の質問だけを書く（根拠の basis に書いてある事実の範囲で。法律の判断を言い切らない）
-  faqs?: { q: string; a: string }[]
+  // link は答えの下に出すサイト内のリンク（構造化データには入れない）
+  faqs?: LabFaq[]
   // 先行版（無料で先に試してもらう）の申し込み。あるときは事前登録のかわりに「先行版の申し込み」と「払ってよい値段の1問」を出す。
   // 値段の答えは GA4 の lab_signup の label（<slug>:<value>）にだけ入れ、フォーム（Formspree）には送らない（取得する情報を増やさないため）
   earlyAccess?: {
@@ -47,7 +51,7 @@ const liveFaqs = (item: LabItem, live: NonNullable<LabItem['live']>) => [
 ]
 
 // よくある質問：業務の質問（faqs）＋どのページにも出す3つ（公開の時期・料金・だれ向け）。ページの Q&A と FAQPage で同じ文にする
-export const labFaqs = (item: LabItem): { q: string; a: string }[] => [
+export const labFaqs = (item: LabItem): LabFaq[] => [
   ...(item.faqs ?? []),
   ...(item.live ? liveFaqs(item, item.live) : [
   { q: `${item.name}はいつから使えますか？`, a: 'いまは準備中で、まだご利用いただけません。このページの事前登録にメールアドレスを入れていただくと、公開の予定が決まったときにお知らせします。' },

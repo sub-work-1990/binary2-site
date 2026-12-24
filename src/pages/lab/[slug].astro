@@ -76,6 +76,18 @@ const service = {
     </div>
   </section>
 
+  {item.points && (
+    <section id="points" class="section section-alt">
+      <div class="container narrow">
+        <p class="eyebrow mono">Why this</p>
+        <h2>このサービスの特徴は{item.points.length}つ</h2>
+        <ul class="line-list lab-points">
+          {item.points.map((p) => <li><strong>{p.title}</strong><p>{p.body}</p><p class="muted small">{p.note}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
   <section id="problem" class="section">
     <div class="container narrow">
       <p class="eyebrow mono">01 — Problem</p>
@@ -131,6 +143,7 @@ const service = {
           <details data-track="faq_open" data-label={`lab_${item.slug}_${f.q}`}>
             <summary>{f.q}</summary>
             <p class="muted">{f.a}</p>
+            {f.link && <p class="small lab-reading"><a href={u(f.link.href)} data-track="cta_click" data-label={`lab_${item.slug}_faq_${f.link.href.split('/').filter(Boolean).pop()}`}>{f.link.label}</a></p>}
           </details>
         ))}
       </div>
