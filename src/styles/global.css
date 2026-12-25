@@ -440,6 +440,8 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .guide-table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0 0 8px; }
 .guide-table th, .guide-table td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: #33495c; }
 .guide-table th { font-weight: 600; background: var(--bg-alt); }
+/* 数字だけの列が多い表：スマホ幅に収まるよう左右の余白を詰める */
+.guide-table-num th, .guide-table-num td { padding-left: 5px; padding-right: 5px; }
 .guide-mail { white-space: pre-wrap; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: .88rem; line-height: 1.7; overflow-x: auto; margin: 0 0 12px; }
 /* 本文と表の中のリンクも、押せると分かる見た目にする */
 .prose > p a:not(.btn), .prose > ul a:not(.btn), .prose > ol a:not(.btn), .guide-table a, .guide-cta a:not(.btn) { color: var(--accent); text-decoration: underline; }

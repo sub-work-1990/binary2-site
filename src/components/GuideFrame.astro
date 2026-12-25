@@ -55,7 +55,7 @@ const article = {
       <slot />
       {item.service ? (
         <div class="guide-cta">
-          <p><strong>自分の場合で確かめる</strong></p>
+          <p><strong>{item.ctaTitle ?? '自分の場合で確かめる'}</strong></p>
           {item.tool && (
             <p><a href={u(item.tool.href)} data-track="cta_click" data-label={`guide_${item.slug}_tool`}>{item.tool.label}</a><span class="muted">（無料・登録なし）</span></p>
           )}
