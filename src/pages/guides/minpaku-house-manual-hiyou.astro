@@ -1,0 +1,140 @@
+---
+// 読みもの（購入検討者向け）：民泊のハウスマニュアルを「自分で作る・作ってもらう・ツールで作る」の費用と、直すときの費用で比べる。
+// 料金は各社の公式ページ・出品ページで見た事実だけ（CHECKED_AT）。順位・おすすめは付けない。料金を変えたら下の数字も一緒に直す（計算は自動で変わる）。
+// 自社のハウスガイドは「ツール」の1つなので、最初にそれを断る。無料で足りる場合を先に書く。
+// 法令の部分は観光庁の案内（委託・事業者の業務）と施行要領。項目の中身は /guides/minpaku-gaikokugo-annai/ に任せる。
+import GuideFrame from '../../components/GuideFrame.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2026年12月25日'
+const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`
+const LANGS = 3 // 英・中・韓
+const COCONALA_BASE = 15_000
+const COCONALA_LANG = 22_000
+const COCONALA_DATA = 65_000
+const coconala = COCONALA_BASE + COCONALA_LANG * LANGS
+const BLUESTAGE = 55_000
+const INFOMII_YEAR = 34_800
+const INFOMII_MONTH = 3_480
+const HOURLY = 2_000 // 自分の時給の仮の値
+const MIN_PER_LANG = 10 // 1言語を直して確かめる時間の仮の値（分）
+const EDITS = 4 // 1年に直す回数の仮の値
+const editMin = MIN_PER_LANG * (LANGS + 1)
+const editCost = (editMin / 60) * HOURLY
+const evenMonths = Math.floor(BLUESTAGE / INFOMII_MONTH)
+---
+<GuideFrame slug="minpaku-house-manual-hiyou">
+  <p>民泊のハウスマニュアル（部屋の使い方とルールの案内）を、日本語と英語・中国語・韓国語で用意する費用を調べました。自分で作れば<strong>0円</strong>、作ってもらうと<strong>{yen(BLUESTAGE)}〜{yen(coconala)}</strong>の例があり、ツールは<strong>無料〜月{yen(INFOMII_MONTH)}</strong>でした。</p>
+  <p>ただし、見積もりで見落としやすいのは作った後です。Wi-Fiのパスワード、ごみの出し方、給湯器の機種が変わるたびに、<strong>全部の言語を直す</strong>ことになるからです。この記事では、作る費用と直す費用を並べて比べます。</p>
+  <ul>
+    <li><strong>管理業者に委託している</strong>：頼む前に、業者の案内がすでにあるかを確かめます（1節）。</li>
+    <li><strong>1件だけで、直すことがほとんどない</strong>：自作か、無料のツールで足りる見込みです（2・4節）。</li>
+    <li><strong>紙面やページの見た目を任せたい</strong>：作ってもらうほうが合います。写真は自分で用意する場合があるので、直すときの条件と合わせて先に聞きます（5節）。</li>
+  </ul>
+  <p class="muted small">お断り：この記事を書いているメルーソフトは、下のツールの1つ「ハウスガイド」を運営していて、記事の中と最後に案内があります。そのため順位やおすすめは付けず、各社のページに書かれた料金と条件を並べました（{CHECKED_AT}までに確認）。申し込む前に、公式ページで今の料金を確かめてください。法律の説明は、住宅宿泊事業法で届け出た民泊についてのものです。旅館業の許可や特区民泊の施設は決まりが違います。</p>
+
+  <h2>1. お金をかける前に確かめる2つのこと</h2>
+  <h3>管理業者に委託しているなら、まず業者に聞く</h3>
+  <p>住宅宿泊管理業者への委託が必要な住宅では、法律の第5条から第10条までの業務を<strong>まとめて</strong>委託する決まりです。外国人の宿泊者への外国語の案内（第7条）と、騒音・ごみ・火災の注意などの説明（第9条）もこの範囲に入ります。業者がすでに多言語の案内を置いていれば、自分で作ると二重になります。次の3つを聞いてみてください。</p>
+  <ul>
+    <li>部屋に置いている案内は、どの言語で、何が書いてあるか</li>
+    <li>設備やルールが変わったら、だれがいつまでに直すか。追加の料金はかかるか</li>
+    <li>自分で作った案内を足してよいか（役割を契約書で決めておくと、食い違いを防げます）</li>
+  </ul>
+  <h3>Airbnbだけで集めているなら、中のハウスマニュアルを先に埋める</h3>
+  <p>Airbnbには、チェックインの方法・チェックアウトの手順・ハウスマニュアルを登録する欄があり、予約が確定したゲストが自分の旅行のページで見られます。追加の料金はかかりません。ほかの予約サイトを使っていないなら、まずここを埋めるのが早道です。</p>
+  <p>足りなくなるのは、次のようなときです。</p>
+  <ul>
+    <li>Booking.comなど、ほかの経路のゲストも泊まる（Airbnbの中の案内は見られません）</li>
+    <li>予約した人の旅行に招待されていない同行者にも、部屋で読んでほしい</li>
+    <li>どの言語でどう表示されるかを、自分で確かめて決めておきたい（公式ヘルプでは、自分で言語ごとに書いた説明のほかは自動翻訳を表示すると案内されています。ハウスマニュアルの訳については書かれていません）</li>
+  </ul>
+  <p><strong>Airbnbの欄を埋めただけで済ませず、部屋にも置きます。</strong>たとえば<a href="https://www.pref.miyagi.jp/site/miyagiminpaku/gyoumu.html" rel="noopener">宮城県の案内</a>は、騒音・ごみなどの説明は施設の中で内容を確認できるようにする必要があり、予約サイトなどに載せるだけでは不十分としています。国の施行要領（ガイドライン）では、次のように書かれています。</p>
+  <ul>
+    <li><strong>騒音・ごみ・火災などの説明（第9条）</strong>：書面などを備え付けるときは、宿泊者の目につきやすい場所に掲示するなど、注意を促すのに効果的な方法で行う<strong>必要がある</strong></li>
+    <li><strong>設備の使い方・交通・災害時の連絡先などの外国語の案内（第7条）</strong>：部屋の書面やタブレットなど、宿泊中に必要なときに見られる方法が<strong>望ましい</strong>。災害時の連絡先は、緊急時にすぐ確認できるものを備え付けておく</li>
+  </ul>
+
+  <h2>2. 作る費用と、直す費用の比べ表</h2>
+  <p>「1件分を、日本語と英語・中国語・韓国語で用意する」場合です。費用のかかり方で3つに分けました。並びはおすすめの順ではありません。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>方法</th><th>作る費用</th><th>直すとき</th></tr>
+      <tr><td><strong>自分で作る</strong><br />（<a href="https://retra.jp/blog/house-manual" rel="noopener">リトラの日英テンプレート</a>など）</td><td>0円。Word形式で登録なし。中国語・韓国語は自分で足す</td><td>0円。全部の言語を自分で直す</td></tr>
+      <tr><td><strong>作ってもらう（紙・PDF）</strong><br />（<a href="https://coconala.com/services/3705016" rel="noopener">ココナラの出品の例</a>）</td><td>{yen(coconala)}（日本語 {yen(COCONALA_BASE)}＋1言語 {yen(COCONALA_LANG)}×{LANGS}。ネイティブの確認込み）</td><td>無料の修正は1回まで。納品後の追加は有料の場合あり。自分で直せるデータは＋{yen(COCONALA_DATA)}</td></tr>
+      <tr><td><strong>作ってもらう（ウェブ）</strong><br />（<a href="https://www.bluestage-lcc.com/services/house-guide/" rel="noopener">ブルーステージの例</a>）</td><td>{yen(BLUESTAGE)}（税込・買い切り、フランス語も入れて5言語）。写真などの素材は自分で用意。公開を続ける費用は、無料枠の中なら0円</td><td>公開から30日以内の軽い修正は無料。その後の更新や、無料枠を超えた分は別途相談</td></tr>
+      <tr><td><strong>ツール</strong><br /><a href="https://www.infomii.com/lp/business" rel="noopener">Infomii</a></td><td>無料は2ページまでで自動翻訳なし。自動翻訳は月{yen(INFOMII_MONTH)}（年払い {yen(INFOMII_YEAR)}）のプランから。対応する言語はページに記載がないので、中国語・韓国語は申し込む前に確認</td><td>月額の中で自分で直す</td></tr>
+      <tr><td><strong>ツール</strong><br /><a href="https://touchstay.com/free-guidebook" rel="noopener">Touch Stay</a>（英語のサイト）</td><td>無料（冊数の制限なし、30以上の言語に自動翻訳）。ただし1冊につき月20回の閲覧まで</td><td>自分で直す</td></tr>
+      <tr><td><strong>ツール</strong><br /><a href={u('/lab/minpaku-guide/')} data-track="cta_click" data-label="guide_minpaku-house-manual-hiyou_inline">ハウスガイド</a>（メルーソフト）</td><td>無料（1件まで、10言語から6つまで選ぶ）。2件目からの有料プランは準備中（10件まで月1,980円・税込の予定）</td><td>日本語を直して訳し直す。無料で月3回まで</td></tr>
+    </table>
+  </div>
+  <p class="muted small">ココナラの出品とInfomiiのページには、税込・税抜の記載が見当たりませんでした。Touch Stayの有料プランは、金額を確かめられなかったので載せていません。どのツールも自動翻訳なので、訳は自分でも確かめます。ハウスガイドは写真や動画を載せられず、書ける項目も決まっています（騒音・ごみ・火の元・設備・交通・緊急時・チェックアウト・その他）。部屋に貼るシートに載るのはQRコード・Wi-Fi・連絡先・騒音の短い注意などで、<strong>ごみと火の元の説明はQRコードの先のページ</strong>で見てもらう形です。目につく場所に掲示する分は、別に貼ってください。</p>
+
+  <h2>3. 直す手間まで入れて、1年でいくらになるか</h2>
+  <p>自分で直すときの手間は、次の式で見積もれます。</p>
+  <p><strong>1回の手間 ＝（日本語＋外国語の数）× 1言語を直して確かめる時間</strong></p>
+  <p>1言語に{MIN_PER_LANG}分、外国語が{LANGS}つなら1回{editMin}分です。自分の時給を{yen(HOURLY)}と置くと約{yen(editCost)}、年に{EDITS}回直すと約{yen(editCost * EDITS)}分の時間になります（時間・回数・時給は仮の数字です。自分の数字に置き換えてください）。</p>
+  <ul>
+    <li><strong>直すのが年に数回なら</strong>：自作でも、直す手間は月額のツール（年{yen(INFOMII_YEAR)}）より小さく収まります。</li>
+    <li><strong>買い切りの{yen(BLUESTAGE)}と、月払いの{yen(INFOMII_MONTH)}</strong>：{evenMonths}か月目までは、月額の合計のほうが少なく済みます。長く使い、直すことが少ないほど買い切りが有利です。買い切りは、30日を過ぎてからの修正の料金と、公開を続ける費用を足して比べます。</li>
+    <li><strong>件数が増えると</strong>：買い切りは件数分かかることがあるので、5節の7番で聞きます。住所・Wi-Fi・設備は部屋ごとに違うので、直す手間も件数の分だけ増えます。</li>
+  </ul>
+  <p>お金より怖いのは直し忘れです。日本語だけ直して英語が古いままだと、外国人の宿泊者だけが違うごみの出し方を読むことになります。</p>
+
+  <h2>4. 自分で作る手順（0円）</h2>
+  <ol>
+    <li><strong>日本語の原稿を1つ作る。</strong>まず法律で求められる項目（設備の使い方・交通手段・災害時の連絡先・騒音・ごみ・火災など）を書き、その後にWi-Fi・チェックアウト・周りの店を足します。項目と英語の文例は<a href={u('/guides/minpaku-gaikokugo-annai/')} data-track="cta_click" data-label="guide_minpaku-house-manual-hiyou_annai-inline">民泊の外国語の案内（8項目と英語の文例）</a>にあります。</li>
+    <li><strong>短い文にする。</strong>「ごみは分別してお願いします」より「燃えるごみは、台所の赤い箱に入れてください」のほうが、機械翻訳でも意味がずれにくくなります。</li>
+    <li><strong>変わりやすいものを1枚にまとめる。</strong>Wi-Fiのパスワード、連絡先、ごみの日、チェックアウトの時刻を最初のページに集めます。後で直すのがその1枚で済みます。</li>
+    <li><strong>決まり文句は公的な文例を使う。</strong><a href="https://www.sangyo-rodo.metro.tokyo.lg.jp/sinsei/tourism/5a459677ebe2dbe6ba65d998f4da839d.pdf" rel="noopener">東京都の多言語文例集（PDF、2018年）</a>に、英語・中国語・韓国語の例があります。自分の部屋だけの説明は翻訳サービスで訳します。玄関の暗証番号や鍵の場所は、翻訳サービスに貼らずに後から書き足します。</li>
+    <li><strong>訳を日本語に戻して確かめる。</strong>見るのは、時刻・電話番号・数字・「してはいけない」の4つです。ここが逆になると困るからです。火災や避難の説明は、読める人に見てもらうと安心です。</li>
+    <li><strong>紙とスマホの両方で見られるようにする。</strong>印刷して部屋に置き、同じ中身のPDFなどをQRコードで開けるようにします。緊急の連絡先は、通信が切れても読めるよう紙で残します。QRコードの先はURLを知っている人ならだれでも見られることが多いので、<strong>玄関の暗証番号や鍵の場所は載せず</strong>、予約した人へのメッセージで伝えます。</li>
+    <li><strong>最後に「更新日」を書く。</strong>全部の言語に同じ日付を入れると、直し忘れがひと目で分かります。</li>
+  </ol>
+  <h3>直すきっかけの一覧</h3>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>変わったこと</th><th>直すところ</th></tr>
+      <tr><td>Wi-Fiの機器やパスワードを替えた</td><td>Wi-Fi、QRコードの中身</td></tr>
+      <tr><td>エアコン・給湯器・洗濯機・鍵を替えた</td><td>設備の使い方、写真</td></tr>
+      <tr><td>市区町村のごみの分け方や、回収の頼み方が変わった</td><td>ごみの出し方</td></tr>
+      <tr><td>管理業者や連絡先が変わった</td><td>緊急時の連絡先（部屋の貼り紙も）</td></tr>
+      <tr><td>近所から苦情があった</td><td>騒音・ごみなど、特に守ってほしいこと</td></tr>
+      <tr><td>自治体の条例が変わった</td><td>チェックインの時刻・定員など</td></tr>
+    </table>
+  </div>
+
+  <h2>5. 作ってもらうなら、頼む前に聞く7つ</h2>
+  <p>そのままコピーして使える質問です。</p>
+  <pre class="guide-mail">民泊のハウスマニュアルの作成について、見積もりの前に教えてください。
+
+1. 料金に入る言語はどれですか。1言語足すといくらですか
+2. 訳は機械翻訳ですか。読める方の確認は入りますか
+3. 原稿と写真は、こちらで用意しますか
+4. 納品後に1か所（例：Wi-Fiのパスワード）を全言語で直すと、
+   いくらで、何日かかりますか
+5. 自分で直せる元のデータをもらえますか。追加の料金はありますか
+6. ウェブの場合、公開を続ける費用と、
+   そちらがサービスをやめたときの扱いを教えてください
+7. 2件目を作るときの料金はいくらですか</pre>
+  <p>4と5の答えで、2年目からの費用が大きく変わります。先の出品の例では、自分で直せるデータを付けると合計{yen(coconala + COCONALA_DATA)}になります。</p>
+
+  <h2>6. どれを選ぶか</h2>
+  <ul>
+    <li><strong>お金をかけず、直すことも少ない</strong>：4節の手順で自作</li>
+    <li><strong>英語の画面でもよく、見る人が少ない</strong>：Touch Stayの無料プラン。月20回の閲覧に収まるか、泊まる人数で確かめます</li>
+    <li><strong>見た目や訳の確認を任せたい</strong>：作ってもらう。訳を読める人が確かめるかは頼む先で違うので、5節の2番で聞きます</li>
+    <li><strong>日本語だけ書いて、直すたびに各言語へ反映したい</strong>：自動翻訳のあるツール。1件なら、<a href={u('/lab/minpaku-guide/')} data-track="cta_click" data-label="guide_minpaku-house-manual-hiyou_choose">ハウスガイド</a>の無料プランでも試せます</li>
+  </ul>
+  <p>どの方法でも、法律の説明として足りているかを決めるのは作った会社やツールではありません。自治体が条例やガイドラインで決まりを足していることもあるので、中身は届出先の自治体の窓口で確かめてください。</p>
+
+  <h2>参考にした資料（{CHECKED_AT}までに確認）</h2>
+  <ul class="small">
+    <li>料金：各社の公式ページ・出品ページ（表の中のリンク先）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/entrust.html" rel="noopener">観光庁 民泊制度ポータルサイト「住宅宿泊管理業務の委託」</a>（委託する業務の範囲）・<a href="https://www.mlit.go.jp/kankocho/minpaku/faq.html" rel="noopener">「よくあるご質問」</a>（委託した業務の一部を事業者が行う場合）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/responsibility01.html" rel="noopener">観光庁 民泊制度ポータルサイト「事業者の業務」</a>（外国語の案内・周辺への悪影響の防止の説明）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">「住宅宿泊事業法施行要領（ガイドライン）」（PDF）</a>（2-2.(3) 外国語の案内、2-2.(5) 騒音・ごみ・火災などの説明）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/content/002011734.pdf" rel="noopener">観光庁ほか「届出住宅に係るゼロ日規制等について（技術的助言）」（2026年7月15日、PDF）</a>（条例で決められることの例）</li>
+    <li>Airbnb ヘルプセンター：<a href="https://www.airbnb.com/help/article/1255" rel="noopener">ハウスマニュアル</a>・<a href="https://www.airbnb.com/help/article/4116" rel="noopener">予約の確定後にゲストが見られる情報</a>・<a href="https://www.airbnb.com/help/article/1580" rel="noopener">翻訳</a>（英語）</li>
+  </ul>
+</GuideFrame>
