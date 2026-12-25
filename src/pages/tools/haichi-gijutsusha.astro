@@ -1,0 +1,191 @@
+---
+// 工事の現場に置く技術者（主任技術者・監理技術者）と専任の判定。金額は2025年2月1日からの建設業法施行令2条・27条・28条。
+// - 監理技術者：発注者から直接請け負い、自社が結ぶ下請契約の合計が 5,000万円（建築一式 8,000万円）以上（法26条2項）
+// - 専任：公共性のある施設などの工事で、請負代金が 4,500万円（建築一式 9,000万円）以上。元請・下請とも（法26条3項、令27条1項）
+// - 併用住宅：非居住部分が延べ面積の半分以下で、面積で割り振った請負代金が 9,000万円未満なら専任は求められない（マニュアル三(1)③。建築一式だけ）
+// - 専任特例1号：請負代金 1億円（建築一式 2億円）未満で、ほかの条件も全部満たすとき2現場まで。特例2号は監理技術者だけ
+// 支給材料・下請の建築一式・施設に迷う場合で、金額によって答えが変わるときは判定しない。
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="haichi-gijutsusha">
+  <div class="hg-grid" id="hg-form">
+    <fieldset class="hg-box">
+      <legend>1. この工事をだれから請け負ったか</legend>
+      <label><input type="radio" name="hg-role" value="prime" /> 発注者（施主・国や自治体など）から直接＝元請</label>
+      <label><input type="radio" name="hg-role" value="sub" /> ほかの建設会社から＝下請</label>
+    </fieldset>
+    <fieldset class="hg-box">
+      <legend>2. 工事の種類</legend>
+      <label><input type="radio" name="hg-type" value="other" /> 建築一式工事ではない（土木一式・電気・管・内装・とびなど）</label>
+      <label><input type="radio" name="hg-type" value="arch" /> 建築一式工事（建物の新築・増築などを、元請としてまとめて請け負う）</label>
+      <label><input type="radio" name="hg-type" value="unsure" /> 迷う</label>
+    </fieldset>
+    <div>
+      <label class="tool-label" for="hg-amount">3. 請負代金（税込み・万円）</label>
+      <input type="number" id="hg-amount" min="0" step="any" inputmode="decimal" placeholder="例：4800" />
+      <label class="hg-check"><input type="checkbox" id="hg-supply" /> 注文者から材料の支給を受ける（代金に入っていない材料がある）</label>
+    </div>
+    <div id="hg-subwrap" hidden>
+      <label class="tool-label" for="hg-sub">4. 自社が下請に出す契約の合計（税込み・万円。下請に出さないなら 0）</label>
+      <input type="number" id="hg-sub" min="0" step="any" inputmode="decimal" placeholder="例：3000" />
+      <p class="muted small">自社が直接結ぶ下請契約だけを合計します（その先の二次下請の分は足しません）。自社が下請に支給する材料の代金は入れません。</p>
+    </div>
+    <fieldset class="hg-box">
+      <legend>5. 何の工事か</legend>
+      <label><input type="radio" name="hg-place" value="public" /> 国・自治体の工事、または道路・上下水道・学校・病院・福祉施設・事務所・共同住宅・ホテル・工場・倉庫など</label>
+      <label><input type="radio" name="hg-place" value="house" /> 個人の戸建て住宅</label>
+      <label><input type="radio" name="hg-place" value="mixed" /> 事務所などと戸建て住宅を兼ねた建物（併用住宅）</label>
+      <label><input type="radio" name="hg-place" value="unsure" /> 上に無い・迷う（店だけの建物など）</label>
+    </fieldset>
+    <div id="hg-ratiowrap" hidden>
+      <label class="tool-label" for="hg-ratio">住まいでない部分が延べ面積に占める割合（%）</label>
+      <input type="number" id="hg-ratio" min="0" max="100" step="any" inputmode="decimal" placeholder="例：40" />
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="hg-calc">技術者と専任を確かめる</button>
+  <div id="hg-result" class="tool-result" aria-live="polite"></div>
+</ToolFrame>
+
+<style>
+  .hg-grid { display: grid; gap: 0.75rem; margin-bottom: 1rem; min-width: 0; }
+  .hg-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; min-width: 0; margin: 0; }
+  .hg-box legend { font-weight: 600; padding: 0 0.25rem; }
+  .hg-box label, .hg-check { overflow-wrap: anywhere; }
+  .hg-check { display: block; margin-top: 0.5rem; }
+  .hg-grid input[type='number'] { width: 100%; max-width: 14em; box-sizing: border-box; font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
+  :global(#hg-result .hg-card) { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+  :global(#hg-result .hg-card h3) { font-size: 1rem; margin: 0 0 0.4rem; }
+  :global(#hg-result .hg-card p) { margin: 0.3rem 0; }
+  :global(#hg-result .hg-card ul) { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+  :global(#hg-result .hg-need) { color: #b3261e; font-weight: 600; }
+  :global(#hg-result .hg-ok) { color: #1d6b3a; font-weight: 600; }
+</style>
+
+<script>
+  // 万円・税込み。other＝建築一式以外、arch＝建築一式
+  const LIMIT = {
+    other: { kanri: 5000, sennin: 4500, tokurei: 10000 },
+    arch: { kanri: 8000, sennin: 9000, tokurei: 20000 },
+  }
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const radio = (name: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? ''
+  const num = (id: string) => {
+    const v = $<HTMLInputElement>(id).value.trim()
+    const n = Number(v)
+    return v !== '' && Number.isFinite(n) && n >= 0 ? n : null
+  }
+  const man = (n: number) => `${n.toLocaleString('ja-JP', { maximumFractionDigits: 4 })}万円`
+  const noJudge = (reason: string, retry = false): string => (window as any).b2NoJudge(reason, retry)
+  const card = (title: string, body: string) => `<div class="hg-card"><h3>${title}</h3>${body}</div>`
+  const list = (items: string[]) => `<ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul>`
+
+  function sync() {
+    $('hg-subwrap').hidden = radio('hg-role') !== 'prime'
+    $('hg-ratiowrap').hidden = radio('hg-place') !== 'mixed'
+    $('hg-result').innerHTML = '' // 入力を直したら、前の結果を残さない
+  }
+  $('hg-form').addEventListener('input', sync)
+  $('hg-form').addEventListener('change', sync)
+  sync()
+
+  $('hg-calc').addEventListener('click', () => {
+    const out = $('hg-result')
+    const retry = (msg: string) => { out.innerHTML = noJudge(msg, true) }
+    const show = (html: string) => { out.innerHTML = html; (window as any).b2ToolUse?.() }
+    const role = radio('hg-role'), type = radio('hg-type'), place = radio('hg-place')
+    const amount = num('hg-amount'), sub = num('hg-sub'), ratio = num('hg-ratio')
+    const prime = role === 'prime'
+    if (!role) return retry('だれから請け負ったか（元請か下請か）を選んでください。')
+    if (!type) return retry('工事の種類を選んでください。')
+    if (amount === null || amount === 0) return retry('請負代金を、税込みの万円で入れてください。')
+    if (prime && sub === null) return retry('下請に出す契約の合計を入れてください。下請に出さないなら 0 を入れます。')
+    if (!place) return retry('何の工事かを選んでください。')
+    if (amount >= 1000000 || (prime && sub! >= 1000000)) return retry('金額が100億円以上になっています。円ではなく万円で入れてください（4,800万円なら 4800）。')
+    if (place === 'mixed' && (ratio === null || ratio > 100)) return retry('住まいでない部分の割合を、0〜100の数字で入れてください。')
+    if (type === 'unsure') return show(noJudge('建築一式工事かどうかで、金額の基準が大きく変わります（専任は4,500万円と9,000万円）。建築一式工事は、元請として全体をまとめながら建物を建てる工事です。改修や内装だけの工事は、金額が大きくても当たらないことがあります。契約書と見積の内訳を持って確かめてください。'))
+    if (type === 'arch' && !prime) return show(noJudge('建築一式工事は、元請として全体をまとめる工事のことです。下請として請け負う工事は、ふつうは大工・内装・電気などの専門の工事に当たり、専任の基準は9,000万円ではなく4,500万円です。どの種類の工事かを、契約の内容で確かめてください。'))
+
+    const L = LIMIT[type as 'other' | 'arch']
+    const supply = $<HTMLInputElement>('hg-supply').checked
+    const kanri = prime && sub! >= L.kanri
+    const who = kanri ? '監理技術者' : '主任技術者'
+    const cards: string[] = []
+
+    // 1) どちらを置くか
+    const w: string[] = []
+    if (kanri) {
+      w.push(`下請に出す合計 ${man(sub!)} が、基準の ${man(L.kanri)} 以上です。`)
+      w.push('この金額を下請に出すには、特定建設業の許可も要ります。一般建設業の許可だけなら、この形では下請に出せません。')
+    } else if (prime) {
+      w.push(`下請に出す合計 ${man(sub!)} が、基準の ${man(L.kanri)} 未満です。`)
+      w.push('主任技術者は、請負代金の額にかかわらず、許可を持つ会社が工事をする現場ごとに置きます。')
+      if (sub! >= L.kanri * 0.9) w.push('<strong>基準のすぐ手前です。</strong>追加の工事で下請の合計が基準以上になると、監理技術者に替えなければなりません。はじめから監理技術者になれる人を置いておくほうが安全です。')
+    } else {
+      w.push('下請として請け負った工事では、金額にかかわらず主任技術者を置きます（監理技術者を置くのは元請だけです）。')
+    }
+    if (prime && sub! > amount) w.push('下請に出す合計が請負代金を超えています。入れまちがいがないか確かめてください。')
+    cards.push(card('置く技術者', `<p><strong>${who}</strong>を置きます。</p>${list(w)}`))
+
+    // 2) 専任が要るか
+    const over = amount >= L.sennin
+    const share = place === 'mixed' && ratio !== null ? (amount * ratio) / 100 : 0
+    let sennin: 'yes' | 'no' | 'ask' = 'no'
+    let why = ''
+    if (place === 'house') why = '個人の戸建て住宅の工事は、請負代金の額にかかわらず、専任が求められる工事に入りません。'
+    else if (!over && supply) { sennin = 'ask'; why = `請負代金は基準の ${man(L.sennin)} 未満ですが、支給を受ける材料の代金を足して見るかどうかは、国のマニュアルに書かれていません。足すと基準以上になりそうなら、確かめるまで専任が要るものとして人を決めてください。` }
+    else if (!over) why = `請負代金 ${man(amount)} が、専任が要る ${man(L.sennin)} 未満です。`
+    else if (place === 'unsure') { sennin = 'ask'; why = `請負代金は基準の ${man(L.sennin)} 以上です。専任が要るのは公共性のある施設や多くの人が使う施設の工事で、個人の住宅を除くほとんどの工事が当たるとされています。確かめるまで、専任が要るものとして人を決めてください。` }
+    else if (place === 'mixed' && type !== 'arch') { sennin = 'ask'; why = '国のマニュアルにある併用住宅の決まりは、建築一式工事の金額（9,000万円）で書かれています。ほかの種類の工事でどう見るかは、このツールでは決められません。' }
+    else if (place === 'mixed' && ratio! <= 50 && share < L.sennin) why = `住まいでない部分が延べ面積の半分以下で、その分の請負代金（${man(amount)}×${ratio}%＝${man(share)}）が ${man(L.sennin)} 未満なので、戸建て住宅と同じ扱いになります。面積は、建築確認済証と添付の図面で確かめます。`
+    else {
+      sennin = 'yes'
+      why = place === 'mixed'
+        ? `請負代金が ${man(L.sennin)} 以上で、${ratio! > 50 ? '住まいでない部分が延べ面積の半分を超えている' : `住まいでない部分の請負代金（${man(share)}）も ${man(L.sennin)} 以上な`}ので、戸建て住宅と同じ扱いになりません。`
+        : `請負代金 ${man(amount)} が、基準の ${man(L.sennin)} 以上です。`
+    }
+    if (sennin === 'yes') cards.push(card('専任', `<p class="hg-need">専任が要ります。</p><p>${why}</p>`))
+    else if (sennin === 'no') cards.push(card('専任', `<p class="hg-ok">法律の金額では、専任は求められない見込みです。</p><p>${why}</p><p>追加の工事で請負代金が増えたら、もう一度確かめてください。入札公告や仕様書が専任を求めていれば、そちらに従います。</p>`))
+    else cards.push(card('専任', noJudge(why)))
+
+    // 3) ほかの現場との掛け持ち
+    if (sennin === 'no') {
+      cards.push(card('ほかの現場との掛け持ち', list([
+        '専任が要らない現場どうしなら、掛け持ちを法律は止めていません。どの現場にも手が回ることが前提です。',
+        '<strong>専任が要る現場を受け持っている人は、この現場をそのまま足すことはできません。</strong>特例1号を使う人は、専任が要らない現場も含めて全部で2つまでで、この現場にも連絡員や情報通信の機器などの条件が要ります。相手の現場の金額を入れると、条件の一覧が出ます。',
+        '営業所の技術者（営業所技術者等）が現場の技術者を兼ねるときは、その営業所で契約した工事であること、営業所の仕事もできるほど現場が近いこと、営業所といつでも連絡がとれることなどが要ります。専任が要らない現場でも同じです。',
+        '発注者が、掛け持ちできる件数や距離を決めていることがあります。',
+      ])))
+    }
+    const one = amount < L.tokurei
+    const ex: string[] = []
+    if (one) {
+      ex.push(`<strong>特例1号（連絡員と情報通信の機器を使う）</strong>：この工事の請負代金は ${man(L.tokurei)} 未満で、${supply ? '代金だけを見れば金額の条件は満たします（支給を受ける材料を足すと届きそうなら、窓口で確かめてください）' : '金額の条件は満たします'}。次も<strong>全部</strong>そろえば、2つの現場まで掛け持ちできます。`
+        + list([
+          '<strong>受け持つ現場は、専任が要らない小さな現場も含めて全部で2つまで</strong>。小さな現場にも、下の条件が要ります',
+          `もう一方の現場も請負代金が1億円未満（建築一式工事は2億円未満）。合計ではなく、1件ずつ見ます`,
+          '1日の勤務時間の中で両方を回れて、現場の間の移動が片道おおむね2時間以内',
+          '自社が注文者になる下請契約から数えて、三次下請まで',
+          '現場ごとに連絡員を置く（土木一式・建築一式工事では、同じ種類の工事の実務経験が1年以上ある人）',
+          '現場に入る人・出る人を、離れた所からその場で確かめられる仕組みがある（電話やメールは当たらない）',
+          '人員の配置の計画書を作って現場に置き、工事の後も帳簿と同じ期間、営業所で保存する',
+          '離れた所から、映像と音声で現場とやりとりできる機器と通信の環境がある',
+        ]))
+    } else {
+      ex.push(`<strong>特例1号（連絡員と情報通信の機器を使う）</strong>：請負代金が ${man(L.tokurei)} 以上なので使えません。`)
+    }
+    if (kanri) ex.push('<strong>特例2号（監理技術者補佐を置く）</strong>：現場ごとに監理技術者補佐を専任で置けば、2つの現場まで掛け持ちできます。金額の上限はありません。特例1号と組み合わせることはできません。専任が要らない現場をさらに足せるかは、窓口で確かめてください。')
+    else ex.push('<strong>近くの、つながりのある工事</strong>：つながった構造物や、調整が要る工事を、10kmほどまでの近い場所で自社が請け負うときは、同じ主任技術者が原則2件まで受け持てることがあります。当たるかは発注者が判断します。')
+    ex.push('<strong>営業所の技術者（営業所技術者等）</strong>：原則として、専任が要る現場には置けません。1億円未満（建築一式工事は2億円未満）などの条件を全部満たすときだけ、1つの現場に限って兼ねられます。')
+    if (sennin !== 'no') cards.push(card(sennin === 'yes' ? '専任が要る現場どうしの掛け持ち' : '専任が要る場合の、掛け持ちの条件', `${list(ex)}<p class="small">途中で金額や下請の段数が条件を超えたら、その時点から特例は使えず、専任の技術者を置くことになります。</p>`))
+
+    // 4) 次にすること
+    const next: string[] = []
+    if (kanri && sennin !== 'no') next.push('専任の監理技術者は、監理技術者資格者証を持ち、監理技術者講習を受けている人から選びます（講習の期限も確かめる）。')
+    if (prime && place === 'public' && sennin !== 'no') next.push(`国・自治体などの工事なら、専任の技術者${kanri ? '（特例2号の監理技術者と補佐も）' : ''}は、入札の申し込みの日より前に3か月以上、自社で直接雇っている人から選びます。申し込みの無い指名競争は入札の日、随意契約は見積書を出す日から数えます。`)
+    if (!prime && sennin === 'yes') next.push('専任が要るのは、自社の下請工事をしている期間です。二次・三次の下請が自社の工事の範囲で作業している日も含みます。期間を元請との書面で残します。')
+    next.push(`<a href="${import.meta.env.BASE_URL.replace(/\/$/, '')}/tools/teinyusatsu-kijun/">低入札価格調査基準価格の計算</a>など、応札の前に使う無料ツールもあります。`)
+    cards.push(card('次にすること', list(next)))
+
+    show(`${cards.join('')}<p class="muted small">建設業法と施行令の金額（2025年2月1日から）による参考の判定です。金額は税込みで見ます。</p>`)
+  })
+</script>
