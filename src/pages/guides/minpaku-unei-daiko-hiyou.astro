@@ -1,0 +1,169 @@
+---
+// 読みもの（購入検討者向け）：民泊の運営代行の費用。「全部任せる」と「管理業者への委託だけにして自分で回す」の比べ方。
+// 料金は各社の公式ページ・リリースで見た事実だけ。順位・おすすめは付けない。料金を変えたら CHECKED_AT と表の値を一緒に直す。
+// 各社の契約が法令に合うかは判断しない（名義だけの委託を勧める書き方にしない）。行政書士の代行料金は minpaku-teiki-houkoku-daiko に任せる。
+import GuideFrame from '../../components/GuideFrame.astro'
+import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2026年12月24日〜25日' // 料金を見た日
+const LAW_CHECKED_AT = '2026年12月21日〜25日' // 法令・官公庁の資料を見た日
+const TAX = 1.1
+const HOURLY = 2_000 // 自分の時給の仮の値
+const FULL_RATE = 0.2 // 全部任せる場合の仮の率（税込）
+const yen = (n: number) => `${Math.round(n).toLocaleString('ja-JP')}円`
+const man = (n: number) => `${n / 10_000}万円`
+
+// 委託＋自分で運営する型。month・initial は税込にそろえた額。note は税・単位の断り
+const PLANS = [
+  { name: 'MOSVA 990円プラン', url: 'https://mosva.jp/minpaku-kanri', month: 990, initial: 11_000, meibo: '自分', report: '自分で集計して提出' },
+  { name: 'ときわ人材', url: 'https://minpaku.tokiwajinzai.com/', month: 1_200, initial: 10_000, meibo: '入力フォームあり', report: '記載が見当たらず' },
+  { name: 'ゆめゆめトラベル', url: 'https://www.yumeyumetravel.com/', month: 1_200 * TAX, initial: 12_000 * TAX, meibo: '入力フォームあり', report: '数字を作る変換ツールあり' },
+  { name: 'カンリーノ', url: 'https://kanri.min-pak.com/', month: 3_300, initial: 22_000, meibo: '入力フォームあり', report: '記載が見当たらず', note: '初期費用は税の記載なし' },
+  { name: 'MOSVA 自主運営サポート', url: 'https://mosva.jp/minpaku-kanri', month: 9_900, initial: 22_000, meibo: '業者が回収・保管', report: '提出用のCSVあり。提出は自分' },
+  { name: '民泊管理バンク', url: 'https://bizpato.com/minpaku/contents/', month: 19_800 * TAX, initial: 34_800 * TAX, meibo: '業者が作成・保管', report: '申告データを業者が作成', note: '1リスティングごと' },
+  { name: 'アルゴレン ライト', url: 'https://minpaku.algoren.co.jp/algoren_kanri/', month: 22_000, initial: null, meibo: '業者が作成', report: '記載が見当たらず', note: '清掃の手配も業者（清掃費は実費）。駆けつけは東京23区内・別料金。定員2名以下の部屋は月9,900円' },
+]
+const SALES = 200_000
+const full = [
+  { name: 'MOSVA まるごと', url: 'https://mosva.jp/autominpaku', fee: '総売上の17%＋税', cost: SALES * 0.17 * TAX, note: '清掃費は1回ごとに別。総売上はゲストが払う清掃料金も含む。初期費用は個別見積もり。契約は最低1年' },
+  { name: 'アルゴレン フルパッケージ', url: 'https://minpaku.algoren.co.jp/algoren_kanri/', fee: '総売上の20%（税込）、最低 月52,800円', cost: Math.max(SALES * 0.2, 52_800), note: '清掃費は実費で別。初期費用なし。「定員×13,200円」の固定型もあり（最低料金は同じ）。東京都内が中心' },
+  { name: 'SEKAI STAY', url: 'https://www.kenbiya.com/ar/ns/release/campaign/10406.html', fee: '売上の8%＋月10,000円', cost: SALES * 0.08 + 10_000, note: '2026年8月のリリース。率は「宿泊売上」に掛ける。税の記載なし。清掃費は別（ゲストに請求）。初期費用は個別見積もり' },
+]
+const DELEGATE_ONLY = 3_300 // 下の損益の計算で使う「委託だけ」の月額（上の表の中ほどの例）
+const breakEven = [100_000, 200_000, 300_000, 500_000].map((s) => {
+  const diff = s * FULL_RATE - DELEGATE_ONLY
+  return { s, fee: s * FULL_RATE, diff, hours: diff / HOURLY }
+})
+// 例：月8組。1組45分（連絡・名簿・鍵）＋清掃の手配と備品2時間＋報告の集計を月にならして30分
+const GROUPS = 8
+const ownHours = GROUPS * 0.75 + 2 + 0.5
+const example = breakEven.find((r) => r.s === SALES)!
+// 率を掛ける元の違い：宿泊料20万円に、ゲストが払う清掃料金 1組6,000円が入るか
+const CLEANING = 6_000 * GROUPS
+const CLEAN_COST = [5_000, 15_000] // 清掃1回の費用の目安（@SOHO）
+const RUSH_MONTH = 8_500 // 駆けつけ代行の月額の例（MOSVA、税込。登録料12,000円。https://mosva.jp/minpaku-kaketsuke ）
+---
+<GuideFrame slug="minpaku-unei-daiko-hiyou">
+  <p>民泊の運営代行に<strong>全部任せる</strong>と、費用は売上の15〜20%ほどに清掃費が加わる形が多く、月の売上が20万円なら<strong>清掃費を除いて3万〜4万円ほど</strong>です（最低料金のある会社では5万円台になる例もあります）。一方、住宅宿泊管理業者への<strong>委託だけを契約して、日々の運営は自分で回す</strong>形なら、公式ページで確かめた7つのプランは月990円〜22,000円でした。</p>
+  <p>差は大きいのですが、安いプランほど、駆けつけ・名簿・報告の数字づくりなどの仕事が自分に残ります。先に目安を書きます。</p>
+  <ul>
+    <li><strong>住宅まで30分ほどで行けて、ゲストへの返事も自分でできる</strong>：委託だけにして自分で回す形が候補です。</li>
+    <li><strong>近くに住んでいるが、名簿と報告の手間は減らしたい</strong>：名簿の回収や報告用のデータが付くプラン（月9,900円〜）か、委託だけのプランと無料・低価格のツールの組み合わせが候補です。</li>
+    <li><strong>遠くに住んでいる、または夜間の連絡に出られない</strong>：全部任せるほうが合います。安いプランに駆けつけの代行（月8,500円の例があります）などを足していくと、差は縮まります。</li>
+  </ul>
+  <p class="muted small">お断り：この記事を書いているメルーソフトは管理業者でも運営代行でもなく、定期報告の数字を集計するツールを運営しています（5節と最後に案内があります）。順位やおすすめは付けず、公式ページなどで確かめた料金を並べました（{CHECKED_AT}確認）。契約の前に、今の料金を公式ページで確かめてください。住宅宿泊事業法の届出をした民泊の話で、旅館業の許可や特区民泊は対象外です。</p>
+
+  <h2>1. 費用の前に：「一部だけ代行」では足りないことがある</h2>
+  <p>人を泊めている間に届け出た本人がいない「家主不在型」や、居室が5室を超える住宅では、原則として、国に登録した<strong>住宅宿泊管理業者</strong>への委託が必要です。委託しないと50万円以下の罰金の対象です（住宅宿泊事業法第11条・第75条）。自分の住宅が当てはまるかは、<a href={u('/tools/minpaku-kanri-itaku/')} data-track="cta_click" data-label="guide_minpaku-unei-daiko-hiyou_tool-inline">管理業者への委託が必要かのチェック</a>（無料）で見当がつきます。漫画で読むなら<a href={u('/manga/minpaku-kanri-itaku/')} data-track="cta_click" data-label="guide_minpaku-unei-daiko-hiyou_manga_minpaku-kanri-itaku">「家にいないなら？」</a>もあります。</p>
+  <p>この委託には、費用を比べる前に知っておきたい決まりが3つあります。</p>
+  <ul>
+    <li><strong>1つの管理業者に、管理業務の全部を委託する</strong>。清掃はA社、苦情の対応はB社、と自分で分けて頼む形や、一部だけを委託から外して自分で持つ形は認められていません（国の施行要領）。</li>
+    <li><strong>管理業者は、契約に定めがあれば、受けた仕事の一部を再委託できる。全部はできない</strong>（法第35条、施行要領）。再委託した仕事の責任は、管理業者が負います。</li>
+    <li><strong>管理業者の責任のもとで、事業者が一部を自分で行うことは否定されていない</strong>。だれが何をして、だれが責任を持つかを、契約書などではっきりさせるのが望ましいとされています（観光庁のよくある質問）。</li>
+  </ul>
+  <p>ここでいう「管理業務」は、清掃などの衛生、避難経路の表示などの安全、外国語の案内、宿泊者名簿、騒音やごみの説明、苦情への対応、住宅の維持です（法第2条第5項）。予約サイトへの掲載や料金の調整は、この中に挙がっていません。</p>
+  <p>つまり、<strong>「メッセージの返信だけ・売上の10%」のような部分的な代行を頼んでも、それだけでは法律の委託を済ませたことにならない場合があります</strong>。見積もりでは、最初に「住宅宿泊管理業者として、管理業務の全部を受ける契約ですか」と聞いてください。</p>
+
+  <h2>2. 全部任せるときの費用の相場（月の売上20万円の例）</h2>
+  <p>比較サイトに載っている各社の完全代行の料金を見ると、売上の15〜20%が多く、25〜30%のプランもあります。清掃費は別という会社が目立ちます（<a href="https://my-best.com/6482" rel="noopener">マイベスト</a>、2026年10月更新）。公式ページやリリースで計算の条件まで読めた3つを、宿泊料とゲストが払う清掃料金を合わせて月{man(SALES)}として計算しました。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>プラン</th><th>料金</th><th>月{man(SALES)}のとき</th><th>条件</th></tr>
+      {full.map((f) => <tr><td><a href={f.url} rel="noopener">{f.name}</a></td><td>{f.fee}</td><td>{yen(f.cost)}</td><td>{f.note}</td></tr>)}
+    </table>
+  </div>
+  <p>これに清掃費が加わります。1回5,000〜15,000円程度という目安（<a href="https://atsoho.com/blog/minpaku-management-agency-settlement" rel="noopener">@SOHO</a>、2026年12月更新。民間の目安）を月{GROUPS}組に当てると、<strong>清掃費だけで月{man(GROUPS * CLEAN_COST[0])}〜{man(GROUPS * CLEAN_COST[1])}</strong>です。手数料と同じか、それより大きくなることがあります。ゲストから受け取る清掃料金でどこまで賄えるかも、見積もりと並べて見てください。清掃費は、自分で掃除しないかぎり、次の3節の形でもかかります。</p>
+  <p>率だけで比べると、次の2つを見落とします。</p>
+  <ul>
+    <li><strong>率を掛ける元</strong>：同じ20%でも、宿泊料{man(SALES)}だけに掛けるなら{yen(SALES * FULL_RATE)}、ゲストが払う清掃料金（1組6,000円×{GROUPS}組＝{yen(CLEANING)}）も含めて掛けるなら{yen((SALES + CLEANING) * FULL_RATE)}です。月{yen(CLEANING * FULL_RATE)}の差になります。</li>
+    <li><strong>最低料金</strong>：予約の少ない月は、率より最低料金が効きます。年180日の上限がある住宅宿泊事業では、泊められない時期の月額がどうなるかも聞いておきます。</li>
+  </ul>
+
+  <h2>3. 委託だけにして自分で回すときの費用</h2>
+  <p>「再委託型」「自主運営」などの名前で、管理業者が委託を受け、清掃や鍵の受け渡しなど現場の仕事の多くをオーナーが受け持つプランがあります。料金は1件あたり、税込にそろえました（税抜の表示は10%を足して計算）。月額の低い順で、おすすめの順ではありません。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>プラン</th><th>月額と初回の費用</th><th>1年目の合計</th><th>宿泊者名簿と、定期報告の数字</th></tr>
+      {PLANS.map((p) => (
+        <tr>
+          <td><a href={p.url} rel="noopener">{p.name}</a>{p.note && <><br /><span class="muted small">{p.note}</span></>}</td>
+          <td>月{yen(p.month)}<br />初回 {p.initial === null ? '記載が見当たらず' : yen(p.initial)}</td>
+          <td>{p.initial === null ? `${yen(p.month * 12)}＋初回分` : yen(p.month * 12 + p.initial)}</td>
+          <td>名簿：{p.meibo}<br />報告：{p.report}</td>
+        </tr>
+      ))}
+    </table>
+  </div>
+  <p class="muted small">各社のページに書かれていたことだけを載せています。「記載が見当たらず」は、できないという意味ではありません。契約の審査があり、運用の計画によって断られることがあるプランもあります。</p>
+  <p>自分で名簿を集めるプランでも、委託した住宅の<strong>名簿を備える義務は管理業者</strong>にあります（法第11条第2項・第36条）。集めた名簿をいつ、どう渡すのかを契約の前に決めておいてください。</p>
+
+  <h3>安いプランほど、「管理業者が何をするか」を確かめる</h3>
+  <p>国の施行要領は、管理業務を複数の人に分けて再委託し、管理業者自身が<strong>管理業務を一切行わない</strong>ことは法第35条に違反するとしています。また、契約によらずに自社の名義でほかの人に管理業務をさせると、名義貸しに当たる場合があるとしています。名前だけを借りるつもりの契約は避け、次の3つを書面で確かめてください。</p>
+  <ul>
+    <li>管理業者が自分で行う仕事はどれか</li>
+    <li>自分（オーナー）に再委託される仕事はどれか。その契約書はあるか</li>
+    <li>苦情や事故のとき、だれが電話に出て、だれが現地に行くのか</li>
+  </ul>
+  <p class="muted small">上の表の各プランの契約がこの決まりに合うかどうかは、この記事では判断していません。迷うときは、届出先の自治体の民泊の窓口か、管理業者の登録を担当する国の地方整備局などに確かめてください。</p>
+
+  <h2>4. どちらが得か：手間の時間で計算する</h2>
+  <p>全部任せる場合を売上の20%（税込）、委託だけの場合を月{yen(DELEGATE_ONLY)}と置いて、差額を時給{yen(HOURLY)}で割りました。清掃費はどちらでもかかるものとして入れていません。3節の初回の費用も入れていないので、1年目はその分も足してください。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>月の売上</th><th>全部任せる（20%）</th><th>委託だけとの差</th><th>全部任せるほうが得になる手間</th></tr>
+      {breakEven.map((r) => <tr><td>{man(r.s)}</td><td>{yen(r.fee)}</td><td>{yen(r.diff)}</td><td>月 約{Math.round(r.hours)}時間を超えるとき</td></tr>)}
+    </table>
+  </div>
+  <p class="muted small">最低料金のある会社では、売上の少ない月の「全部任せる」はこの表より高くなります（2節のアルゴレンなら、売上10万円の月も52,800円）。</p>
+  <p>例：月の売上{man(SALES)}、{GROUPS}組の住宅で、連絡・名簿・鍵に1組45分、清掃の手配と備品の補充に2時間、報告の数字づくりが月にならして30分とすると、手間は月{ownHours}時間、時給{yen(HOURLY)}で{yen(ownHours * HOURLY)}分です。差額の{yen(example.diff)}より小さいので、<strong>この条件なら自分で回すほうが安く済みます</strong>。時給と時間は仮の値なので、自分の数字に置き換えてください。</p>
+  <p>ただし、この計算には<strong>「呼ばれたら行ける」ための負担</strong>が入っていません。施行要領は、管理業者の苦情への対応について、必要なときは現地へ赴くことを基本とし、着くまでの時間は<strong>30分以内</strong>（交通の事情によっては60分以内）を目安としています。この役を自分が引き受けるなら、宿泊のある日はその時間で行ける人が要ります。</p>
+  <p>行けないなら、駆けつけの代行を足して比べます。公開されている例では、<a href="https://mosva.jp/minpaku-kaketsuke" rel="noopener">MOSVA</a>が月{yen(RUSH_MONTH)}（税込。月1回まで、2回目からは1回5,500円、深夜は加算）と初回の登録料12,000円、<a href="https://minpaku.algoren.co.jp/algoren_kanri/" rel="noopener">アルゴレン</a>（東京23区内）が1回3,000〜5,000円程度（清掃会社が行く場合）または11,000円から（自社の社員が行く場合）です。委託だけの{yen(DELEGATE_ONLY)}に月{yen(RUSH_MONTH)}を足すと月{yen(DELEGATE_ONLY + RUSH_MONTH)}で、売上{man(SALES)}の20%（{yen(SALES * FULL_RATE)}）との差は{yen(SALES * FULL_RATE - DELEGATE_ONLY - RUSH_MONTH)}に縮まります。駆けつけのサービスには着くまでの時間を約束していないものもあるので、上の30分・60分の目安に合うかと、別の会社の駆けつけを組み合わせられるかを、契約する管理業者に確かめてください。</p>
+
+  <h2>5. どちらを選んでも残る仕事：2か月ごとの定期報告</h2>
+  <MinpakuDeadline />
+  <p>偶数月の15日までに出す定期報告は、全部任せても義務が管理業者に移りません。大阪市の手引き（令和8年4月）は「事業実績の報告を義務付けられているのは『住宅宿泊事業者』であり、『住宅宿泊管理業者』等の代行者ではありません」とし、遅れたときの催促も事業者に対して行うと書いています。報告をしない・うその報告をすると、30万円以下の罰金の対象です（法第76条）。</p>
+  <p>そこで、契約の前に<strong>数字をだれが作るか</strong>を決めておきます。</p>
+  <ul>
+    <li><strong>業者が数字をくれる契約</strong>：国の標準契約書には、管理業者が偶数月の7日までに、前の2か月の宿泊日数・宿泊者数・延べ宿泊者数・国籍別の内訳を報告する条文があります（第9条）。この形なら、届いた数字を名簿と照らして、自分のIDで出すだけです。集計のツールは要りません。</li>
+    <li><strong>自分で数える契約</strong>：名簿から4つの数字を数えます。手順は<a href={u('/guides/minpaku-teiki-houkoku/')}>民泊の定期報告のやり方</a>、数字の元になる表は<a href={u('/guides/minpaku-shukuhakusha-meibo/')}>宿泊者名簿の無料の Excel</a>にあります。予約サイトの一覧から出したいなら、<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-unei-daiko-hiyou_inline">民泊の定期報告アシスト</a>（1件まで無料、3件まで月1,980円・税込）が集計します。国籍は名簿を見て自分で選び、名簿の作成と提出はできません。</li>
+    <li><strong>提出まで頼みたい</strong>：行政書士の料金は<a href={u('/guides/minpaku-teiki-houkoku-daiko/')}>定期報告の代行料金の比較</a>にまとめています。</li>
+  </ul>
+
+  <h2>6. 契約の前に聞くこと</h2>
+  <h3>どちらの形でも</h3>
+  <ul>
+    <li>住宅宿泊管理業者の登録番号と、登録の有効期間（登録は5年ごとの更新）</li>
+    <li>管理業務の全部を受ける契約か。再委託する仕事と、その相手</li>
+    <li>定期報告の数字を、いつ、どの形でもらえるか</li>
+    <li>やめるときの条件。国の標準契約書は「書面で伝えてから3か月」、公開しているプランでは「最低1年」や「通知から3か月後の月末」の例がありました</li>
+  </ul>
+  <h3>全部任せるとき</h3>
+  <ul>
+    <li>率を掛ける元に、ゲストが払う清掃料金と予約サイトの手数料が入るか。税込か。最低料金はいくらか</li>
+    <li>清掃費は1回いくらか。リネン・消耗品・修理・駆けつけは別か</li>
+    <li>売上の入金先は自分の口座か、代行会社か。毎月の明細で、予約ごとの金額と引かれた額を見られるか</li>
+    <li>やめたあと、予約サイトの掲載ページとレビューが自分に残るか</li>
+  </ul>
+  <h3>委託だけにするとき</h3>
+  <ul>
+    <li>初回の費用は、審査や届出が通らなかったときに返るか（返らないと書いているプランも、届出が受理されなければ原則返すと書いているプランもあります）</li>
+    <li>料金は届出住宅ごとか、予約サイトの掲載（リスティング）ごとか</li>
+    <li>自分が病気や旅行で動けない日だけ、駆けつけや清掃を頼めるか。1回いくらか</li>
+  </ul>
+
+  <h2>まとめ</h2>
+  <p>先に決めるのは「安いのはどこか」ではなく、<strong>宿泊のある日に、30分ほどで現地に行ける人がいるか</strong>です。いるなら、委託だけの契約で月に数万円を残せる見込みがあります。いないなら、全部任せる費用は、その役を引き受けてもらう代金と考えると比べやすくなります。物件が2件、3件と増えたときの道具の費用は、<a href={u('/guides/minpaku-fukusu-kanri-system/')}>複数物件の管理システムの料金</a>を見てください。</p>
+  <p class="muted small">この記事は費用と役割を自分で比べるための一般的な説明です。委託が必要かどうかや、契約の内容が決まりに合うかは、届出先の自治体の窓口か、行政書士・弁護士などの専門家に確かめてください。</p>
+
+  <h2>参考にした資料（{LAW_CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li>料金：各社の公式ページ・リリース（表の中のリンク先）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/entrust.html" rel="noopener">観光庁 民泊制度ポータルサイト「住宅宿泊管理業務の委託」</a>（委託が必要な場合・全部をまとめて委託）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/faq.html" rel="noopener">観光庁 民泊制度ポータルサイト「よくあるご質問」</a>（事業者が一部を行う場合）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">国の「住宅宿泊事業法施行要領（ガイドライン）」（PDF）</a>（2-2.(7) 委託、3-2.⑿ 再委託の禁止、⒀ 苦情への対応の時間）</li>
+    <li><a href="https://www.mlit.go.jp/common/001258543.pdf" rel="noopener">国土交通省「住宅宿泊管理受託標準契約書」（PDF）</a>（第5条・第9条・第15条）</li>
+    <li><a href="https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/19320170616065.htm" rel="noopener">衆議院「住宅宿泊事業法」（制定時の条文）</a>（第2条・第11条・第14条・第22条・第35条・第36条・第75条・第76条）</li>
+    <li><a href="https://www.city.osaka.lg.jp/keizaisenryaku/cmsfiles/contents/0000504/504602/tebiki.pdf" rel="noopener">大阪市「大阪市長への定期報告の手引き（住宅宿泊事業）」（令和8年4月、PDF）</a>（報告の義務者・罰則）</li>
+  </ul>
+</GuideFrame>
