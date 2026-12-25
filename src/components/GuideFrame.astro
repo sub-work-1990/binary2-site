@@ -3,12 +3,14 @@
 import Base from '../layouts/Base.astro'
 import { GUIDES, type GuideItem } from '../guides'
 import { SITE, u } from '../site'
-import { abs, ORG_ID } from '../seo'
+import { abs, faqPage, ORG_ID } from '../seo'
 import { MANGA } from '../manga'
 import { TOOLS } from '../tools'
 import { areaOf } from '../areas'
 import EmbedNote from './EmbedNote.astro'
-interface Props { slug: string }
+// faqs：本文に出しているよくある質問。渡すと同じ文を FAQPage の構造化データにも出す
+interface Props { slug: string; faqs?: { q: string; a: string }[] }
+const { faqs = [] } = Astro.props
 const item = GUIDES.find((g) => g.slug === Astro.props.slug) as GuideItem
 if (!item) throw new Error(`src/guides.ts に ${Astro.props.slug} がありません`)
 // ほかの読みものは6件まで。同じ案内先（サービス・ツール）→ 同じ業界（slug の頭）→ 新しい順。残りは一覧へ
@@ -44,7 +46,7 @@ const article = {
   publisher: { '@id': ORG_ID },
 }
 ---
-<Base title={item.title} description={item.description} breadcrumbs={[{ name: '読みもの', path: '/guides/' }, { name: item.title, path: `/guides/${item.slug}/` }]} jsonLd={[article]}>
+<Base title={item.title} description={item.description} breadcrumbs={[{ name: '読みもの', path: '/guides/' }, { name: item.title, path: `/guides/${item.slug}/` }]} jsonLd={faqs.length > 0 ? [article, faqPage(faqs)] : [article]}>
   <section class="section page">
     <article class="container narrow prose">
       <p class="eyebrow mono">Guide</p>
@@ -53,7 +55,7 @@ const article = {
       <slot />
       {item.service ? (
         <div class="guide-cta">
-          <p><strong>自分の場合で確かめる</strong></p>
+          <p><strong>{item.ctaTitle ?? '自分の場合で確かめる'}</strong></p>
           {item.tool && (
             <p><a href={u(item.tool.href)} data-track="cta_click" data-label={`guide_${item.slug}_tool`}>{item.tool.label}</a><span class="muted">（無料・登録なし）</span></p>
           )}

@@ -16,6 +16,7 @@ export interface GuideItem {
   publishedAt: string // YYYY-MM-DD
   updatedAt?: string // 事実や中身を直した日（YYYY-MM-DD）。誤字・リンクだけの直しでは変えない。記事の日付・構造化データ・sitemap の lastmod に出る
   tool?: GuideLink // 題材のミニツール
+  ctaTitle?: string // 記事の最後の案内の見出し（無ければ「自分の場合で確かめる」）。案内先が記事の題材と別の用事のときに変える
   service?: GuideLink // 案内先の有料サービスの紹介ページかテンプレ（あると /partner の案内の代わりになる）
 }
 
@@ -130,11 +131,13 @@ export const GUIDES: GuideItem[] = [
   },
   {
     slug: 'minpaku-shukuhakuzei-tokyo',
-    title: '東京都の宿泊税が民泊にも｜2027年4月から3%・13,000円未満は非課税、登録は2026年12月末までに',
-    description: '東京都の宿泊税が2027年4月1日の宿泊分から民泊（住宅宿泊事業・特区民泊）にもかかります。何が変わるか、特別徴収義務者の登録などの民泊の事業者がやること、宿泊料金に含むもの・含まないもの（清掃料など）、準備のチェックリストをまとめました。',
+    title: '東京都の宿泊税はいくら？民泊は2027年4月から3%【1棟貸しの早見表】登録が要る人も',
+    description: '東京都の宿泊税は、2027年4月1日の宿泊分から民泊も対象で、1人1泊の3%（13,000円未満はかからない）。1棟貸しの料金と人数から税額が分かる早見表、清掃料を入れた計算例、登録が要る人・要らない人、12月末までの登録の出し方、0円の月の申告を、東京都の手引きからまとめました。',
     publishedAt: '2026-12-21',
-    tool: { label: '民泊の年180日カウンター', href: '/tools/minpaku-180/' },
-    service: { label: 'みんぱく台帳（準備中のサービス）', href: '/lab/minpaku-daicho/', lead: '宿泊の記録を1つの台帳にそろえて、毎月の手続きの数字を集めやすくしたい方へ。' },
+    updatedAt: '2026-12-26',
+    tool: { label: '民泊の定期報告の計算（2か月分の一覧から4つの数字を出す）', href: '/tools/minpaku-teiki-keisan/' },
+    ctaTitle: '宿泊税のほかに、2か月ごとの定期報告も',
+    service: { label: '民泊の定期報告アシスト（1件まで無料）', href: '/lab/minpaku-report/', lead: '住宅宿泊事業法の民泊は、宿泊税とは別に定期報告も必要です。予約サイトの一覧を貼るだけで報告の数字を出し、締切をメールで知らせます（宿泊税の計算と申告には対応していません）。' },
   },
   {
     slug: 'minpaku-henko-todoke',
