@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-kujou',
   no: 15,
+  group: 'minpaku',
   title: '朝に折り返せばいい？',
   topic: '民泊の苦情への対応',
   description: '届出の民泊は、近所からの苦情に深夜早朝を問わずすぐ対応します。管理業者が現地へ駆けつけるのは30分以内が目安。騒音やごみのルールを前もって伝える予防まで、漫画と解説でまとめました。',

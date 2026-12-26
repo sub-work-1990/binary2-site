@@ -1,33 +1,54 @@
 ---
-// 解説漫画の一覧。中身は src/data/manga/。まだ1話も無いあいだは検索に出さない（noindex。sitemap にも載せない）
+// 解説漫画の一覧。中身は src/data/manga/、分け方（だれ向けか）は src/mangaGroups.ts。まだ1話も無いあいだは検索に出さない（noindex。sitemap にも載せない）
 import Base from '../../layouts/Base.astro'
-import { MANGA, mangaImage } from '../../manga'
+import { MANGA, MANGA_BY_GROUP, mangaImage } from '../../manga'
 import { u } from '../../site'
 ---
-<Base noindex={MANGA.length === 0} title="解説漫画" description="小さな会社やお店が知っておきたい法令の要点を、8コマの漫画と解説でまとめています。" breadcrumbs={[{ name: '解説漫画', path: '/manga/' }]}>
+<Base noindex={MANGA.length === 0} title="解説漫画" description="民泊のホスト向けと、小さな会社・お店向けに、知っておきたい法令の要点を8コマの漫画と解説でまとめています。" breadcrumbs={[{ name: '解説漫画', path: '/manga/' }]}>
   <section class="section page">
     <div class="container narrow">
       <p class="eyebrow mono">Manga</p>
       <h1 class="page-title">解説漫画</h1>
-      <p class="muted">小さな会社やお店が知っておきたい法令の要点を、8コマの漫画と詳しい解説でまとめています。</p>
+      <p class="muted">知っておきたい法令の要点を、8コマの漫画と詳しい解説でまとめています。読む人ごとに分けてあります。</p>
       {MANGA.length === 0 && <p class="muted">準備中です。</p>}
-      <ul class="line-list manga-list">
-        {MANGA.map((m) => (
-          <li>
-            <a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`manga_index_${m.slug}`}>
-              <img src={u(mangaImage(m.slug, 'manga'))} width="96" height="120" alt="" loading="lazy" />
-              <span><strong>{m.title}</strong><span class="muted small">第{m.no}話・{m.topic}</span></span>
-            </a>
-            <p class="muted small">{m.description}</p>
-          </li>
-        ))}
-      </ul>
+      <nav class="manga-jump" aria-label="だれ向けの漫画か">
+        {MANGA_BY_GROUP.map(({ group, items }) => <a href={`#${group.id}`}>{group.name}<span class="muted small">{items.length}話</span></a>)}
+      </nav>
+      {MANGA_BY_GROUP.map(({ group, items }) => (
+        <section class="manga-group" id={group.id} aria-labelledby={`${group.id}-h`}>
+          <h2 id={`${group.id}-h`}>{group.name}</h2>
+          <p class="muted">{group.lead}</p>
+          {group.area && <p class="small"><a class="manga-area" href={u(group.area.href)} data-track="cta_click" data-label={`manga_index_area_${group.id}`}>{group.area.label} →</a></p>}
+          <ul class="line-list manga-list">
+            {items.map((m) => (
+              <li>
+                <a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`manga_index_${m.slug}`}>
+                  <img src={u(mangaImage(m.slug, 'manga'))} width="96" height="120" alt="" loading="lazy" />
+                  <span><strong>{m.topic}</strong><span class="manga-title">「{m.title}」</span></span>
+                </a>
+                <p class="muted small">{m.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   </section>
 </Base>
 <style>
+  .manga-jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0 0; }
+  .manga-jump a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; color: var(--accent); font-weight: 600; line-height: 1.5; }
+  .manga-jump a:hover { background: var(--accent-soft); }
+  .manga-jump .small { font-weight: 400; }
+  .manga-group { margin-top: 56px; scroll-margin-top: 88px; }
+  .manga-group h2 { font-size: 1.5rem; }
+  .manga-group > p { margin: 8px 0 0; }
+  .manga-area { color: var(--accent); }
+  .manga-list { margin-top: 20px; }
   .manga-list a { display: flex; gap: 14px; align-items: center; color: var(--accent); }
   .manga-list img { flex: none; border: 1px solid var(--line); border-radius: 6px; object-fit: cover; }
-  .manga-list a span { display: flex; flex-direction: column; gap: 2px; }
+  .manga-list a > span { display: flex; flex-direction: column; gap: 2px; }
+  .manga-title { color: var(--text); font-size: .92rem; }
   .manga-list p { margin: 6px 0 0; }
+  @media (max-width: 600px) { .manga-jump { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 </style>

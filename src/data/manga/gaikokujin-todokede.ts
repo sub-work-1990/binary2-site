@@ -5,6 +5,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'gaikokujin-todokede',
   no: 9,
+  group: 'koyou',
   title: 'ハローワークにも？',
   topic: '外国人雇用状況の届出',
   description: '外国人を雇ったら、在留カードの確認とは別にハローワークへの届出が必要です。雇用保険に入る人・入らない人ごとの期限と、離職のときの届出を漫画と解説でまとめました。',

@@ -3,12 +3,12 @@ import Base from '../layouts/Base.astro'
 import { SERVICES, SKILLS, RESULTS, STRENGTHS, SMALL_REQUESTS, u } from '../site'
 import ContactForm from '../components/ContactForm.astro'
 import { TOOLS } from '../tools'
-import { MANGA } from '../manga'
+import { MANGA, mangaGroup } from '../manga'
 import { AREAS } from '../areas'
 // 試作は毎日増えるので、トップには先頭の6件だけ（残りは一覧へ）
 const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
-// ヒーローの下の「新着」：いちばん新しい解説漫画（無ければ出さない）
-const latest = MANGA[0]
+// ヒーローの下の解説漫画：民泊のホスト向けと、会社・お店向けの新しい話を1つずつ（だれ向けかを先に見せる。無ければ出さない）
+const latest = [MANGA.find((m) => m.group === 'minpaku'), MANGA.find((m) => m.group !== 'minpaku')].filter((m) => m !== undefined)
 // 考え方（理念。見出しが一言、3点が中身）
 const CONCEPT = [
   { icon: 'home-p1', title: '仕組みが、仕組みをつくる。', body: '考える、作る、届ける、直す。この繰り返しをAIと一緒に回し、人の手がほとんど要らない形でサービスを動かし続けます。' },
@@ -33,13 +33,14 @@ const CONCEPT = [
       </div>
       <img class="home-hero-art" src={u('/art/home-hero.webp')} alt="" width="960" height="702" fetchpriority="high" />
     </div>
-    {latest && (
-      <div class="container">
-        <a class="home-news" href={u(`/manga/${latest.slug}/`)} data-track="cta_click" data-label="home_news_manga">
-          <span class="pill">新着</span>
-          <span class="home-news-text"><strong>解説漫画 第{latest.no}話「{latest.title}」</strong><span class="muted small">{latest.topic}</span></span>
-          <span class="home-news-more small">読む →</span>
-        </a>
+    {latest.length > 0 && (
+      <div class="container home-news-list">
+        {latest.map((m) => (
+          <a class="home-news" href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={m.group === 'minpaku' ? 'home_news_manga_minpaku' : 'home_news_manga'}>
+            <span class="home-news-text"><span class="pill">{mangaGroup(m).name}</span><strong>解説漫画「{m.title}」</strong><span class="muted small">{m.topic}</span></span>
+            <span class="home-news-more small">読む →</span>
+          </a>
+        ))}
       </div>
     )}
   </section>

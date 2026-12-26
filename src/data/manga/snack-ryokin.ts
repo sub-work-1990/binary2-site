@@ -5,6 +5,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'snack-ryokin',
   no: 11,
+  group: 'omise',
   title: '口で伝えてるから大丈夫？',
   topic: '夜のお店の料金表示',
   description: '接待のあるスナック・キャバクラ・ラウンジは、料金を見やすく表示する決まりです（風営法第17条）。指名料・サービス料・カード手数料まで請求する料金は全部。2025年6月からの料金のうその説明の禁止も漫画と解説でまとめました。',

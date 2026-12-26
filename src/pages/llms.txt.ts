@@ -7,7 +7,7 @@ import { SITE } from '../site'
 import { LAB } from '../lab'
 import { TOOLS } from '../tools'
 import { GUIDES } from '../guides'
-import { MANGA } from '../manga'
+import { MANGA_BY_GROUP } from '../manga'
 import { AREAS } from '../areas'
 import { abs } from '../seo'
 
@@ -46,8 +46,7 @@ export const GET: APIRoute = () => {
     '',
     '## 解説漫画',
     '',
-    ...MANGA.map((m) => line(`${m.title}｜${m.topic}`, `/manga/${m.slug}/`, m.description)),
-    '',
+    ...MANGA_BY_GROUP.flatMap(({ group, items }) => [`### ${group.name}`, '', ...items.map((m) => line(`${m.title}｜${m.topic}`, `/manga/${m.slug}/`, m.description)), '']),
     '## そのほか',
     '',
     line('Excel テンプレート', '/templates/', '入札参加資格の更新・提出書類管理表と、外国人スタッフの在留期限・届出管理表（各980円・BOOTH で販売）'),

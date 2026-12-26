@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'kasuhara-taisaku',
   no: 19,
+  group: 'koyou',
   title: 'お客さまだからがまん？',
   topic: 'カスハラ対策の義務化（2026年10月から）',
   description: '2026年10月1日から、人を雇うすべての事業主にカスタマーハラスメント対策が義務になりました。カスハラの3つの要件と、会社がする措置（方針・相談窓口・起きたあとの対応など）を、漫画と解説でまとめました。',

@@ -5,6 +5,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-teiki-zero',
   no: 14,
+  group: 'minpaku',
   title: '泊まりゼロなら報告なし？',
   topic: '民泊の定期報告',
   description: '届出の民泊は、偶数月の15日までに前の2か月分を定期報告します。予約がなく泊めた日数が0日でも報告が要ります。報告する4つの数字とあわせて、漫画と解説でまとめました。',

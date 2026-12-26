@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'shinya-sakarui-todokede',
   no: 21,
+  group: 'omise',
   title: '0時すぎもお酒を出せる？',
   topic: '深夜酒類提供飲食店営業の届出',
   description: '午前0時〜6時にお酒を出すお店は、営業を始める10日前までに警察署へ深夜酒類提供飲食店営業の届出。届出の店では接待ができず、接待するなら風俗営業の許可が要ります。漫画と解説でまとめました。',

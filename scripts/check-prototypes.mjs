@@ -115,11 +115,14 @@ for (const { file, item } of lab) {
   if (item.live && !/^https:\/\/[a-z0-9-]+\.meru-soft\.com$/.test(item.live.url ?? '')) fail(file, `live.url は https://<名前>.meru-soft.com（末尾の / なし）にする（${item.live.url}）`)
   if (item.live && item.kind !== 'service') fail(file, 'live を入れるのは kind が service のものだけ')
 }
-// 解説漫画：画像3枚・本文のページ・根拠（公的機関を1つ以上）・まとめカード。流れは src/manga.ts
+// 解説漫画：だれ向けか（組）・画像3枚・本文のページ・根拠（公的機関を1つ以上）・まとめカード。流れは src/manga.ts
+const mangaGroups = (await import(pathToFileURL(path.join(ROOT, 'src/mangaGroups.ts')).href)).MANGA_GROUPS.map((g) => g.id)
 for (const { file, item } of manga) {
   if (!SLUG.test(item?.slug ?? '')) { fail(file, `slug「${item?.slug}」は英小文字・数字・ハイフンだけにする`); continue }
   if (path.basename(file, '.ts') !== item.slug) fail(file, `ファイル名と slug（${item.slug}）をそろえる`)
   if (!Number.isInteger(item.no) || item.no < 1) fail(file, 'no は1以上の整数')
+  if (!mangaGroups.includes(item.group)) fail(file, `group（だれ向けか）は ${mangaGroups.join('・')} のどれかにする（src/mangaGroups.ts）`)
+  else if ((item.group === 'minpaku') !== item.slug.startsWith('minpaku-')) fail(file, `slug の頭と group（${item.group}）が合いません（民泊の話だけ、slug を minpaku- で始めて group を minpaku にする）`)
   for (const k of ['title', 'topic', 'description']) if (!text(item[k])) fail(file, `${k} が空です`)
   if (!DATE.test(item.publishedAt ?? '')) fail(file, 'publishedAt は YYYY-MM-DD')
   if (!Array.isArray(item.transcript) || !item.transcript.length) fail(file, 'transcript（漫画のセリフ）を書く')

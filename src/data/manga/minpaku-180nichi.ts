@@ -5,6 +5,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-180nichi',
   no: 4,
+  group: 'minpaku',
   title: '365日じゃないの？',
   topic: '民泊の年180日と定期報告',
   description: '住宅宿泊事業法で届け出た民泊は、人を泊められるのが年180日まで。4月1日の正午から数える1年、正午から翌日の正午までの1日、偶数月15日までの定期報告を漫画と解説でまとめました。',

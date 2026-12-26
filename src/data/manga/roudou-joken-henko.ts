@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'roudou-joken-henko',
   no: 1,
+  group: 'koyou',
   title: 'そのひな形、古いかも',
   topic: '労働条件の明示（2024年4月の変更）',
   description: '労働条件通知書のひな形、2024年3月以前のままになっていませんか。就業場所と業務の「変更の範囲」、有期契約の更新上限など、2024年4月から増えた明示事項を漫画と解説でまとめました。',

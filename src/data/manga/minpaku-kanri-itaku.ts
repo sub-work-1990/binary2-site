@@ -5,6 +5,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-kanri-itaku',
   no: 8,
+  group: 'minpaku',
   title: '家にいないなら？',
   topic: '民泊の管理業者への委託',
   description: '空き家や別宅の民泊で、泊めている間に家主がいないなら、登録された住宅宿泊管理業者に管理をまとめて任せる決まりです。一時的な外出の目安（原則1時間）や、居室が5を超えるときの扱いを漫画と解説でまとめました。',

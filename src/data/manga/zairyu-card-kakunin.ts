@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'zairyu-card-kakunin',
   no: 20,
+  group: 'koyou',
   title: '在留カードは見た？',
   topic: '外国人を雇う前の確認',
   description: '外国人を雇う前に、在留カードの表の「就労制限の有無」と裏の「資格外活動許可」欄を確かめます。留学生は原則週28時間まで。確認しないで雇うと、知らなかったでも会社が罰せられます。漫画と解説でまとめました。',

@@ -5,6 +5,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'freelance-60nichi',
   no: 12,
+  group: 'torihiki',
   title: '3か月後払いでいい？',
   topic: 'フリーランスへの支払いは60日以内',
   description: 'フリーランスへの報酬は、納品を受けた日から数えて60日以内のできるだけ早い日に払う決まりです（フリーランス法）。請求書の日からではないこと、期日を決めていないときの扱いを漫画と解説でまとめました。',

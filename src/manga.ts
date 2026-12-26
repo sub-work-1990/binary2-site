@@ -6,9 +6,12 @@
 // - 登場人物はオリジナル。既存の作品・作家の名前や画風に触れない
 // - 根拠の1つ以上は公的機関のページ（scripts/check-prototypes.mjs が見る）
 // - 関係する無料ツールか準備中ページへ案内を1つ付ける（cta_click で数える）。ツールに案内するときは、題材のサービス（/lab/）があるときだけ service も付ける
+import { MANGA_GROUPS, type MangaGroup, type MangaGroupId } from './mangaGroups'
+
 export interface MangaItem {
   slug: string // URL（/manga/<slug>/）・画像の置き場（public/manga/<slug>/）・GA4 の label
-  no: number // 話の番号（一覧の並びにも使う）
+  no: number // 話の番号（組の中の並びにも使う）
+  group: MangaGroupId // だれ向けの話か（src/mangaGroups.ts）
   title: string // 例：そのひな形、古いかも
   topic: string // 何の話か。例：労働条件の明示（2024年4月の変更）
   description: string // 検索結果・一覧に出す1〜2文
@@ -28,5 +31,12 @@ const modules = import.meta.glob<{ default: MangaItem }>('./data/manga/*.ts', { 
 export const MANGA: MangaItem[] = Object.values(modules)
   .map((m) => m.default)
   .sort((a, b) => b.no - a.no)
+
+export const mangaGroup = (m: MangaItem) => MANGA_GROUPS.find((g) => g.id === m.group) as MangaGroup
+
+// 組ごとの漫画（組は MANGA_GROUPS の順、組の中は番号の小さい順＝基本の話から）。話の無い組は出さない
+export const MANGA_BY_GROUP: { group: MangaGroup; items: MangaItem[] }[] = MANGA_GROUPS
+  .map((group) => ({ group, items: MANGA.filter((m) => m.group === group.id).sort((a, b) => a.no - b.no) }))
+  .filter((g) => g.items.length > 0)
 
 export const mangaImage = (slug: string, name: 'manga' | 'card' | 'og') => `/manga/${slug}/${name}.jpg`

@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'hojokin-jizen-chakushu',
   no: 22,
+  group: 'torihiki',
   title: '申請したら先に買っていい？',
   topic: '補助金の交付決定',
   description: '多くの補助金は、交付決定の日より前に発注・契約した経費は対象外です。申請・採択・交付決定・発注の順番と、例外を公募要領で確かめるまでを、漫画と解説でまとめました。',

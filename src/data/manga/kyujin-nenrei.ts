@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'kyujin-nenrei',
   no: 6,
+  group: 'koyou',
   title: '「35歳まで」は書ける？',
   topic: '求人の年齢制限',
   description: '求人票に「35歳まで」と書いていませんか。募集・採用で年齢を区切るのは原則禁止で、認められる例外は6つだけ。例外を使うときの理由の示し方まで、漫画と解説でまとめました。',
