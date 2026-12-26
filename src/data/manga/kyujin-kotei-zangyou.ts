@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'kyujin-kotei-zangyou',
   no: 23,
+  group: 'koyou',
   title: '残業代込みでいい？',
   topic: '求人の固定残業代の書き方',
   description: '求人票に「月給30万円（残業代込み）」とだけ書くのは不十分。固定残業代を除いた基本給、何時間分でいくらか、超えた分は追加で払うこと、の3つを書き分けます。漫画と解説でまとめました。',

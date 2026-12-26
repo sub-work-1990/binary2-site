@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-honnin-kakunin',
   no: 17,
+  group: 'minpaku',
   title: '会わなきゃダメ？',
   topic: '民泊の本人確認',
   description: '無人チェックインの民泊でも、宿泊の開始までに一人ひとりの本人確認が要ります。対面でなくてもよい条件（顔と旅券の画像・家の中や近くからの発信）を、漫画と解説でまとめました。',

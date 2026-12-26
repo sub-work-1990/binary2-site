@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'freelance-hatchu',
   no: 2,
+  group: 'torihiki',
   title: '「いい感じで！」だけの発注',
   topic: 'フリーランスへの発注（フリーランス法）',
   description: 'フリーランスにチャットで「いい感じで！」とだけ頼んでいませんか。2024年11月からのフリーランス法で、仕事を頼んだら直ちに明示する9つの取引条件と、支払期日の決まりを漫画と解説でまとめました。',

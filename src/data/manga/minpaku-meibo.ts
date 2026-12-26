@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-meibo',
   no: 5,
+  group: 'minpaku',
   title: '代表の人だけでいい？',
   topic: '民泊の宿泊者名簿',
   description: '民泊の宿泊者名簿は、代表者だけでなく泊まる人全員分。日本に住所のない外国の方は国籍と旅券番号も書き、旅券の写しを名簿と一緒に3年間保存します。漫画と解説でまとめました。',

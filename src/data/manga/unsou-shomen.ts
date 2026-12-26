@@ -5,6 +5,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'unsou-shomen',
   no: 3,
+  group: 'torihiki',
   title: '電話で頼んで終わり？',
   topic: '運送を頼むときの書面（2025年4月の改正）',
   description: 'トラックの手配、電話だけで済ませていませんか。2025年4月の改正貨物自動車運送事業法で、荷主と運送会社が契約のときにお互いに渡すことになった書面と、書く6つの項目を漫画と解説でまとめました。',

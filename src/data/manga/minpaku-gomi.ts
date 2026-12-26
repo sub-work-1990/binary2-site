@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-gomi',
   no: 16,
+  group: 'minpaku',
   title: '家のゴミと一緒でいい？',
   topic: '民泊のごみ',
   description: '民泊で宿泊者が出したごみは「事業活動に伴って生じた廃棄物」。ホストが責任をもって処理し、家庭ごみとしては出せないのが基本です。許可業者への委託と宿泊者への案内まで、漫画と解説でまとめました。',

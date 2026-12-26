@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-gaikokugo',
   no: 10,
+  group: 'minpaku',
   title: '日本語の貼り紙だけで大丈夫？',
   topic: '民泊の外国語の案内',
   description: '届出の民泊で外国の方を泊めるときは、設備の使い方・交通手段・災害時の連絡先を外国語で案内します。騒音やごみの注意の説明も含めて、漫画と解説でまとめました。',

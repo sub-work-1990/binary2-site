@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-hyoshiki',
   no: 13,
+  group: 'minpaku',
   title: '看板は出さなくていい？',
   topic: '民泊の標識',
   description: '届出の民泊は、届け出た住宅ごとに、門や玄関の地上1.2〜1.8m程度の見やすい場所に標識を掲げます。マンションの共用入口の扱いや雨対策も、漫画と解説でまとめました。',

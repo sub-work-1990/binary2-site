@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'minpaku-mansion-kiyaku',
   no: 18,
+  group: 'minpaku',
   title: '規約に書いてなければOK？',
   topic: 'マンションで民泊',
   description: '分譲マンションで民泊を届け出るときは管理規約の写しを付け、規約に定めがなければ管理組合に事前に報告して誓約書（様式C）なども付けます。届出の前にすることを、漫画と解説でまとめました。',

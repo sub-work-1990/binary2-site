@@ -4,6 +4,7 @@ import type { MangaItem } from '../../manga'
 export default {
   slug: 'sejutsu-koukoku',
   no: 7,
+  group: 'omise',
   title: '「腰痛に効く」は書けない？',
   topic: '接骨院・鍼灸院の広告',
   description: '接骨院・鍼灸院・マッサージ院の広告は、書ける事項が法律で決まっています。令和7年2月の厚生労働省のガイドラインで、症状への施術や「交通事故取扱い」は広告できない例に。漫画と解説でまとめました。',

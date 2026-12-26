@@ -1,23 +1,23 @@
 ---
 // 解説漫画のページの外枠：見出し・漫画・セリフのテキスト・本文（<slot />）・案内先・根拠。データは src/data/manga/<slug>.ts
 import Base from '../layouts/Base.astro'
-import { MANGA, mangaImage, type MangaItem } from '../manga'
+import { MANGA, mangaGroup, mangaImage, type MangaItem } from '../manga'
 import { SITE, u } from '../site'
 import { abs, ORG_ID } from '../seo'
 import CoCreateNote from './CoCreateNote.astro'
-import { areaOf } from '../areas'
 import { GUIDES } from '../guides'
 interface Props { slug: string }
 const item = MANGA.find((m) => m.slug === Astro.props.slug) as MangaItem
 if (!item) throw new Error(`src/data/manga/${Astro.props.slug}.ts がありません`)
 const title = `【漫画】${item.title}｜${item.topic}`
-// ほかの漫画は5件まで。同じ案内先（題材のサービスの紹介ページ・ツール）→ 同じ業界（slug の頭）→ 新しい順。
+// ほかの漫画は同じ組（だれ向けか。src/mangaGroups.ts）の中から5件まで。民泊の話の下に会社向けの話を混ぜない。
+// 並びは、同じ案内先（題材のサービスの紹介ページ・ツール）→ 新しい順。
 // 同じ題材のページどうしで内部リンクの固まりを作り、検索から来た人を同じ案内先へ寄せるため（ToolFrame と同じ考え方）
 const targets = (m: MangaItem) => [m.related.href, m.service?.href].filter((h): h is string => !!h && /^\/(lab|tools)\/[^/]+\/$/.test(h))
 const mine = targets(item)
-const area = areaOf(item.slug)
-const rank = (m: MangaItem) => (targets(m).some((h) => mine.includes(h)) ? 0 : area && areaOf(m.slug) === area ? 1 : 2)
-const others = MANGA.filter((m) => m.slug !== item.slug)
+const group = mangaGroup(item)
+const rank = (m: MangaItem) => (targets(m).some((h) => mine.includes(h)) ? 0 : 1)
+const others = MANGA.filter((m) => m.slug !== item.slug && m.group === item.group)
   .map((m, i) => ({ m, r: rank(m), i }))
   .sort((a, b) => a.r - b.r || a.i - b.i)
   .slice(0, 5)
@@ -41,7 +41,7 @@ const article = {
 <Base ogImage={mangaImage(item.slug, 'og')} title={title} description={item.description} breadcrumbs={[{ name: '解説漫画', path: '/manga/' }, { name: item.title, path: `/manga/${item.slug}/` }]} jsonLd={[article]}>
   <section class="section page">
     <article class="container narrow prose">
-      <p class="eyebrow mono">Manga</p>
+      <p class="manga-group"><a class="pill" href={u(`/manga/#${group.id}`)}>{group.name}</a></p>
       <h1 class="page-title">{item.title}</h1>
       <p class="lead">{item.topic}</p>
       <p class="muted small guide-meta">{SITE.name} ・ 第{item.no}話 ・ {item.publishedAt.replaceAll('-', '/')}</p>
@@ -69,13 +69,14 @@ const article = {
       <p class="muted small">この漫画と解説は一般的な説明で、個別の事案についての法的な助言ではありません。</p>
       <CoCreateNote from={`manga_${item.slug}`} slug={item.slug} />
       {others.length > 0 && (
-        <p class="muted small">ほかの解説漫画：{others.map((m, i) => <>{i > 0 && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`manga_${item.slug}_other_${m.slug}`}>{m.title}</a></>)}</p>
+        <p class="muted small">{group.name}のほかの漫画：{others.map((m, i) => <>{i > 0 && '、'}<a href={u(`/manga/${m.slug}/`)} data-track="cta_click" data-label={`manga_${item.slug}_other_${m.slug}`}>{m.title}</a></>)}</p>
       )}
-      <p class="muted small"><a href={u('/manga/')}>解説漫画の一覧</a> ／ <a href={u('/tools/')}>無料ツール</a></p>
+      <p class="muted small"><a href={u(`/manga/#${group.id}`)}>解説漫画の一覧</a> ／ <a href={u('/tools/')}>無料ツール</a></p>
     </article>
   </section>
 </Base>
 <style>
+  .manga-group { margin: 0 0 10px; }
   .manga-figure { margin: 24px 0 8px; }
   .manga-figure img { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 8px; }
   .manga-figure figcaption { text-align: center; margin-top: 6px; }
