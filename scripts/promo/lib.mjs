@@ -88,7 +88,8 @@ export function tagsFor(config, post) {
 
 export function composeText(config, post, platform) {
   if (platform === 'x') {
-    const tags = tagsFor(config, post).x
+    // config.x.hashtags が false なら付けない（2026-12-26：X で投稿が検索に出なくなったため、機械的に見える要素を減らす）
+    const tags = config.x?.hashtags === false ? [] : tagsFor(config, post).x
     return tags.length ? `${post.text}\n\n${tags.join(' ')}` : post.text
   }
   if (!hasLink(config, post, platform)) return post.text
@@ -101,6 +102,8 @@ export function composeText(config, post, platform) {
 
 /** X で本文のすぐ下に出す、自分への返信（リンク）。link: true の投稿だけ。無ければ null */
 export function xReplyText(config, post) {
+  // config.x.linkReply が false なら出さない（リンクはプロフィールの URL に任せる）
+  if (config.x?.linkReply === false) return null
   return post.link ? `詳しくはこちら\n${buildLink(config, post, 'x')}` : null
 }
 

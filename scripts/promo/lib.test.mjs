@@ -53,3 +53,11 @@ test('本文にハッシュタグを書くと検査で落ちる。文字数は�
   assert.equal(xLength(composeText(config, long, 'x')), 270 + 2 + 5 + 1 + 11)
   assert.ok(validate(config, [long]).some((e) => e.includes('Xの文字数オーバー')))
 })
+
+test('config.x で X のハッシュタグとリンクの返信を止められる', () => {
+  const off = { ...config, x: { hashtags: false, linkReply: false } }
+  assert.equal(composeText(off, post({ link: true }), 'x'), '民泊の定期報告、0件でも要ります。')
+  assert.equal(xReplyText(off, post({ link: true })), null)
+  // Threads のトピックタグは X の設定に関係なく使う
+  assert.equal(tagsFor(off, post()).threads, '民泊')
+})
