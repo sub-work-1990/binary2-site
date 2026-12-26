@@ -211,7 +211,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       }
       const order = [...NATIONS, 'その他', '未入力']
       html += `<h2>国籍別の人数</h2><table>${order.filter((n) => byNation.has(n)).map((n) => `<tr><td>${n}${n === 'その他' && others.size ? `（${esc([...others].join('・'))}）` : ''}</td><td>${byNation.get(n)}人</td></tr>`).join('')}</table>`
-      if (byNation.has('未入力')) html += '<p class="muted small">報告の画面の宿泊者数は、国籍別の人数の合計で自動で計算されます。「未入力」の分も、宿泊者名簿で国籍を確かめて入れてください。</p>'
+      if (byNation.has('未入力')) html += '<p class="muted small">報告の画面の宿泊者数は、国籍別の人数の合計で自動で計算されます。「未入力」の分も入れてください。日本人と、日本に住所がある外国人は「日本」、ほかの人は宿泊者名簿の国籍です。</p>'
       html += `<h2>宿泊日（泊まった夜の日付）</h2><p>${ranges(days)}</p>`
 
       const checks: string[] = []
@@ -220,7 +220,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       const linked = rows.filter((a) => rows.some((b) => b !== a && b.start === a.start + a.nights * DAY))
       if (linked.length) checks.push(`${linked.map((s) => md(s.start + s.nights * DAY)).filter((x, i, a) => a.indexOf(x) === i).join('、')}に、チェックアウトと次のチェックインが続いています。同じ人が予約を分けて続けて泊まったのなら、宿泊者数は1人と数えるので、1行にまとめて数え直してください。別の人なら、このままで大丈夫です。`)
       checks.push('人数は、予約の人数ではなく、宿泊者名簿にある実際に泊まった人数で数えます。')
-      checks.push('当日のキャンセルや、来なかった予約（ノーショー）は、自治体が認めれば日数に数えない扱いです（国の施行要領）。一覧に入れるか外すかは、窓口で確かめてください。')
+      checks.push('当日のキャンセルや、来なかった予約（ノーショー）は、自治体が認めれば日数に数えない扱いです（国の施行要領）。日数に入れるかどうかは、窓口で確かめてください。来なかった人は、日数に入れるときも宿泊者数・延べには入りません。')
       checks.push(`年180日の残りは、1年分の宿泊を<a href="${BASE}/tools/minpaku-180/">年180日カウンター</a>に入れると分かります。`)
       html += `<h2>写す前に確かめること</h2><ul>${checks.map((c) => `<li>${c}</li>`).join('')}</ul>`
     } else {
