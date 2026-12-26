@@ -1,0 +1,12 @@
+{
+  "$comment": "外に出る係（ops strategy/README.md「集客への振り替え」、2026-12-26）が足した1本。管理業者に委託しているホスト向け。報告の義務者は住宅宿泊事業法第14条 https://laws.e-gov.go.jp/law/429AC0000000065 と、大阪市の手引き https://www.city.osaka.lg.jp/keizaisenryaku/page/0000504602.html（義務は住宅宿泊事業者で、管理業者等の代行者ではない）で 2026-12-26 に確認",
+  "posts": [
+    {
+      "date": "2026-12-29",
+      "service": "minpaku-report",
+      "text": "民泊の管理を業者に任せていても、定期報告の義務はホストに残ります。\n年末に確かめたいのは\n・報告を出すのは業者か自分か\n・人数や国籍の数字はいつ届くか\n次の締切は2月15日です。あなたの契約書には書いてありますか。",
+      "link": false,
+      "path": "/lab/minpaku-report/"
+    }
+  ]
+}
