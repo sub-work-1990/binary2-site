@@ -1,0 +1,204 @@
+---
+// 東京都の宿泊税（2027年4月1日の宿泊分から）の計算。根拠は東京都主税局「宿泊税の手引き（改正条例対応版）」5〜10ページ。
+// 1室1泊の料金（清掃料は泊数で割って足す）÷その日の人数 → 100円未満を切り捨て → 3%。13,000円未満はかからない。
+// 円未満の端数の扱いで100円の境目をまたぐときと、消費税の扱いが分からないときは、税額を1つに決めず「判定しない」を出す
+import ToolFrame from '../../components/ToolFrame.astro'
+---
+<ToolFrame slug="minpaku-shukuhakuzei">
+  <div class="sz-grid">
+    <fieldset class="sz-box">
+      <legend>1. 料金と人数</legend>
+      <label><input type="radio" name="sz-mode" value="same" autocomplete="off" checked /> どの日も同じ</label>
+      <label><input type="radio" name="sz-mode" value="daily" autocomplete="off" /> 日によって違う</label>
+    </fieldset>
+    <div id="sz-same" class="sz-cols">
+      <div><label class="tool-label" for="sz-rate">1泊の料金（1室・1棟の全員分、円）</label><input type="text" id="sz-rate" inputmode="numeric" autocomplete="off" placeholder="30000" /></div>
+      <div><label class="tool-label" for="sz-nights">泊数</label><input type="text" id="sz-nights" inputmode="numeric" autocomplete="off" placeholder="2" /></div>
+      <div><label class="tool-label" for="sz-guests">人数</label><input type="text" id="sz-guests" inputmode="numeric" autocomplete="off" placeholder="2" /></div>
+    </div>
+    <div id="sz-daily" hidden>
+      <label class="tool-label" for="sz-lines">1行に1泊ずつ、「料金 人数」の順</label>
+      <textarea id="sz-lines" rows="5" autocomplete="off" placeholder={'30000 2\n30000 2\n45000 3'}></textarea>
+    </div>
+    <div>
+      <label class="tool-label" for="sz-clean">2. 全員に請求する清掃料（1回の滞在の合計、円。無ければ 0）</label>
+      <input type="text" id="sz-clean" inputmode="numeric" autocomplete="off" placeholder="10000" />
+    </div>
+    <fieldset class="sz-box">
+      <legend>3. 上の金額と消費税</legend>
+      <label><input type="radio" name="sz-tax" value="out" autocomplete="off" /> 消費税を含まない金額</label>
+      <label><input type="radio" name="sz-tax" value="in" autocomplete="off" /> 10%の消費税を含む金額</label>
+      <label><input type="radio" name="sz-tax" value="unsure" autocomplete="off" /> 分からない・消費税を納めていない（免税事業者）</label>
+    </fieldset>
+    <p class="muted small">2室以上を貸すときは、1室ずつ計算します。1人いくらと決めているときは、料金の同じ人ごとに、1人分の料金と人数1で計算してください。宿泊税は料金に含めずに入れます。</p>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="sz-calc">宿泊税を計算する</button>
+  <div id="sz-result" class="tool-result" aria-live="polite"></div>
+  <div id="sz-msg-box" hidden>
+    <label class="tool-label" for="sz-msg">宿泊者に送る案内文（日本語・英語）</label>
+    <textarea id="sz-msg" rows="9" readonly></textarea>
+    <button type="button" class="btn btn-ghost btn-sm" id="sz-copy">コピーする</button>
+  </div>
+</ToolFrame>
+
+<style>
+  .sz-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+  .sz-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.75rem; align-items: end; }
+  .sz-cols[hidden] { display: none; }
+  .sz-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; min-width: 0; }
+  .sz-box legend { font-weight: 600; padding: 0 0.25rem; }
+  #sz-msg-box { margin-top: 1rem; }
+  #sz-msg-box textarea { width: 100%; }
+  :global(#sz-result .sz-num) { font-size: 1.15rem; font-weight: 600; }
+  :global(#sz-result td) { overflow-wrap: anywhere; }
+</style>
+
+<script>
+  const LINE = 13000 // 1人1泊がこの金額未満なら、かからない
+  const RATE = 3 // %
+  const UNIT = 100 // 1人1泊の料金の、これ未満を切り捨てる
+  const MAX_YEN = 10_000_000
+  const MAX_NIGHTS = 180
+  const MAX_GUESTS = 99
+
+  interface Night { rate: number; guests: number }
+  interface Row { perPerson: number; tax: number }
+  interface Result { rows: Row[]; total: number; edge: boolean }
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const radio = (name: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? ''
+  const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
+  const noJudge = (reason: string, retry = false): string => (window as any).b2NoJudge(reason, retry)
+
+  // 全角の数字・カンマ・「円」「人」「泊」を許して整数にする。読めなければ null（空を0とみなさない）
+  const toInt = (s: string, max: number): number | null => {
+    const t = s.normalize('NFKC').trim().replace(/[円人名泊]$/, '')
+    if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(t)) return null
+    const n = Number(t.replaceAll(',', ''))
+    return n <= max ? n : null
+  }
+
+  // 割り算の誤差が出ないように、1泊の合計を「分子／分母」のまま扱う
+  function calc(nights: Night[], clean: number, taxIn: boolean): Result {
+    let edge = false
+    const den = nights.length * (taxIn ? 110 : 100)
+    const rows = nights.map(({ rate, guests }) => {
+      if (!guests) return { perPerson: 0, tax: 0 }
+      const num = (rate * nights.length + clean) * 100
+      const taxOf = (total: number, d: number) => {
+        const base = Math.floor(total / (d * guests * UNIT)) * UNIT
+        return base >= LINE ? ((base * RATE) / 100) * guests : 0
+      }
+      // 消費税や清掃料の円未満の端数を、切り捨てても切り上げても同じ税額になるか
+      if (taxOf(Math.floor(num / den), 1) !== taxOf(Math.ceil(num / den), 1)) edge = true
+      return { perPerson: Math.floor(num / (den * guests)), tax: taxOf(num, den) }
+    })
+    return { rows, total: rows.reduce((s, r) => s + r.tax, 0), edge }
+  }
+
+  const clear = () => { $('sz-result').innerHTML = ''; $('sz-msg-box').hidden = true }
+  document.querySelectorAll('#tool-body input, #sz-lines').forEach((el) => el.addEventListener('input', clear))
+  document.querySelectorAll('input[name="sz-mode"]').forEach((el) => el.addEventListener('change', () => {
+    $('sz-same').hidden = radio('sz-mode') !== 'same'
+    $('sz-daily').hidden = radio('sz-mode') !== 'daily'
+  }))
+
+  function readNights(): Night[] | string {
+    if (radio('sz-mode') === 'same') {
+      const rate = toInt($<HTMLInputElement>('sz-rate').value, MAX_YEN)
+      const n = toInt($<HTMLInputElement>('sz-nights').value, MAX_NIGHTS)
+      const guests = toInt($<HTMLInputElement>('sz-guests').value, MAX_GUESTS)
+      if (rate === null) return '1泊の料金を、円の整数で入れてください。'
+      if (!n) return `泊数を、1〜${MAX_NIGHTS}の整数で入れてください。`
+      if (!guests) return `人数を、1〜${MAX_GUESTS}の整数で入れてください。`
+      return Array.from({ length: n }, () => ({ rate, guests }))
+    }
+    const lines = $<HTMLTextAreaElement>('sz-lines').value.split('\n').map((l) => l.normalize('NFKC').trim())
+    while (lines.length && !lines[lines.length - 1]) lines.pop()
+    if (!lines.length) return '1行に1泊ずつ、料金と人数を入れてください。'
+    if (lines.length > MAX_NIGHTS) return `${MAX_NIGHTS}泊までにしてください。`
+    const out: Night[] = []
+    for (const [i, l] of lines.entries()) {
+      const p = l.split(/\s+/)
+      const rate = p.length === 2 ? toInt(p[0], MAX_YEN) : null
+      const guests = p.length === 2 ? toInt(p[1], MAX_GUESTS) : null
+      if (rate === null || guests === null) return `${i + 1}行目を読めません。「30000 2」のように、料金と人数を空白で区切ってください。`
+      out.push({ rate, guests })
+    }
+    return out
+  }
+
+  $('sz-calc').addEventListener('click', () => {
+    clear()
+    const out = $('sz-result')
+    const nights = readNights()
+    if (typeof nights === 'string') { out.innerHTML = noJudge(nights, true); return }
+    const clean = toInt($<HTMLInputElement>('sz-clean').value, MAX_YEN)
+    if (clean === null) { out.innerHTML = noJudge('清掃料を、円の整数で入れてください。無いときは 0 と入れます。', true); return }
+    const tax = radio('sz-tax')
+    if (!tax) { out.innerHTML = noJudge('金額に消費税が含まれているかを選んでください。', true); return }
+    if (clean && nights.some((n) => !n.guests)) {
+      out.innerHTML = noJudge('だれも泊まらない日（0人）がある滞在では、清掃料をどの日に割り振るかを、都の手引きの例からは決められません。都税事務所に確かめてください。')
+      return
+    }
+
+    if (tax === 'unsure') {
+      const a = calc(nights, clean, true)
+      const b = calc(nights, clean, false)
+      const range = a.total === b.total ? `どちらで計算しても ${yen(a.total)} です` : `消費税10%を含むとみると ${yen(a.total)}、含まないとみると ${yen(b.total)} です`
+      out.innerHTML = noJudge(`料金に消費税が含まれるかで、税額が変わることがあります。${range}${a.edge || b.edge ? '（円未満の端数の扱いでも変わります）' : ''}。都の手引きには、消費税を納めていない事業者（免税事業者）の料金の扱いが見当たりません。預かる前に都税事務所に確かめてください。`)
+      ;(window as any).b2ToolUse?.()
+      return
+    }
+
+    const r = calc(nights, clean, tax === 'in')
+    if (r.edge) {
+      out.innerHTML = noJudge(`1円未満の端数を切り捨てるか切り上げるかで、税額が変わる境目の金額です（端数を残して計算すると ${yen(r.total)}）。消費税を含まない料金と、1泊ごとの清掃料を円の単位で決めてから、「消費税を含まない金額」で計算し直してください。決め方に迷うときは都税事務所に確かめてください。`)
+      ;(window as any).b2ToolUse?.()
+      return
+    }
+
+    // 同じ内容の日が続くときは1行にまとめる
+    const groups: { from: number; to: number; guests: number; row: Row }[] = []
+    r.rows.forEach((row, i) => {
+      const last = groups[groups.length - 1]
+      if (last && last.guests === nights[i].guests && last.row.perPerson === row.perPerson && last.row.tax === row.tax) last.to = i + 1
+      else groups.push({ from: i + 1, to: i + 1, guests: nights[i].guests, row })
+    })
+    const table = groups.map((g) => `<tr><td>${g.from === g.to ? `${g.from}泊目` : `${g.from}〜${g.to}泊目`}</td><td>${g.guests}人</td><td>${g.guests ? yen(g.row.perPerson) : '―'}</td><td>${yen(g.row.tax)}</td></tr>`).join('')
+
+    const tips: string[] = []
+    if (radio('sz-mode') === 'same') {
+      const { rate, guests } = nights[0]
+      const totalNum = (rate * nights.length + clean) * 100
+      const den = nights.length * (tax === 'in' ? 110 : 100)
+      const free = Math.floor(totalNum / (den * LINE)) + 1 // 1人あたりが13,000円未満になる、いちばん少ない人数
+      if (r.total) tips.push(`この料金のままなら、${free}人以上で泊まる日は1人13,000円未満になり、かかりません（定員の範囲で見てください）。`)
+      else if (free > 1) tips.push(`この料金でも、${free - 1}人${free > 2 ? '以下' : ''}で泊まる日は1人13,000円以上になり、かかります。`)
+      tips.push(`${guests}人で泊まるときは、1泊の合計（清掃料を足し、消費税を除いた額）が ${yen(LINE * guests)} 以上だと、かかります。`)
+    }
+    const mayApply = r.total > 0 || (radio('sz-mode') === 'same' && nights[0].rate * nights.length * 100 + clean * 100 >= nights.length * (tax === 'in' ? 110 : 100) * LINE)
+    tips.push(mayApply
+      ? '1人1泊13,000円以上になる宿泊がありうる施設は、都への登録と毎月の申告が必要です。まだなら、都税事務所で手続きをしてください。'
+      : 'この答えだけでは、都への登録が要らないとは言えません。料金がいちばん高い日・人数がいちばん少ない日でも計算してください。登録しなくてよいのは、1人1泊13,000円以上の宿泊が無く、納める税額が1年を通して出ないことが確実な施設だけです。')
+
+    out.innerHTML = `<p class="sz-num">この滞在の宿泊税：${yen(r.total)}${r.total ? '' : '（1人1泊13,000円未満なので、かからない見込みです）'}</p>
+      <table class="guide-table"><tr><th>泊</th><th>人数</th><th>1人1泊の料金</th><th>全員分の税額</th></tr>${table}</table>
+      <ul class="line-list">${tips.map((t) => `<li>${t}</li>`).join('')}</ul>
+      <p class="muted small">1人1泊の料金は、清掃料を泊数で割って足し、消費税を除き、人数で割った額です（1円未満は切り捨てて表示）。その100円未満を切り捨てて3%を掛けています。2027年4月1日以降の宿泊分の参考の計算です。</p>`
+
+    if (r.total) {
+      const n = nights.length
+      $<HTMLTextAreaElement>('sz-msg').value = `ご宿泊には、宿泊料金のほかに東京都の宿泊税 ${yen(r.total)}（${n}泊・全員分）がかかります。宿泊税は、1人1泊の宿泊料金が13,000円以上のときに、その3%をお預かりして東京都に納めるものです。\n\nIn addition to the room charge, the Tokyo Metropolitan Accommodation Tax of JPY ${r.total.toLocaleString('en-US')} (total for all guests, ${n} night${n > 1 ? 's' : ''}) applies to your stay. The tax is 3% of the accommodation charge when the charge is JPY 13,000 or more per person per night. We collect it and pay it to the Tokyo Metropolitan Government.`
+      $('sz-copy').textContent = 'コピーする'
+      $('sz-msg-box').hidden = false
+    }
+    ;(window as any).b2ToolUse?.()
+  })
+
+  $('sz-copy').addEventListener('click', async () => {
+    const t = $<HTMLTextAreaElement>('sz-msg')
+    try { await navigator.clipboard.writeText(t.value); $('sz-copy').textContent = 'コピーしました' }
+    catch { t.focus(); t.select(); $('sz-copy').textContent = '選んだ文をコピーしてください' }
+  })
+</script>
