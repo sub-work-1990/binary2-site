@@ -1,0 +1,12 @@
+{
+  "$comment": "外に出る係（ops strategy/README.md「集客への振り替え」、2026-12-26）が足した1本。SNSで直接スタッフを募集する小さな店・会社向け。6つの情報は、厚生労働省の案内 https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/haken-shoukai/r0604anteisokukaisei1_00006.html と募集主向けリーフレット https://www.mhlw.go.jp/content/001358676.pdf（職業安定法5条の4）で 2026-12-26 に確認",
+  "posts": [
+    {
+      "date": "2027-01-04",
+      "service": "kyujin",
+      "text": "SNSでスタッフを募集するお店へ。「詳しくはDMで」だけの投稿では足りません。\n投稿そのものに書くのは6つです。\n・募集する店や会社の名前\n・住所\n・連絡先\n・仕事の内容\n・働く場所\n・賃金\n年明けの募集の前に、保存して見比べてください。",
+      "link": false,
+      "path": "/lab/kyujin-check/"
+    }
+  ]
+}
