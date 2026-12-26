@@ -38,6 +38,7 @@ const report = [] // Slack に知らせる行
 // 途中で落ちても後の「投稿記録を保存」で出した分が残るよう、投稿のたびに posted.json に書く（X のアクセストークンは2時間なので、1日10本程度まで）
 const gapMs = (config.postGapMinutes ?? 0) * 60_000
 let postedSomething = false
+let xCount = 0 // この実行で X に出した（出そうとした）本数
 for (const post of todays) {
   posted[post.id] ??= {}
   const pending = config.platforms.some((pl) => !posted[post.id][pl])
@@ -50,6 +51,16 @@ for (const post of todays) {
       console.log(`[skip] ${post.id} ${platform}: 投稿済み`)
       continue
     }
+    // X は1日 config.x.maxPerDay 本まで（キューの先頭から）。超えた分は出さずに印を付け、翌朝の出し直しにも回さない
+    if (platform === 'x' && config.x?.maxPerDay !== undefined && xCount >= config.x.maxPerDay) {
+      console.log(`[skip] ${post.id} x: 1日${config.x.maxPerDay}本まで（Threads だけに出す）`)
+      if (enabled) {
+        posted[post.id].x = { skipped: 'maxPerDay', at: new Date().toISOString() }
+        savePosted(posted)
+      }
+      continue
+    }
+    if (platform === 'x') xCount++
     const text = composeText(config, post, platform)
     const images = post.images ?? []
     const video = platform === 'threads' ? post.video : undefined
