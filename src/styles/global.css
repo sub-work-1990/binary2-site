@@ -379,6 +379,7 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .home-tools-grid a { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; transition: border-color .2s, box-shadow .2s; }
 .home-tools-grid a:hover { border-color: var(--accent); box-shadow: 0 10px 24px -18px rgba(21,96,212,.6); }
 .home-tools-grid strong { color: var(--navy); }
+.home-guides { padding-top: 0; } /* 上の無料ツールと同じ白地で続ける */
 
 .home-track { list-style: none; padding: 0; margin: 36px 0 48px; display: grid; gap: 0; border-left: 2px solid var(--line); }
 .home-track li { position: relative; padding: 0 0 26px 28px; }
