@@ -5,6 +5,7 @@ import ContactForm from '../components/ContactForm.astro'
 import { TOOLS } from '../tools'
 import { MANGA, mangaGroup } from '../manga'
 import { AREAS } from '../areas'
+import { HOME_GUIDES } from '../guides'
 // 試作は毎日増えるので、トップには先頭の6件だけ（残りは一覧へ）
 const tools = TOOLS.filter((t) => !t.closed).slice(0, 6)
 // ヒーローの下の解説漫画：民泊のホスト向けと、会社・お店向けの新しい話を1つずつ（だれ向けかを先に見せる。無ければ出さない）
@@ -101,6 +102,10 @@ const CONCEPT = [
           {AREAS.map((a) => <a href={u(`/${a.slug}/`)} class="link-arrow" data-track="cta_click" data-label={`home_area_${a.slug}`}>{a.name} →</a>)}
         </p>
       )}
+      <p class="home-areas small reveal">
+        <a href={u('/lab/')} class="link-arrow" data-track="cta_click" data-label="home_lab_index">サービスの一覧へ →</a>
+        <a href={u('/templates/')} class="link-arrow" data-track="cta_click" data-label="home_templates">Excel の業務テンプレートへ →</a>
+      </p>
     </div>
   </section>
 
@@ -128,6 +133,29 @@ const CONCEPT = [
       </div>
     </section>
   )}
+
+  <section id="guides" class="section home-guides">
+    <div class="container home-split">
+      <div class="home-label reveal">
+        <h2 class="display">Guides</h2>
+        <p>読みもの</p>
+      </div>
+      <div>
+        <p class="muted">届出や報告の決まりを、数え方の例や文例つきでまとめています。</p>
+        <ul class="home-tools-grid">
+          {HOME_GUIDES.map((g) => (
+            <li class="reveal">
+              <a href={u(`/guides/${g.slug}/`)} data-track="cta_click" data-label={`home_guide_${g.slug}`}>
+                <strong>{g.name}</strong>
+                <span class="muted small">{g.note}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="small"><a class="link-arrow" href={u('/guides/')} data-track="cta_click" data-label="home_guides_index">読みものの一覧へ →</a></p>
+      </div>
+    </div>
+  </section>
 
   <section id="partner" class="section section-alt">
     <div class="container home-split">

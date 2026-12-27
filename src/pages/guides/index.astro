@@ -1,23 +1,33 @@
 ---
-// 読みものの一覧。中身は src/guides.ts
+// 読みものの一覧（読む人ごと）。中身と分け方は src/guides.ts
 import Base from '../../layouts/Base.astro'
-import { GUIDES } from '../../guides'
+import { GUIDES_BY_GROUP } from '../../guides'
 import { u } from '../../site'
 ---
-<Base title="読みもの" description="小さな会社・お店の取引や手続きの決まりごとと、サービス開発の頼み方・見積もりの見方をまとめた読みものです。" breadcrumbs={[{ name: '読みもの', path: '/guides/' }]}>
+<Base title="民泊の定期報告・在留期限・求人・入札の決まりごと｜読みもの" description="民泊の定期報告と年180日、外国人スタッフの在留期限、求人票の書き方、入札と補助金の探し方、施術所の広告、開発の見積もりの見方など、小さな会社・お店の手続きの決まりごとを、数え方の例や文例つきでまとめた読みものです。" breadcrumbs={[{ name: '読みもの', path: '/guides/' }]}>
   <section class="section page">
     <div class="container narrow">
       <p class="eyebrow mono">Guides</p>
       <h1 class="page-title">読みもの</h1>
       <p class="muted">小さな会社・お店が自分で確かめるための取引や手続きの決まりごとの解説と、サービスのアイデアをお持ちの方向けの開発の頼み方をまとめています。</p>
-      <ul class="line-list lab-list">
-        {GUIDES.map((g) => (
-          <li>
-            <a href={u(`/guides/${g.slug}/`)} data-track="cta_click" data-label={`guides_index_${g.slug}`}><strong>{g.title}</strong></a>
-            <p class="muted small">{g.description}</p>
-          </li>
-        ))}
-      </ul>
+      <nav class="reader-jump" aria-label="だれ向けの読みものか">
+        {GUIDES_BY_GROUP.map(({ group, items }) => <a href={`#${group.id}`}>{group.name}<span class="muted small">{items.length}本</span></a>)}
+      </nav>
+      {GUIDES_BY_GROUP.map(({ group, items }) => (
+        <section class="reader-group" id={group.id} aria-labelledby={`${group.id}-h`}>
+          <h2 id={`${group.id}-h`}>{group.name}</h2>
+          {group.lead && <p class="muted">{group.lead}</p>}
+          {group.area && <p class="small"><a class="link-arrow" href={u(group.area.href)} data-track="cta_click" data-label={`guides_group_${group.id}`}>{group.area.label} →</a></p>}
+          <ul class="line-list lab-list">
+            {items.map((g) => (
+              <li>
+                <a href={u(`/guides/${g.slug}/`)} data-track="cta_click" data-label={`guides_index_${g.slug}`}><strong>{g.title}</strong></a>
+                <p class="muted small">{g.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   </section>
 </Base>

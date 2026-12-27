@@ -214,3 +214,38 @@ export const GUIDES: GuideItem[] = [
     service: { label: '民泊の定期報告アシスト（1件まで無料）', href: '/lab/minpaku-report/', lead: '次の締切を忘れたくない方へ。予約サイトの一覧を貼るだけで報告の数字を集計し、偶数月の1日と10日にメールでお知らせします。終わった期間の分も、さかのぼって数えられます（無料プランのAI読み取りは月3回まで。提出はご自身で行います）。' },
   },
 ]
+
+// トップに出す読みもの。検索でまだ見つけてもらいにくい記事のうち、サービスの入口になるものを分野が偏らないように選ぶ。
+// 一覧（/guides/）でも、ここに並べた順で各分野の先頭に出す。name はリンクの文言（長い title の代わり。記事の主な語を入れる）
+export const HOME_GUIDES: { slug: string; name: string; note: string }[] = [
+  { slug: 'minpaku-teiki-houkoku', name: '民泊の定期報告のやり方', note: '2か月ごと・偶数月15日の締切と、4つの数字の数え方' },
+  { slug: 'minpaku-180nichi-kazoekata', name: '民泊の年180日の数え方', note: '正午から正午・4月1日から。数えない日と条例の上乗せ' },
+  { slug: 'zairyu-kigen-kanri', name: '外国人スタッフの在留期限の管理', note: '台帳に要る列と、不法就労を防ぐ確認のしかた' },
+  { slug: 'kyujin-nenrei-seigen', name: '求人の年齢制限はどこまでOK？', note: '6つの例外と理由の書き方、言い換えの例' },
+  { slug: 'nyusatsu-sagashikata', name: '国・自治体の入札情報の探し方', note: '官公需情報ポータルサイトの使い方と、見落とさないコツ' },
+  { slug: 'sekkotsuin-koukoku', name: '接骨院・鍼灸院の広告ガイドライン', note: '保険の書き方・SNSの扱い・言い換えの例' },
+]
+for (const h of HOME_GUIDES) if (!GUIDES.some((g) => g.slug === h.slug)) throw new Error(`HOME_GUIDES の ${h.slug} が GUIDES にありません`)
+
+// 一覧（/guides/）の分け方（読む人ごと）。slug の頭で決める。どれにも当たらない記事は「そのほか」に出る
+export interface GuideGroup { id: string; name: string; lead: string; prefixes: string[]; area?: { label: string; href: string } }
+const GUIDE_GROUPS: GuideGroup[] = [
+  { id: 'minpaku', name: '民泊のホスト・管理業者の方へ', lead: '定期報告・年180日・宿泊者名簿・宿泊税・外国語の案内と、代行や道具の費用です。', prefixes: ['minpaku'], area: { label: '民泊の方へ（無料ツールとサービス）', href: '/minpaku/' } },
+  { id: 'koyou', name: '人を雇う会社の方へ', lead: '外国人スタッフの在留期限と、求人票の書き方です。', prefixes: ['zairyu', 'gaikokujin', 'kyujin', 'kotei-zangyou'], area: { label: '外国人を雇う会社の方へ（無料ツールとサービス）', href: '/gaikokujin-koyou/' } },
+  { id: 'torihiki', name: '入札・補助金・発注の担当の方へ', lead: '入札の探し方と参加資格、補助金の探し方、フリーランスへの発注の決まりです。', prefixes: ['nyusatsu', 'hojokin', 'toriteki', 'freelance'] },
+  { id: 'omise', name: 'お店・施術所の方へ', lead: '接骨院・鍼灸院の広告の決まりです。', prefixes: ['sekkotsuin', 'sejutsu'] },
+  { id: 'kaihatsu', name: 'サービスを作りたい方へ', lead: '開発の頼み方と、見積もりの見方です。', prefixes: ['mitsumori', 'revenue-share'] },
+]
+const OTHER_GROUP: GuideGroup = { id: 'other', name: 'そのほか', lead: '', prefixes: [] }
+const groupOf = (slug: string) => GUIDE_GROUPS.find((x) => x.prefixes.some((p) => slug === p || slug.startsWith(`${p}-`))) ?? OTHER_GROUP
+// トップに出す記事と、その続きの記事（slug の頭が同じもの。定期報告のやり方 → 忘れたとき・代行料金）→ 新しい順
+const homeRank = (slug: string) => { const i = HOME_GUIDES.findIndex((h) => slug === h.slug || slug.startsWith(`${h.slug}-`)); return i < 0 ? HOME_GUIDES.length : i }
+export const GUIDES_BY_GROUP = [...GUIDE_GROUPS, OTHER_GROUP]
+  .map((group) => ({
+    group,
+    items: GUIDES.map((g, i) => ({ g, i }))
+      .filter((x) => groupOf(x.g.slug) === group)
+      .sort((a, b) => homeRank(a.g.slug) - homeRank(b.g.slug) || Number(HOME_GUIDES.some((h) => h.slug === b.g.slug)) - Number(HOME_GUIDES.some((h) => h.slug === a.g.slug)) || b.i - a.i)
+      .map((x) => x.g),
+  }))
+  .filter((x) => x.items.length > 0)

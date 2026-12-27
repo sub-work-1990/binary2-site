@@ -379,6 +379,7 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .home-tools-grid a { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; transition: border-color .2s, box-shadow .2s; }
 .home-tools-grid a:hover { border-color: var(--accent); box-shadow: 0 10px 24px -18px rgba(21,96,212,.6); }
 .home-tools-grid strong { color: var(--navy); }
+.home-guides { padding-top: 0; } /* 上の無料ツールと同じ白地で続ける */
 
 .home-track { list-style: none; padding: 0; margin: 36px 0 48px; display: grid; gap: 0; border-left: 2px solid var(--line); }
 .home-track li { position: relative; padding: 0 0 26px 28px; }
@@ -464,3 +465,14 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .minpaku-deadline { margin: 20px 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 4px; font-size: .92rem; }
 .lab-live-note { margin-top: 12px; }
 .service-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* 一覧を読む人ごとに分けたときの目次と見出し（/manga/・/guides/） */
+.reader-jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0 0; }
+.reader-jump a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; color: var(--accent); font-weight: 600; line-height: 1.5; }
+.reader-jump a:hover { background: var(--accent-soft); }
+.reader-jump .small { font-weight: 400; }
+.reader-group { margin-top: 56px; scroll-margin-top: 88px; }
+.reader-group h2 { font-size: 1.5rem; }
+.reader-group > p { margin: 8px 0 0; }
+.reader-group > .lab-list { margin-top: 20px; }
+@media (max-width: 600px) { .reader-jump { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
