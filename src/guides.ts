@@ -228,24 +228,24 @@ export const HOME_GUIDES: { slug: string; name: string; note: string }[] = [
 for (const h of HOME_GUIDES) if (!GUIDES.some((g) => g.slug === h.slug)) throw new Error(`HOME_GUIDES の ${h.slug} が GUIDES にありません`)
 
 // 一覧（/guides/）の分け方（読む人ごと）。slug の頭で決める。どれにも当たらない記事は「そのほか」に出る
-export interface GuideGroup { id: string; name: string; lead: string; prefixes: string[] }
+export interface GuideGroup { id: string; name: string; lead: string; prefixes: string[]; area?: { label: string; href: string } }
 const GUIDE_GROUPS: GuideGroup[] = [
-  { id: 'minpaku', name: '民泊のホスト・管理業者の方へ', lead: '定期報告・年180日・宿泊者名簿・宿泊税・外国語の案内と、代行や道具の費用です。', prefixes: ['minpaku'] },
-  { id: 'koyou', name: '人を雇う会社の方へ', lead: '外国人スタッフの在留期限と、求人票の書き方です。', prefixes: ['zairyu', 'gaikokujin', 'kyujin', 'kotei-zangyou'] },
+  { id: 'minpaku', name: '民泊のホスト・管理業者の方へ', lead: '定期報告・年180日・宿泊者名簿・宿泊税・外国語の案内と、代行や道具の費用です。', prefixes: ['minpaku'], area: { label: '民泊の方へ（無料ツールとサービス）', href: '/minpaku/' } },
+  { id: 'koyou', name: '人を雇う会社の方へ', lead: '外国人スタッフの在留期限と、求人票の書き方です。', prefixes: ['zairyu', 'gaikokujin', 'kyujin', 'kotei-zangyou'], area: { label: '外国人を雇う会社の方へ（無料ツールとサービス）', href: '/gaikokujin-koyou/' } },
   { id: 'torihiki', name: '入札・補助金・発注の担当の方へ', lead: '入札の探し方と参加資格、補助金の探し方、フリーランスへの発注の決まりです。', prefixes: ['nyusatsu', 'hojokin', 'toriteki', 'freelance'] },
   { id: 'omise', name: 'お店・施術所の方へ', lead: '接骨院・鍼灸院の広告の決まりです。', prefixes: ['sekkotsuin', 'sejutsu'] },
   { id: 'kaihatsu', name: 'サービスを作りたい方へ', lead: '開発の頼み方と、見積もりの見方です。', prefixes: ['mitsumori', 'revenue-share'] },
 ]
 const OTHER_GROUP: GuideGroup = { id: 'other', name: 'そのほか', lead: '', prefixes: [] }
 const groupOf = (slug: string) => GUIDE_GROUPS.find((x) => x.prefixes.some((p) => slug === p || slug.startsWith(`${p}-`))) ?? OTHER_GROUP
-// トップに出す記事 → 新しい順
-const homeRank = (slug: string) => { const i = HOME_GUIDES.findIndex((h) => h.slug === slug); return i < 0 ? HOME_GUIDES.length : i }
+// トップに出す記事と、その続きの記事（slug の頭が同じもの。定期報告のやり方 → 忘れたとき・代行料金）→ 新しい順
+const homeRank = (slug: string) => { const i = HOME_GUIDES.findIndex((h) => slug === h.slug || slug.startsWith(`${h.slug}-`)); return i < 0 ? HOME_GUIDES.length : i }
 export const GUIDES_BY_GROUP = [...GUIDE_GROUPS, OTHER_GROUP]
   .map((group) => ({
     group,
     items: GUIDES.map((g, i) => ({ g, i }))
       .filter((x) => groupOf(x.g.slug) === group)
-      .sort((a, b) => homeRank(a.g.slug) - homeRank(b.g.slug) || b.i - a.i)
+      .sort((a, b) => homeRank(a.g.slug) - homeRank(b.g.slug) || Number(HOME_GUIDES.some((h) => h.slug === b.g.slug)) - Number(HOME_GUIDES.some((h) => h.slug === a.g.slug)) || b.i - a.i)
       .map((x) => x.g),
   }))
   .filter((x) => x.items.length > 0)
