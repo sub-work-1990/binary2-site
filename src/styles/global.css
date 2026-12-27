@@ -284,6 +284,7 @@ button.btn-ghost { border: 1px solid #b9cdea; }
 .tool-body { margin: 16px 0 20px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-alt); }
 .tool-label { display: block; font-weight: 600; margin-bottom: 8px; }
 .tool-body textarea { width: 100%; font: inherit; font-family: ui-monospace, monospace; padding: 10px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; }
+.tool-result a:not(.btn), .tool-nojudge a:not(.btn) { color: var(--accent); text-decoration: underline; }
 .tool-result h2 { font-size: 1rem; margin: 24px 0 8px; }
 .tool-result table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .tool-result th, .tool-result td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
