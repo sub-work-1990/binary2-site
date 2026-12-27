@@ -68,7 +68,10 @@ import ToolFrame from '../../components/ToolFrame.astro'
   const m0 = jst.getUTCMonth() - (thisMonth % 2)
   const periods = Array.from({ length: PAST_PERIODS + 1 }, (_, i) => period(jst.getUTCFullYear(), m0 - i * 2))
   const inDue = thisMonth % 2 === 0 && jst.getUTCDate() <= 15
-  $('tk-period').innerHTML = periods.map((p, i) => `<option value="${i}"${i === (inDue ? 1 : 0) ? ' selected' : ''}>${p.label}（締切 ${p.due}）</option>`).join('')
+  // 「#period=overdue」付きのリンク（締切を過ぎた人向けの記事）から来たら、締切を過ぎた期間のうち一番新しいものを選んでおく
+  const overdue = location.hash === '#period=overdue'
+  const selected = overdue ? periods.findIndex((p) => today > p.dueAt) : inDue ? 1 : 0
+  $('tk-period').innerHTML = periods.map((p, i) => `<option value="${i}"${i === selected ? ' selected' : ''}>${p.label}（締切 ${p.due}）</option>`).join('')
 
   // 期間や一覧を変えたら、前の期間の数字を残さない
   const clear = () => { $('tk-result').innerHTML = '' }
@@ -189,7 +192,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     let html = ''
     const box = (title: string, body: string) => `<div class="tool-nojudge"><p><strong>${title}</strong></p><p>${body}</p></div>`
     if (p.end > today) html += box('途中の数字です。', `${p.label}は、まだ終わっていません。期間が終わってから、もう一度数えてください。`)
-    else if (today > p.dueAt) html += box('締切を過ぎています。', `${p.label}分の締切は${p.due}でした。まだ報告していなければ早めに報告し、報告の画面で入れられないときは自治体の窓口に連絡してください。`)
+    else if (today > p.dueAt) html += box('締切を過ぎています。', `${p.label}分の締切は${p.due}でした。まだ報告していなければ早めに報告し、報告の画面で入れられないときは自治体の窓口に連絡してください。連絡の文例は<a href="${BASE}/guides/minpaku-teiki-houkoku-wasure/" data-track="cta_click" data-label="tool_minpaku-teiki-keisan_result_guide_wasure">期限を過ぎたときにやること</a>にあります。`)
     if (outside.length) html += box(`数えていない行が${outside.length}行あります。`, `${outside.map((s) => `${s.line}行目（${md(s.start)}から${s.nights}泊）`).join('、')}は、この期間の宿泊ではありません。日付の打ち間違いなら直してください。`)
     if (same.length) html += box('同じ内容の行があります。', `${same.map((s) => `${s.line}行目`).join('、')}は、前の行と日付・泊数・人数が同じです。二重に入れていないかを確かめてください。いまは別の予約として数えています。`)
     html += `<h2>${p.label}の報告の数字（締切 ${p.due}）</h2><table>
@@ -226,6 +229,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     } else {
       html += '<p>宿泊が1件もなくても、報告は必要です。民泊制度運営システムの「事業実績報告登録」で、宿泊日数・宿泊者数・延べ人数をどれも「0」と入れて保存します（観光庁「定期報告に関するQA」）。</p>'
     }
+    html += `<p>次の報告から、予約サイトの一覧をそのまま貼って数えたい方・締切の前にメールで知らせてほしい方へ：<a href="${BASE}/lab/minpaku-report/" data-track="cta_click" data-label="tool_minpaku-teiki-keisan_result_service">民泊の定期報告アシスト</a>（届出住宅1件まで無料）</p>`
     out.innerHTML = html
     ;(window as any).b2ToolUse?.()
   })
