@@ -16,6 +16,7 @@ export interface GuideItem {
   publishedAt: string // YYYY-MM-DD
   updatedAt?: string // 事実や中身を直した日（YYYY-MM-DD）。誤字・リンクだけの直しでは変えない。記事の日付・構造化データ・sitemap の lastmod に出る
   tool?: GuideLink // 題材のミニツール
+  toolHash?: string // ツールを開いたときの選び方（例 '#period=overdue'）。href に付けると、同じツールの記事を探す比べ方が合わなくなるので分ける
   ctaTitle?: string // 記事の最後の案内の見出し（無ければ「自分の場合で確かめる」）。案内先が記事の題材と別の用事のときに変える
   service?: GuideLink // 案内先の有料サービスの紹介ページかテンプレ（あると /partner の案内の代わりになる）
 }
@@ -211,6 +212,7 @@ export const GUIDES: GuideItem[] = [
     publishedAt: '2026-12-27',
     ctaTitle: 'たまった期間の数字をそろえる',
     tool: { label: '民泊の定期報告の計算（2か月分の一覧から4つの数字を出す）', href: '/tools/minpaku-teiki-keisan/' },
+    toolHash: '#period=overdue', // 締切を過ぎた期間を選んだ形で開く
     service: { label: '民泊の定期報告アシスト（1件まで無料）', href: '/lab/minpaku-report/', lead: '次の締切を忘れたくない方へ。予約サイトの一覧を貼るだけで報告の数字を集計し、偶数月の1日と10日にメールでお知らせします。終わった期間の分も、さかのぼって数えられます（無料プランのAI読み取りは月3回まで。提出はご自身で行います）。' },
   },
 ]
