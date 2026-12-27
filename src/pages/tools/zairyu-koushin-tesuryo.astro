@@ -1,0 +1,199 @@
+---
+// 在留期間更新の手数料の合計（2026年10月1日以降に受け付けられた申請）。額は出入国在留管理庁のリーフレットとオンライン申請の案内のとおり。
+// 許可された期間ごとの額 × 人数を、窓口とオンライン（決済手数料込み）で並べる。代行の報酬と会社の負担の上限は1人・1回ごとに当てる。
+// 期間が読めない人は合計に混ぜず、1年なら・5年ならの幅で別に出す
+import ToolFrame from '../../components/ToolFrame.astro'
+import { u } from '../../site'
+
+// online は手数料、pay は決済手数料。記事 /guides/zairyu-koushin-hiyou/ の表と同じ額
+const FEES = [
+  { id: 'm3', term: '3か月以下', counter: 10_000, online: 10_000, pay: 330 },
+  { id: 'm6', term: '3か月を超え6か月以下', counter: 18_000, online: 15_000, pay: 330 },
+  { id: 'm11', term: '6か月を超え1年未満', counter: 25_000, online: 21_000, pay: 330 },
+  { id: 'y1', term: '1年', counter: 33_000, online: 27_000, pay: 330 },
+  { id: 'y2', term: '1年を超え3年未満', counter: 48_000, online: 42_000, pay: 330 },
+  { id: 'y3', term: '3年以上5年未満', counter: 64_000, online: 56_000, pay: 550 },
+  { id: 'y5', term: '5年以上', counter: 75_000, online: 65_000, pay: 550 },
+]
+const COMMON = ['y1', 'y3', 'y5']
+const rows = [...FEES.filter((f) => COMMON.includes(f.id)), ...FEES.filter((f) => !COMMON.includes(f.id))]
+---
+<ToolFrame slug="zairyu-koushin-tesuryo">
+  <div class="kt-grid" id="kt-form" data-fees={JSON.stringify(FEES)}>
+    <fieldset class="kt-box">
+      <legend>1. 許可される期間ごとの人数（見込み）</legend>
+      <p class="muted small">前回と同じ期間で入れるのが目安です。いない期間は空けたままにします。</p>
+      {rows.filter((f) => COMMON.includes(f.id)).map((f) => (
+        <label class="kt-row"><span>{f.term}</span><span class="kt-num"><input type="text" id={`kt-n-${f.id}`} inputmode="numeric" autocomplete="off" /> 人</span></label>
+      ))}
+      <details>
+        <summary>ほかの期間（6か月など）</summary>
+        {rows.filter((f) => !COMMON.includes(f.id)).map((f) => (
+          <label class="kt-row"><span>{f.term}</span><span class="kt-num"><input type="text" id={`kt-n-${f.id}`} inputmode="numeric" autocomplete="off" /> 人</span></label>
+        ))}
+      </details>
+      <label class="kt-row"><span>期間が分からない</span><span class="kt-num"><input type="text" id="kt-n-unsure" inputmode="numeric" autocomplete="off" /> 人</span></label>
+      <p class="muted small">2026年6月14日以降に交付された在留カードには、期間の長さ（1年・3年など）が書かれていません。出入国在留管理庁の読取アプリ（最新の版に更新したもの）で確かめられます。</p>
+    </fieldset>
+    <fieldset class="kt-box">
+      <legend>2. 行政書士・弁護士に頼むか</legend>
+      <label><input type="radio" name="kt-agent" value="no" autocomplete="off" checked /> 頼まない（本人か会社の職員が申請する）</label>
+      <label><input type="radio" name="kt-agent" value="yes" autocomplete="off" /> 全員分を頼む</label>
+      <p class="muted small">会社の職員がオンラインで申請するには、前もって入管の承認などが要ります（<a href={u('/guides/zairyu-koushin-hiyou/')} data-track="cta_click" data-label="tool_zairyu-koushin-tesuryo_body_guide">だれが申請するか</a>）。</p>
+      <div id="kt-agent-wrap" hidden>
+        <label class="tool-label" for="kt-agent-fee">1人・1回の報酬（税込、円。入管の手数料は含めない）</label>
+        <input type="text" id="kt-agent-fee" inputmode="numeric" autocomplete="off" placeholder="55000" />
+      </div>
+    </fieldset>
+    <fieldset class="kt-box">
+      <legend>3. 会社の負担</legend>
+      <label><input type="radio" name="kt-share" value="all" autocomplete="off" checked /> 会社が全部払う・まだ決めていない</label>
+      <label><input type="radio" name="kt-share" value="cap" autocomplete="off" /> 会社が上限つきで払う</label>
+      <label><input type="radio" name="kt-share" value="none" autocomplete="off" /> 本人が払う</label>
+      <div id="kt-cap-wrap" hidden>
+        <label class="tool-label" for="kt-cap">1人・1回の会社の負担の上限（円）</label>
+        <input type="text" id="kt-cap" inputmode="numeric" autocomplete="off" placeholder="30000" />
+      </div>
+    </fieldset>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="kt-calc">合計を出す</button>
+  <div id="kt-result" class="tool-result" aria-live="polite"></div>
+  <div id="kt-msg-box" hidden>
+    <label class="tool-label" for="kt-msg">社内の相談に貼れる文</label>
+    <textarea id="kt-msg" rows="9" readonly></textarea>
+    <button type="button" class="btn btn-ghost btn-sm" id="kt-copy">コピーする</button>
+  </div>
+</ToolFrame>
+
+<style>
+  .kt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+  .kt-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; min-width: 0; }
+  .kt-box legend { font-weight: 600; padding: 0 0.25rem; }
+  .kt-box p { margin: 0; }
+  .kt-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.15rem 0; }
+  .kt-num { white-space: nowrap; }
+  .kt-num input { width: 5rem; text-align: right; }
+  .kt-grid input[type='text'] { padding: 0.5rem 0.6rem; font-size: 1rem; border: 1px solid #b9cde0; border-radius: 8px; }
+  #kt-agent-fee, #kt-cap { width: 100%; }
+  #kt-msg-box { margin-top: 1rem; }
+  #kt-msg-box textarea { width: 100%; }
+  :global(#kt-result .kt-total) { font-size: 1.15rem; font-weight: 600; }
+  :global(#kt-result .guide-table :is(th, td)) { overflow-wrap: break-word; padding-inline: 0.25rem; font-size: 0.88rem; }
+</style>
+
+<script>
+  interface Fee { id: string; term: string; counter: number; online: number; pay: number }
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+  const FEES: Fee[] = JSON.parse($('kt-form').dataset.fees!)
+  const MAX_PEOPLE = 999
+  const MAX_YEN = 1_000_000
+  const val = (id: string) => $<HTMLInputElement>(id).value
+  const radio = (name: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? ''
+  const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
+  const noJudge = (reason: string, retry = false): string => (window as any).b2NoJudge(reason, retry)
+
+  // 全角の数字・カンマ・「円」「人」「名」を許して整数にする。読めなければ null
+  const toInt = (s: string, max: number): number | null => {
+    const t = s.normalize('NFKC').trim().replace(/^[¥\\]/, '').replace(/[円人名]$/, '').trim()
+    if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(t)) return null
+    const n = Number(t.replaceAll(',', ''))
+    return n <= max ? n : null
+  }
+
+  const clear = () => { $('kt-result').innerHTML = ''; $('kt-msg-box').hidden = true }
+  document.querySelectorAll('#kt-form input').forEach((el) => el.addEventListener('input', clear))
+  const toggle = () => {
+    $('kt-agent-wrap').hidden = radio('kt-agent') !== 'yes'
+    $('kt-cap-wrap').hidden = radio('kt-share') !== 'cap'
+  }
+  document.querySelectorAll('#kt-form input[type="radio"]').forEach((el) => el.addEventListener('change', toggle))
+  toggle()
+
+  $('kt-calc').addEventListener('click', () => {
+    clear()
+    const out = $('kt-result')
+    const fail = (m: string) => { out.innerHTML = noJudge(m, true) }
+
+    const people: { fee: Fee; n: number }[] = []
+    for (const fee of FEES) {
+      const raw = val(`kt-n-${fee.id}`)
+      if (!raw.trim()) continue
+      const n = toInt(raw, MAX_PEOPLE)
+      if (n === null) return fail(`「${fee.term}」の人数を、${MAX_PEOPLE}までの整数で入れてください。`)
+      if (n) people.push({ fee, n })
+    }
+    const rawUnsure = val('kt-n-unsure')
+    const unsure = rawUnsure.trim() ? toInt(rawUnsure, MAX_PEOPLE) : 0
+    if (unsure === null) return fail(`「期間が分からない」の人数を、${MAX_PEOPLE}までの整数で入れてください。`)
+    if (!people.length && !unsure) return fail('更新する人数を、1人以上入れてください。')
+
+    const useAgent = radio('kt-agent') === 'yes'
+    const agent = useAgent ? toInt(val('kt-agent-fee'), MAX_YEN) : 0
+    if (agent === null) return fail(`1人・1回の報酬を、${yen(MAX_YEN)}までの整数で入れてください。まだ見積もりが無いときは、下の「知っておきたいこと」の平均の額が目安になります。`)
+    const share = radio('kt-share')
+    const cap = share === 'cap' ? toInt(val('kt-cap'), MAX_YEN) : share === 'none' ? 0 : Infinity
+    if (cap === null) return fail(`会社の負担の上限を、${yen(MAX_YEN)}までの整数で入れてください。`)
+
+    const cost = (f: Fee, way: 'counter' | 'online') => (way === 'counter' ? f.counter : f.online + f.pay) + agent
+    const total = (way: 'counter' | 'online') => people.reduce((s, p) => s + cost(p.fee, way) * p.n, 0)
+    const company = (way: 'counter' | 'online') => people.reduce((s, p) => s + Math.min(cost(p.fee, way), cap) * p.n, 0)
+    const count = people.reduce((s, p) => s + p.n, 0)
+    const c = { counter: total('counter'), online: total('online') }
+    const co = { counter: company('counter'), online: company('online') }
+    const split = share !== 'all'
+    const y1 = FEES.find((f) => f.id === 'y1')!
+    const y5 = FEES.find((f) => f.id === 'y5')!
+    const span = (a: number, b: number) => (a === b ? yen(a) : `${yen(a)}〜${yen(b)}`)
+    const range = (way: 'counter' | 'online') => span(cost(y1, way) * unsure, cost(y5, way) * unsure)
+    const rangeCo = (way: 'counter' | 'online') => span(Math.min(cost(y1, way), cap) * unsure, Math.min(cost(y5, way), cap) * unsure)
+    const unsureCo = split ? `うち会社の負担は、オンライン ${rangeCo('online')}、窓口 ${rangeCo('counter')}` : ''
+
+    const parts: string[] = []
+    if (count) {
+      const withAgent = useAgent ? '（報酬込み）' : ''
+      parts.push(`<p class="kt-total">${count}人の更新1回分${withAgent}：オンライン ${yen(c.online)}／窓口 ${yen(c.counter)}</p>`)
+      const body = people.map(({ fee, n }) => `<tr><td>${fee.term}</td><td>${n}人</td><td>${yen(cost(fee, 'online') * n)}</td><td>${yen(cost(fee, 'counter') * n)}</td></tr>`).join('')
+      const splitRows = split
+        ? `<tr><td colspan="2">うち会社の負担</td><td>${yen(co.online)}</td><td>${yen(co.counter)}</td></tr><tr><td colspan="2">うち本人の負担</td><td>${yen(c.online - co.online)}</td><td>${yen(c.counter - co.counter)}</td></tr>`
+        : ''
+      parts.push(`<table class="guide-table"><tr><th>許可される期間</th><th>人数</th><th>オンライン</th><th>窓口</th></tr>${body}<tr><td><strong>合計</strong></td><td>${count}人</td><td><strong>${yen(c.online)}</strong></td><td><strong>${yen(c.counter)}</strong></td></tr>${splitRows}</table>`)
+    }
+    if (unsure) {
+      parts.push(noJudge(`期間が分からない${unsure}人の額は、1つに決められないので${count ? '上の合計に入れていません' : '合計を出していません'}。${unsure}人とも1年なら・5年以上ならで見ると、オンライン ${range('online')}、窓口 ${range('counter')} です${useAgent ? '（報酬込み）' : ''}。${unsureCo ? `${unsureCo} です。` : ''}1年より短い期間が出ると、これより低くなります。前回の期間を確かめて入れ直すと、見込みを絞れます。`))
+    }
+
+    const tips: string[] = []
+    if (c.counter > c.online) tips.push(`オンラインで申請すると、窓口より ${yen(c.counter - c.online)} 低くなります（決済手数料を引いた後の差）。`)
+    if (count) {
+      const longer = people.filter((p) => p.fee.id !== 'y5')
+      if (longer.length) {
+        const max = (way: 'counter' | 'online') => cost(y5, way) * (count + unsure)
+        tips.push(`${count + unsure === 1 ? 'この人' : `入れた${count + unsure}人の全員`}に5年の許可が出たときは、オンライン ${yen(max('online'))}／窓口 ${yen(max('counter'))} です。上限の目安に見てください（在留資格によっては5年は出ません。特定技能1号は1回3年までです）。`)
+      }
+      if (people.some((p) => ['m3', 'm6', 'm11', 'y1'].includes(p.fee.id))) tips.push('1年以下の許可が続く人は、この額が次の更新でもかかります。')
+    }
+    tips.push('いまの在留期間が3か月以下の人は、本人のオンライン申請を使えません。在留期間の満了日の当日も、オンラインでは申請できません。')
+    if (share !== 'all') tips.push('本人の負担分を給料から引くには、労使協定が要ります。特定技能1号の人は、国が会社に義務づけている支援の費用を本人に負担させられません。更新の手数料がこれに入るかは確かめた資料に書かれていないので、本人の負担にする前に入管か登録支援機関に確かめてください。')
+
+    out.innerHTML = `${parts.join('')}<ul class="line-list">${tips.map((t) => `<li>${t}</li>`).join('')}</ul>
+      <p class="muted small">2026年10月1日以降に受け付けられた申請の額です。オンラインは決済手数料（1人330円か550円）を含みます。</p>`
+
+    const msg = ['在留期間の更新の費用（見込み）']
+    for (const { fee, n } of people) msg.push(`・${fee.term}の許可 ${n}人：オンライン ${yen(cost(fee, 'online') * n)}／窓口 ${yen(cost(fee, 'counter') * n)}`)
+    if (count) msg.push(`合計 ${count}人：オンライン ${yen(c.online)}／窓口 ${yen(c.counter)}`)
+    if (count && split) msg.push(`うち会社の負担：オンライン ${yen(co.online)}／窓口 ${yen(co.counter)}${share === 'cap' ? `（1人・1回 ${yen(cap)}まで）` : ''}`)
+    if (unsure) msg.push(`ほかに期間が分からない人 ${unsure}人（1年〜5年以上なら、オンライン ${range('online')}／窓口 ${range('counter')}${unsureCo ? `。${unsureCo}` : ''}）`)
+    msg.push(useAgent ? `行政書士・弁護士の報酬（1人 ${yen(agent)}）を含みます。` : '行政書士・弁護士の報酬は含みません。')
+    msg.push('手数料は許可された期間で決まるため、実際の額は変わることがあります。オンラインは決済手数料込みです。')
+    $<HTMLTextAreaElement>('kt-msg').value = msg.join('\n')
+    $('kt-copy').textContent = 'コピーする'
+    $('kt-msg-box').hidden = false
+    ;(window as any).b2ToolUse?.()
+  })
+
+  $('kt-copy').addEventListener('click', async () => {
+    const t = $<HTMLTextAreaElement>('kt-msg')
+    try { await navigator.clipboard.writeText(t.value); $('kt-copy').textContent = 'コピーしました' }
+    catch { t.focus(); t.select(); $('kt-copy').textContent = '選んだ文をコピーしてください' }
+  })
+</script>
