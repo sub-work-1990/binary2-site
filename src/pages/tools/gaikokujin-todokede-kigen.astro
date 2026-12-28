@@ -2,6 +2,7 @@
 // 外国人雇用状況の届出の期限計算。雇入れ・離職の日と雇用保険に入るかから、
 // 期限（被保険者：雇入れは翌月10日・離職は翌日から起算して10日以内／被保険者でない：雇入れ・離職とも翌月末日）と出す書類を出す
 import ToolFrame from '../../components/ToolFrame.astro'
+import { u } from '../../site'
 ---
 <ToolFrame slug="gaikokujin-todokede-kigen">
   <div class="gt-grid">
@@ -31,6 +32,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
   </div>
   <button type="button" class="btn btn-primary btn-sm" id="gt-calc">期限を出す</button>
   <div id="gt-result" class="tool-result" aria-live="polite"></div>
+  <p class="small">もう期限を過ぎていたら：<a href={u('/guides/gaikokujin-todokede-wasure/')} data-track="cta_click" data-label="tool_gaikokujin-todokede_guide_wasure">届出を忘れたときにやること（ほかの漏れの探し方と連絡の文例）</a></p>
 </ToolFrame>
 
 <style>

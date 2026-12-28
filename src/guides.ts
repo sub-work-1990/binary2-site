@@ -215,6 +215,15 @@ export const GUIDES: GuideItem[] = [
     toolHash: '#period=overdue', // 締切を過ぎた期間を選んだ形で開く
     service: { label: '民泊の定期報告アシスト（1件まで無料）', href: '/lab/minpaku-report/', lead: '次の締切を忘れたくない方へ。予約サイトの一覧を貼るだけで報告の数字を集計し、偶数月の1日と10日にメールでお知らせします。終わった期間の分も、さかのぼって数えられます（無料プランのAI読み取りは月3回まで。提出はご自身で行います）。' },
   },
+  {
+    slug: 'gaikokujin-todokede-wasure',
+    title: '外国人雇用状況の届出を忘れた・期限を過ぎたときの対処法｜ほかの漏れの探し方と連絡の文例',
+    description: '外国人を雇ったとき・辞めたときのハローワークへの届出を忘れて期限を過ぎたら、最初にやることを状況別の表にしました。届出済みの人の一覧（写し）と名簿を突き合わせて漏れを探す方法、雇用保険の手続きも遅れていたときの遅延理由書などの書類、連絡の文例、罰則をまとめています。',
+    publishedAt: '2026-12-28',
+    ctaTitle: '期限を確かめて、次は在留期限も',
+    tool: { label: '外国人雇用状況の届出の期限計算（雇入れ・離職）', href: '/tools/gaikokujin-todokede-kigen/' },
+    service: { label: '在留期限リマインダー（スタッフ2人まで無料）', href: '/lab/zairyu-reminder/', lead: '届出のために全員の在留カードを見直すなら、在留期限も一緒に登録しておきたい方へ。カードを撮るだけで登録し、90日前から担当者にメールで知らせます（ハローワークへの届出の作成・提出はしません）。' },
+  },
 ]
 
 // トップに出す読みもの。検索でまだ見つけてもらいにくい記事のうち、サービスの入口になるものを分野が偏らないように選ぶ。
@@ -233,7 +242,7 @@ for (const h of HOME_GUIDES) if (!GUIDES.some((g) => g.slug === h.slug)) throw n
 export interface GuideGroup { id: string; name: string; lead: string; prefixes: string[]; area?: { label: string; href: string } }
 const GUIDE_GROUPS: GuideGroup[] = [
   { id: 'minpaku', name: '民泊のホスト・管理業者の方へ', lead: '定期報告・年180日・宿泊者名簿・宿泊税・外国語の案内と、代行や道具の費用です。', prefixes: ['minpaku'], area: { label: '民泊の方へ（無料ツールとサービス）', href: '/minpaku/' } },
-  { id: 'koyou', name: '人を雇う会社の方へ', lead: '外国人スタッフの在留期限と、求人票の書き方です。', prefixes: ['zairyu', 'gaikokujin', 'kyujin', 'kotei-zangyou'], area: { label: '外国人を雇う会社の方へ（無料ツールとサービス）', href: '/gaikokujin-koyou/' } },
+  { id: 'koyou', name: '人を雇う会社の方へ', lead: '外国人スタッフの在留期限とハローワークへの届出、求人票の書き方です。', prefixes: ['zairyu', 'gaikokujin', 'kyujin', 'kotei-zangyou'], area: { label: '外国人を雇う会社の方へ（無料ツールとサービス）', href: '/gaikokujin-koyou/' } },
   { id: 'torihiki', name: '入札・補助金・発注の担当の方へ', lead: '入札の探し方と参加資格、補助金の探し方、フリーランスへの発注の決まりです。', prefixes: ['nyusatsu', 'hojokin', 'toriteki', 'freelance'] },
   { id: 'omise', name: 'お店・施術所の方へ', lead: '接骨院・鍼灸院の広告の決まりです。', prefixes: ['sekkotsuin', 'sejutsu'] },
   { id: 'kaihatsu', name: 'サービスを作りたい方へ', lead: '開発の頼み方と、見積もりの見方です。', prefixes: ['mitsumori', 'revenue-share'] },
