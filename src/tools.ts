@@ -9,6 +9,9 @@
 export interface ToolItem {
   slug: string // URL（/tools/<slug>/）と GA4 の label に使う
   name: string
+  seoTitle?: string // ページの題名と見出しを、一覧で使う name と変えるとき（検索される言葉から始める）
+  seoDescription?: string // 検索結果に出る説明を、tagline から作る文と変えるとき（答えから始める）
+  answer?: string // 見出しのすぐ下に出す、検索した人への短い答え（題名が質問の形のとき）
   tagline: string
   audience: string
   related?: { label: string; href: string } // 案内先。label の {brand} は屋号に置き換わる（屋号を直書きしない）。サイト内は '/lab/<slug>/' のように書く（u() で前置きを付ける）

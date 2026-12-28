@@ -1,7 +1,7 @@
 ---
 // 読みものの外枠：見出し・本文（<slot />）・案内（service があればミニツールとサービス、無ければ /partner の相談）。中身は src/pages/guides/<slug>.astro
 import Base from '../layouts/Base.astro'
-import { GUIDES, type GuideItem } from '../guides'
+import { GUIDES, groupOf, type GuideItem } from '../guides'
 import { SITE, u } from '../site'
 import { abs, faqPage, ORG_ID } from '../seo'
 import { MANGA } from '../manga'
@@ -13,10 +13,12 @@ interface Props { slug: string; faqs?: { q: string; a: string }[] }
 const { faqs = [] } = Astro.props
 const item = GUIDES.find((g) => g.slug === Astro.props.slug) as GuideItem
 if (!item) throw new Error(`src/guides.ts に ${Astro.props.slug} がありません`)
-// ほかの読みものは6件まで。同じ案内先（サービス・ツール）→ 同じ業界（slug の頭）→ 新しい順。残りは一覧へ
+// ほかの読みものは6件まで。同じ案内先（サービス・ツール）→ 同じ業界（slug の頭）→ 一覧で同じ分け方の記事 → 新しい順。残りは一覧へ
 const area = areaOf(item.slug)
 const sameTarget = (g: GuideItem) => (!!item.service && g.service?.href === item.service.href) || (!!item.tool && g.tool?.href === item.tool.href)
-const rankGuide = (g: GuideItem) => (sameTarget(g) ? 0 : area && areaOf(g.slug) === area ? 1 : 2)
+const head = (slug: string) => slug.split('-')[0]
+const rankGuide = (g: GuideItem) =>
+  sameTarget(g) ? 0 : (area && areaOf(g.slug) === area) || head(g.slug) === head(item.slug) ? 1 : groupOf(g.slug) === groupOf(item.slug) ? 2 : 3
 const others = GUIDES.filter((g) => g.slug !== item.slug)
   .map((g, i) => ({ g, r: rankGuide(g), i: -i }))
   .sort((a, b) => a.r - b.r || a.i - b.i)
