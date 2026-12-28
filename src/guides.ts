@@ -36,8 +36,9 @@ export const GUIDES: GuideItem[] = [
   },
   {
     slug: 'toriteki-freelance-hatchu',
-    title: '取適法とフリーランス法の違いと見分け方｜発注メール1通で両方を満たす書き方',
-    description: '2026年1月に始まった取適法（旧下請法）とフリーランス法の違い。発注する側の資本金・従業員数と相手でどちらが掛かるかの見分け方、発注書の記載事項の比べ表、両方を満たす発注メールの例、支払期日の数え方をまとめました。',
+    title: '下請法（取適法）とフリーランス新法の違い【比較表】どちらが掛かるかと発注メールの例',
+    description: '下請法は2026年1月から取適法に。フリーランス新法との違いを、守られる相手・発注する側の規模・支払期日・禁止行為の比較表にしました。資本金と従業員数でどちらが掛かるかの見分け方、両方を満たす発注メールの例、支払期日の数え方もまとめています。',
+    updatedAt: '2026-12-28',
     publishedAt: '2026-12-18',
     tool: { label: 'フリーランス法の支払期日チェック（60日ルール）', href: '/tools/freelance-shiharai-kijitsu/' },
     service: { label: '発注書チェック（準備中のサービス）', href: '/lab/hatchu-check/', lead: '書いた発注文に書き漏れがないかをまとめて確かめたい方へ。' },
@@ -134,12 +135,12 @@ export const GUIDES: GuideItem[] = [
   },
   {
     slug: 'minpaku-shukuhakuzei-tokyo',
-    title: '東京都の宿泊税はいくら？民泊は2027年4月から3%【1棟貸しの早見表】登録が要る人も',
-    description: '東京都の宿泊税は、2027年4月1日の宿泊分から民泊も対象で、1人1泊の3%（13,000円未満はかからない）。1棟貸しの料金と人数から税額が分かる早見表、清掃料を入れた計算例、登録が要る人・要らない人、12月末までの登録の出し方、0円の月の申告を、東京都の手引きからまとめました。',
+    title: '東京都の宿泊税はいくら？2027年4月から3%・民泊も対象【早見表】登録と申告の期限',
+    description: '東京都の宿泊税は、2027年3月までは1人1泊100円か200円、4月1日の宿泊分からは3%（13,000円未満は0円）で、民泊も対象に。1人1泊の税額と、1棟貸しの料金×人数の早見表、清掃料を入れた計算例、民泊の登録はいつまでか、4月からの申告と定期報告の予定表をまとめました。',
     publishedAt: '2026-12-21',
-    updatedAt: '2026-12-26',
-    tool: { label: '民泊の定期報告の計算（2か月分の一覧から4つの数字を出す）', href: '/tools/minpaku-teiki-keisan/' },
-    ctaTitle: '宿泊税のほかに、2か月ごとの定期報告も',
+    updatedAt: '2026-12-28',
+    tool: { label: '東京都の宿泊税の計算（1棟貸し・清掃料・連泊に対応）', href: '/tools/minpaku-shukuhakuzei/' },
+    ctaTitle: '自分の民泊の宿泊税を計算する',
     service: { label: '民泊の定期報告アシスト（1件まで無料）', href: '/lab/minpaku-report/', lead: '住宅宿泊事業法の民泊は、宿泊税とは別に定期報告も必要です。予約サイトの一覧を貼るだけで報告の数字を出し、締切をメールで知らせます（宿泊税の計算と申告には対応していません）。' },
   },
   {
@@ -176,9 +177,10 @@ export const GUIDES: GuideItem[] = [
   },
   {
     slug: 'nyusatsu-shikaku-daiko',
-    title: '入札参加資格の申請代行の費用と相場｜9事務所の料金と、自分で出す場合の計算',
+    title: '入札参加資格の申請を行政書士に頼む費用と相場｜9事務所の料金表と、自分で出す場合の計算',
     description: '入札参加資格の申請を行政書士に頼む費用を、全国の報酬額調査（平均37,075円・物品や役務）と9つの事務所の公開料金で確かめました（2026年12月24日）。県と市町村の共同受付で10団体が1件になる例、自分で出す実費と元が取れる作業時間の計算、頼む前に聞くことをまとめています。',
     publishedAt: '2026-12-24',
+    updatedAt: '2026-12-28',
     service: { label: '入札参加資格の更新・提出書類管理表を見る（Excel・有料 980円）', href: '/templates/#nyusatsu-shikaku', lead: '申請は自分で出し、期限と書類の見落としだけを防ぎたい方へ。機関ごとの有効期間と受付の日程を入れると、次にやることと、取り直しが要る証明書が分かる表です（50機関まで）。' },
   },
   {
@@ -248,7 +250,7 @@ const GUIDE_GROUPS: GuideGroup[] = [
   { id: 'kaihatsu', name: 'サービスを作りたい方へ', lead: '開発の頼み方と、見積もりの見方です。', prefixes: ['mitsumori', 'revenue-share'] },
 ]
 const OTHER_GROUP: GuideGroup = { id: 'other', name: 'そのほか', lead: '', prefixes: [] }
-const groupOf = (slug: string) => GUIDE_GROUPS.find((x) => x.prefixes.some((p) => slug === p || slug.startsWith(`${p}-`))) ?? OTHER_GROUP
+export const groupOf = (slug: string) => GUIDE_GROUPS.find((x) => x.prefixes.some((p) => slug === p || slug.startsWith(`${p}-`))) ?? OTHER_GROUP
 // トップに出す記事と、その続きの記事（slug の頭が同じもの。定期報告のやり方 → 忘れたとき・代行料金）→ 新しい順
 const homeRank = (slug: string) => { const i = HOME_GUIDES.findIndex((h) => slug === h.slug || slug.startsWith(`${h.slug}-`)); return i < 0 ? HOME_GUIDES.length : i }
 export const GUIDES_BY_GROUP = [...GUIDE_GROUPS, OTHER_GROUP]

@@ -17,7 +17,7 @@ import ToolScope from './ToolScope.astro'
 interface Props { slug: string }
 const item = TOOLS.find((t) => t.slug === Astro.props.slug) as ToolItem
 if (!item) throw new Error(`src/tools.ts に ${Astro.props.slug} がありません`)
-const description = `${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`
+const description = item.seoDescription ?? `${item.tagline}。${item.audience}向けの無料ツールです。入力した内容はこの画面の外に送りません。`
 // ほかの無料ツールは5件まで（試作が増えてもリンクだけのページにしない。残りは一覧へ）。
 // 同じ案内先のツール → 同じ業界（slug の頭）のツール → 一覧の並び の順に選ぶ。
 // 同じ題材のページどうしで内部リンクの固まりを作り、検索から来た人を同じ案内先（有料のサービス）へ寄せるため
@@ -57,11 +57,12 @@ const app = {
 }
 const relatedHref = item.related ? (item.related.href.startsWith('/') ? u(item.related.href) : item.related.href) : null
 ---
-<Base ogImage={`/og/tools-${item.slug}.png`} noindex={!!item.closed} title={item.name} description={description} breadcrumbs={[{ name: '無料ツール', path: '/tools/' }, { name: item.name, path: `/tools/${item.slug}/` }]} jsonLd={[app]}>
+<Base ogImage={`/og/tools-${item.slug}.png`} noindex={!!item.closed} title={item.seoTitle ?? item.name} description={description} breadcrumbs={[{ name: '無料ツール', path: '/tools/' }, { name: item.name, path: `/tools/${item.slug}/` }]} jsonLd={[app]}>
   <section class="section page tool-page">
     <div class="container narrow">
       <p class="eyebrow mono">Free tool</p>
-      <h1 class="page-title">{item.name}</h1>
+      <h1 class="page-title">{item.seoTitle ?? item.name}</h1>
+      {item.answer && <p><strong>{item.answer}</strong></p>}
       <p class="lead">{item.tagline}</p>
       <p class="muted small">{item.note ?? '無料・登録不要。入力した内容はこの画面の中だけで計算し、どこにも送りません。結果は参考の計算です。最終的な判断は、根拠の公的情報やお住まいの自治体の案内で確かめてください。'}</p>
       <ToolScope item={item} />
