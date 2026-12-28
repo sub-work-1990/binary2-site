@@ -1,6 +1,6 @@
 ---
 // フリーランス法の支払期日チェック。受領日と予定の支払日（または締め日・支払日）から、
-// 第4条の上限（受領日を1日目として60日目・締切制度は2か月以内の運用・再委託は元の支払期日から30日目）に収まるかを見る
+// 第4条の上限（受領日を1日目として60日目・締切制度は2か月以内の運用・再委託は元の支払期日から30日目との遅いほう）に収まるかを見る。計算は src/shiharaiKijitsu.ts
 import ToolFrame from '../../components/ToolFrame.astro'
 ---
 <ToolFrame slug="freelance-shiharai-kijitsu">
@@ -35,7 +35,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       <legend>再委託</legend>
       <label><input type="checkbox" id="fs-re" /> 元の発注者から受けた仕事を、このフリーランスに出している</label>
       <div id="fs-re-box" hidden>
-        <label class="tool-label" for="fs-origin">元の発注者との支払期日（実際に入金された日ではなく、決めた日）</label>
+        <label class="tool-label" for="fs-origin">元の発注者との支払期日（実際に入金された日ではなく、決めた日。分割なら最後の支払期日）</label>
         <input type="date" id="fs-origin" />
         <label><input type="checkbox" id="fs-shown" /> 発注のときに「再委託であること・元の発注者の名前・元の発注者からの支払期日」をフリーランスに明示した</label>
       </div>
@@ -56,44 +56,14 @@ import ToolFrame from '../../components/ToolFrame.astro'
 </style>
 
 <script>
-  const DAY = 86400_000
-  const LIMIT_DAYS = 60 // 第4条第1項：受領日から起算して60日（受領日を算入）
-  const RE_LIMIT_DAYS = 30 // 第4条第3項：元委託支払期日から起算して30日
-  const CYCLE_MONTHS = 2 // Q48：月単位の締切制度は「受領日から2か月以内」として運用
-  const LAST = 99 // 締め日・支払日の「末日」
+  import { parse, nth, cyclePay, limits, serviceCycleLimit, twoMonths, LIMIT_DAYS, RE_LIMIT_DAYS, LAST } from '../../shiharaiKijitsu'
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
-  const parse = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00Z') : null)
-  const add = (d: Date, n: number) => new Date(d.getTime() + n * DAY)
-  const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
-  // y年m月（0始まり、繰り上がり可）の day 日。末日や存在しない日はその月の末日にする
-  const dayOf = (y: number, m: number, day: number) => {
-    const first = new Date(Date.UTC(y, m, 1))
-    const yy = first.getUTCFullYear(), mm = first.getUTCMonth()
-    return new Date(Date.UTC(yy, mm, Math.min(day, lastDay(yy, mm))))
-  }
-  const nth = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / DAY) + 1
   const W = ['日', '月', '火', '水', '木', '金', '土']
   const fmt = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${W[d.getUTCDay()]}）`
   // 入力が境目にあるとき「判定しない」の箱（確かめ先つき。ToolFrame が用意する）
   const noJudge = (reason: string): string => (window as any).b2NoJudge(reason)
   const dayLabel = (n: number) => (n === LAST ? '末日' : `${n}日`)
-
-  // 受領日から「2か月以内」の最後の日：2か月後の同じ日の前日。同じ日が無い月（例：12月31日→2月）はその月の末日
-  function twoMonths(r: Date) {
-    const y = r.getUTCFullYear(), m = r.getUTCMonth() + CYCLE_MONTHS, d = r.getUTCDate()
-    const first = new Date(Date.UTC(y, m, 1))
-    if (d > lastDay(first.getUTCFullYear(), first.getUTCMonth())) return dayOf(y, m, LAST)
-    return add(new Date(Date.UTC(y, m, d)), -1)
-  }
-  // 締め日・支払日から、この受領日の分を払う日
-  function cyclePay(r: Date, close: number, months: number, payday: number) {
-    const y = r.getUTCFullYear(), m = r.getUTCMonth()
-    const thisClose = dayOf(y, m, close)
-    const closeMonth = r.getTime() <= thisClose.getTime() ? m : m + 1
-    const closeDate = dayOf(y, closeMonth, close)
-    return { closeDate, pay: dayOf(y, closeMonth + months, payday) }
-  }
 
   for (const id of ['fs-close', 'fs-payday']) {
     const sel = $<HTMLSelectElement>(id)
@@ -123,53 +93,54 @@ import ToolFrame from '../../components/ToolFrame.astro'
 
     let pay: Date | null
     let payNote = ''
+    let closeDate: Date | null = null
     if (cycle) {
       const close = +$<HTMLSelectElement>('fs-close').value
       const months = +$<HTMLSelectElement>('fs-month').value
       const payday = +$<HTMLSelectElement>('fs-payday').value
       const c = cyclePay(r, close, months, payday)
       pay = c.pay
+      closeDate = c.closeDate
       payNote = `（${dayLabel(close)}締めの ${fmt(c.closeDate)} 締め分）`
     } else {
       pay = parse($<HTMLInputElement>('fs-pay').value)
     }
-    if (re && shown && origin && origin.getTime() < r.getTime()) { out.innerHTML = '<p class="fs-ng">元の発注者との支払期日が受領日より前になっています。日付を見直してください。</p>'; return }
     if (pay && pay.getTime() < r.getTime()) { out.innerHTML = '<p class="fs-ng">支払日が受領日より前になっています。日付を見直してください。</p>'; return }
 
     const rows: string[] = []
-    let limit: Date
-    let deemed: Date
-    let rule: string
-    if (re && shown && origin) {
-      limit = add(origin, RE_LIMIT_DAYS - 1)
-      deemed = limit
-      rule = `再委託の特例：元の支払期日 ${fmt(origin)} を1日目として${RE_LIMIT_DAYS}日目まで（第4条第3項）`
-    } else {
-      const d60 = add(r, LIMIT_DAYS - 1)
-      limit = cycle ? new Date(Math.max(d60.getTime(), twoMonths(r).getTime())) : d60
-      deemed = d60
-      rule = cycle
-        ? `受領日を1日目として${LIMIT_DAYS}日目（${fmt(d60)}）。月単位の締切なので、受領日から2か月以内（${fmt(twoMonths(r))}まで）として運用（第4条第1項・Q48）`
-        : `受領日を1日目として${LIMIT_DAYS}日目まで（第4条第1項）`
-    }
+    const special = re && shown && origin
+    const { d60, d30, limit, byOrigin } = limits(r, cycle, special ? origin : null)
+    const generalRule = cycle
+      ? `受領日を1日目として${LIMIT_DAYS}日目（${fmt(d60)}）。月単位の締切なので、受領日から2か月以内（${fmt(twoMonths(r))}まで）として運用（第4条第1項・Q48）`
+      : `受領日を1日目として${LIMIT_DAYS}日目まで（第4条第1項）`
+    const rule = !special || !d30
+      ? generalRule
+      : byOrigin
+        ? `再委託の特例：元の支払期日 ${fmt(origin!)} を1日目として${RE_LIMIT_DAYS}日目まで（第4条第3項）`
+        : `${generalRule}。元の支払期日から${RE_LIMIT_DAYS}日目（${fmt(d30)}）のほうが早いときも、この期間の中で決めれば足ります`
     rows.push(`<tr><th>守る上限</th><td>${fmt(limit)}<br><span class="muted small">${rule}</span></td></tr>`)
     if (re && !shown) rows.push('<tr><th>再委託</th><td>3つの事項を明示していないので、再委託の特例（30日）は使えず、60日の決まりで見ています（Q55）。</td></tr>')
 
-    const special = re && shown && origin
     const deemArt = special ? '第4条第4項' : '第4条第2項'
     let verdict: string
     if (!pay) {
-      verdict = `<p class="fs-ng">支払期日を決めていないと、法律上は${special ? '元の支払期日' : '受領日'}（${fmt(special ? origin : r)}）が支払期日とみなされます（${deemArt}）。発注のときに支払期日を決めて明示してください。</p>`
+      verdict = special && origin!.getTime() < r.getTime()
+        ? noJudge('支払期日を決めていません。元の支払期日が受領日より前なので、法律上どの日が支払期日とみなされるかは、このツールでは決められません。発注のときに支払期日を決めて明示してください。')
+        : `<p class="fs-ng">支払期日を決めていないと、法律上は${special ? '元の支払期日' : '受領日'}（${fmt(special ? origin : r)}）が支払期日とみなされます（${deemArt}）。発注のときに支払期日を決めて明示してください。</p>`
     } else {
       rows.unshift(`<tr><th>予定の支払日</th><td>${fmt(pay)} ${payNote}<br><span class="muted small">受領日を1日目として${nth(r, pay)}日目</span></td></tr>`)
       // 60日目は過ぎているが2か月以内：月単位の締切なら問題にしない運用（Q48）なので、締切の取引かどうかが分かるまで決めない
-      const monthly = !cycle && !special && pay.getTime() > limit.getTime() && pay.getTime() <= twoMonths(r).getTime()
-      if (monthly) verdict = noJudge(`<strong>「月末締め・翌月末払い」のように締め日で払っているなら、上の「締め日と支払日で決めている」を選んで入れ直してください。</strong>1回だけの支払いなど、締め日のない取引なら上限を超えているので、支払日を早めてください。支払日は60日目（${fmt(limit)}）を${nth(limit, pay) - 1}日過ぎています。受領日から2か月以内なので、月単位の締切なら公正取引委員会は問題にしない運用です（Q48）。`)
+      const monthly = !cycle && pay.getTime() > limit.getTime() && pay.getTime() <= twoMonths(r).getTime()
+      if (monthly) verdict = noJudge(`<strong>「月末締め・翌月末払い」のように締め日で払っているなら、上の「締め日と支払日で決めている」を選んで入れ直してください。</strong>1回だけの支払いなど、締め日のない取引なら上限を超えているので、支払日を早めてください。支払日は60日目（${fmt(d60)}）を${nth(d60, pay) - 1}日過ぎています。受領日から2か月以内なので、月単位の締切なら公正取引委員会は問題にしない運用です（Q48）。`)
+      else if (closeDate && $<HTMLSelectElement>('fs-kind').value === 'service' && pay.getTime() > limit.getTime() && pay.getTime() <= serviceCycleLimit(closeDate).getTime())
+        verdict = noJudge(`受領日から数えると、上限（${fmt(limit)}）を${nth(limit, pay) - 1}日過ぎています。ただし、<strong>同じ種類の役務を続けて頼んでいて</strong>、①月単位の締切で払うことを前もって合意して発注の書面などに書き、②報酬の額か、単価などの算定方式も書いているなら、締切の末日（${fmt(closeDate)}）に提供を受けたものとして、そこから60日（2か月）以内の支払いが認められます。3つともそろっていなければ、支払日か締め日を早めてください。`)
       else verdict = pay.getTime() <= limit.getTime()
         ? `<p class="fs-ok">上限の内側です（上限まであと${nth(pay, limit) - 1}日）。</p><p class="muted small">上限の内側でも「できる限り短い期間内」に決める決まりです。今まで納品後すぐ払っていた取引を、上限いっぱいに遅らせるのは問題になります（Q49）。</p>`
-        : `<p class="fs-ng">上限を${nth(limit, pay) - 1}日超えています。</p><p>このままだと、法律上は <strong>${fmt(deemed)}</strong> が支払期日とみなされ、その日までに払わないと支払遅延になります（${deemArt}・第5項）。${cycle && !special ? '月単位の締切で2か月以内として見てもらえるのは締切の運用の範囲だけで、超えたときにみなされるのは60日目です。' : ''}支払日か締め日を早めてください。</p>`
+        : `<p class="fs-ng">上限を${nth(limit, pay) - 1}日超えています。</p><p>${special && !byOrigin
+          ? '支払日か締め日を早めてください。このままだと支払遅延になるおそれがあります（法律上どの日が支払期日とみなされるかは、窓口で確かめてください）。'
+          : `このままだと、法律上は <strong>${fmt(byOrigin ? limit : d60)}</strong> が支払期日とみなされ、その日までに払わないと支払遅延になります（${deemArt}・第5項）。${cycle && !special ? '月単位の締切で2か月以内として見てもらえるのは締切の運用の範囲だけで、超えたときにみなされるのは60日目です。' : ''}支払日か締め日を早めてください。`}</p>`
     }
-    out.innerHTML = `${verdict}<table>${rows.join('')}</table><p class="muted small">土日・祝日、金融機関の休みは考えていません。参考の計算です。個別の取引の当てはめは公正取引委員会・中小企業庁・厚生労働省の窓口で確かめてください。</p>`
+    out.innerHTML = `${verdict}<table>${rows.join('')}</table><p class="muted small">土日・祝日、金融機関の休みは考えていません。参考の計算です。個別の取引の当てはめは公正取引委員会・中小企業庁の窓口で確かめてください。</p>`
     ;(window as any).b2ToolUse?.()
   })
 </script>
