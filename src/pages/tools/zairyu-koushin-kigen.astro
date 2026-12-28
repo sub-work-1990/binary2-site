@@ -4,19 +4,21 @@
 // 満了日までに申請したときの特例期間の終わり（入管法21条4項・20条6項：処分の日か満了日から2月を経過する日の早いほう。
 // 期間は民法140条・143条で数える：満了日が月末なら2か月後の月末、2か月後に同じ日が無ければその月の末日）を出す
 import ToolFrame from '../../components/ToolFrame.astro'
+import { u } from '../../site'
 ---
 <ToolFrame slug="zairyu-koushin-kigen">
   <div class="zk-grid">
-    <label class="tool-label" for="zk-date">在留期限（在留カードの「在留期間（満了日）」の日付）</label>
+    <label class="tool-label" for="zk-date">在留期限（在留カードに書かれた、在留期間の満了日）</label>
     <input type="date" id="zk-date" />
 
     <label class="tool-label" for="zk-len">いまの在留期間の長さ</label>
-    <select id="zk-len">
+    <select id="zk-len" aria-describedby="zk-len-hint">
       <option value="long">6か月以上（1年・3年・5年など）</option>
       <option value="short">30日を超えて6か月未満（3か月など）</option>
       <option value="30">30日以下</option>
       <option value="unsure">分からない</option>
     </select>
+    <p class="muted small zk-hint" id="zk-len-hint">2026年6月14日以降に交付された在留カードには、長さが書かれていません。出入国在留管理庁の「在留カード等読取アプリケーション」（2026年8月19日以降の版）で読み取ると表示されます（<a href={u('/guides/zairyu-kigen-kanri/#new-card')} data-track="cta_click" data-label="tool_zairyu-koushin-kigen_hint_newcard">新しいカードの見方</a>）。</p>
 
     <fieldset class="zk-box">
       <legend>更新の申請</legend>
@@ -29,12 +31,14 @@ import ToolFrame from '../../components/ToolFrame.astro'
     </fieldset>
   </div>
   <button type="button" class="btn btn-primary btn-sm" id="zk-calc">日付を出す</button>
+  <template id="zk-hiyou"><p>この日が近づいたらメールで知らせてほしいときは、<a href={u('/lab/zairyu-reminder/')} data-track="cta_click" data-label="tool_zairyu-koushin-kigen_result_reminder">在留期限リマインダー</a>（スタッフ2人まで無料）で、期限の90日前から担当者に届きます。</p><p>更新にかかる費用は、<a href={u('/tools/zairyu-koushin-tesuryo/')} data-track="cta_click" data-label="tool_zairyu-koushin-kigen_result_tesuryo">在留期間更新の手数料の計算（2026年10月からの額）</a>で、人数分の合計を出せます。</p></template>
   <div id="zk-result" class="tool-result" aria-live="polite"></div>
 </ToolFrame>
 
 <style>
   .zk-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
   .zk-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; }
+  .zk-hint { margin: 0; }
   .zk-sub { display: grid; gap: 0.5rem; }
   .zk-sub[hidden] { display: none; }
   .zk-box legend { font-weight: 600; padding: 0 0.25rem; }
@@ -72,6 +76,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     if (d.getUTCDate() === lastDay(y, m)) return new Date(Date.UTC(y, m + TOKUREI_MONTHS + 1, 0))
     return shift(d, TOKUREI_MONTHS)
   }
+  const hiyou = $('zk-hiyou').innerHTML
   const days = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY)
 
   document.querySelectorAll<HTMLInputElement>('input[name="zk-app"]').forEach((el) =>
@@ -93,7 +98,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
     if (a && a.getTime() > t.getTime()) { out.innerHTML = '<p class="zk-ng">申請した日が今日より後になっています。まだ申請していないときは「まだしていない」を選んでください。</p>'; return }
 
     if (len === 'unsure') {
-      out.innerHTML = noJudge(`在留期間の長さが分からないと、申請を出せる時期と、特例期間の対象になるか（30日以下の人は対象外）を決められません。在留カードの「在留期間」の欄を見て、選び直してください。どの長さでも、更新の申請は満了日（${fmt(d)}）までに出します。${days(t, d) < 0 && !applied ? `もう${-days(t, d)}日過ぎているので、すぐに相談してください。` : ''}${a && a.getTime() > d.getTime() ? `申請した日（${fmt(a)}）が満了日より後です。満了日を過ぎてからの申請は特例期間に当たらないので、すぐに相談してください。` : ''}`)
+      out.innerHTML = noJudge(`在留期間の長さが分からないと、申請を出せる時期と、特例期間の対象になるか（30日以下の人は対象外）を決められません。在留カードの「在留期間」の欄（1年・3年など）を見て、選び直してください。書かれていない新しいカードなら、出入国在留管理庁の読取アプリで確かめられます。どの長さでも、更新の申請は満了日（${fmt(d)}）までに出します。${days(t, d) < 0 && !applied ? `もう${-days(t, d)}日過ぎているので、すぐに相談してください。` : ''}${a && a.getTime() > d.getTime() ? `申請した日（${fmt(a)}）が満了日より後です。満了日を過ぎてからの申請は特例期間に当たらないので、すぐに相談してください。` : ''}`)
       ;(window as any).b2ToolUse?.()
       return
     }
@@ -140,7 +145,9 @@ import ToolFrame from '../../components/ToolFrame.astro'
       }
     }
 
-    out.innerHTML = `${msgs.join('')}<table>${rows.join('')}</table><p class="muted small">土日・祝日は考えていません。参考の計算です。個別の当てはめ（許可の見込みや必要な書類）は、管轄の地方出入国在留管理官署や行政書士などの専門家に確かめてください。</p>`
+    // 期限を過ぎて未申請・満了日のあとに申請・特例期間も過ぎた人は、先に入管への相談。費用や知らせの案内は出さない
+    const late = a ? a.getTime() > d.getTime() || days(t, end) < 0 : days(t, d) < 0
+    out.innerHTML = `${msgs.join('')}<table>${rows.join('')}</table><p class="muted small">土日・祝日は考えていません。参考の計算です。個別の当てはめ（許可の見込みや必要な書類）は、管轄の地方出入国在留管理官署や行政書士などの専門家に確かめてください。</p>${late ? '' : hiyou}`
     ;(window as any).b2ToolUse?.()
   })
 </script>

@@ -85,6 +85,7 @@ const faqs = [
   <ul>
     <li><strong>2026年9月30日までに受け付けられた申請</strong>は、許可が10月以降になっても前の額（窓口{yen(OLD)}）です。</li>
     <li>生活に困窮し、人道上の配慮が要ると認められた人は、更新の手数料が1万円になる措置があります。オンラインでは使えず、窓口での申請が必要です。</li>
+    <li>マイナンバーカードと一体の「特定在留カード」も申し込むときは、交付の手数料が別にかかります（合計2,700円。市区町村の窓口で申し込み、カードを直送で受け取ると3,400円。無料になる場合もあります。2026年12月29日確認）。</li>
     <li>永住許可は20万円になりました。会社の更新の予算とは分けて考えてください。</li>
   </ul>
 
@@ -96,6 +97,7 @@ const faqs = [
       {heads.map((h) => <tr><td>{h.n}人</td><td>{yen(h.counter)}</td><td>{yen(h.online)}</td><td>{yen(h.agent)}</td></tr>)}
     </table>
   </div>
+  <p>1年の人と3年の人が混ざっているときや、代行の見積もりの額が分かっているときは、無料の<a href={u('/tools/zairyu-koushin-tesuryo/')} data-track="cta_click" data-label="guide_zairyu-koushin-hiyou_body_tesuryo">在留期間更新の手数料の計算</a>に人数を入れると、合計と会社の負担の額が出ます。</p>
   <p>1年の許可が続く人は、この額が<strong>毎年</strong>かかります。同じ人が5年働くとして、許可の出方で比べると次のとおりです。</p>
   <div class="tool-scroll">
     <table class="guide-table">
@@ -151,7 +153,7 @@ const faqs = [
   <p class="muted small">一般的な例です。金額と対象は自社に合わせてください。就業規則や賃金規程に入れるとき、手当として払うときは、社会保険労務士に確かめると安心です。オンラインの申請では、決済の案内は利用者登録をしたメールアドレスに届きます。本人が登録したなら本人に届くので、「本人が払って会社が精算する」形が回しやすくなります。</p>
 
   <h2>5. 1年の予算の立て方：在留期限の台帳に2列足す</h2>
-  <p>在留期限の一覧があるなら、「前回の期間」と「更新の費用の見込み」の2列を足すだけで、年度の予算になります。2027年4月〜2028年3月に満了日が来る4人の例です（オンライン、代行なし）。</p>
+  <p>在留期限の一覧があるなら、「前回の期間」と「更新の費用の見込み」の2列を足すだけで、年度の予算になります。2026年6月14日以降に交付された在留カードには「1年」「3年」が書かれていないので、「前回の期間」は<a href={u('/guides/zairyu-kigen-kanri/#new-card')} data-track="cta_click" data-label="guide_zairyu-koushin-hiyou_body_newcard">読取アプリで確かめて</a>書きます。2027年4月〜2028年3月に満了日が来る4人の例です（オンライン、代行なし）。</p>
   <div class="tool-scroll">
     <table class="guide-table">
       <tr><th>スタッフ</th><th>在留期限</th><th>前回</th><th>前回と同じなら</th><th>長い期間が出たら</th></tr>
@@ -189,6 +191,7 @@ const faqs = [
     <li><a href="https://www.moj.go.jp/isa/01_00644.html" rel="noopener">出入国在留管理庁「令和8年10月1日付け在留許可手数料の額の改定等について」</a>（納める人・いつの申請から）</li>
     <li><a href="https://www.moj.go.jp/isa/content/001469200.pdf" rel="noopener">出入国在留管理庁 手数料の改定のリーフレット（PDF）</a>（窓口とオンラインの額）</li>
     <li><a href="https://www.moj.go.jp/isa/11_00107.html" rel="noopener">出入国在留管理庁「オンライン申請における手数料額及び手数料納付方法について」</a>（決済手数料・払い方）</li>
+    <li><a href="https://www.moj.go.jp/isa/content/001464468.pdf" rel="noopener">出入国在留管理庁 特定在留カードの交付の手数料（PDF）</a>（2026年12月29日確認）</li>
     <li><a href="https://www.soumu.go.jp/main_content/001021147.pdf" rel="noopener">総務省 行政書士法の一部を改正する法律案（PDF）</a>（第19条。2026年1月1日施行）</li>
     <li><a href="https://www.moj.go.jp/isa/10_00273.html" rel="noopener">出入国在留管理庁 手数料の減額措置・免除措置の案内</a></li>
     <li><a href="https://www.moj.go.jp/isa/applications/online/10_00112.html" rel="noopener">出入国在留管理庁 オンライン申請（外国人本人の方）</a>・<a href="https://www.moj.go.jp/isa/applications/online/10_00114.html" rel="noopener">同（所属機関の職員の方）</a></li>
