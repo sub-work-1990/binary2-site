@@ -20,6 +20,7 @@ export interface LabItem {
   plan: string // 料金（有料プランの申し込みを受け付けるまでは必ず「予定」と書く）
   basis: { label: string; url: string }[] // 根拠の法律・公的情報（無ければ空）
   startedAt: string // 計測の開始日（YYYY-MM-DD）
+  updatedAt?: string // 中身を大きく直した日（YYYY-MM-DD）。sitemap の lastmod に出る
   kind?: 'service' | 'idea' // service＝作ってあり公開準備中（トップのサービス一覧から来る）、idea＝アイデア段階（既定）
   // 本体が公開されて登録できるサービスだけに入れる。url は末尾の / なし。free は無料プランでできる量（本体の料金表と同じにする）。
   // paid は有料プランの申し込み：open＝受付中、soon＝準備中（料金は予定）。tools の scripts/launch/modes.json の live／free に合わせる
