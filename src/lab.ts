@@ -30,6 +30,18 @@ export interface LabItem {
   // 検索向けの題名（<title> の先頭）。人が検索する言葉（「民泊 定期報告」など）を前に置く。無ければ「名前（準備中）」
   // ページの見出し（h1）は name のまま。準備中であることは説明文（description）と本文で必ず伝える
   seoTitle?: string
+  // 検索結果の説明文。無ければ tagline・audience・plan から作る。answer（検索した人が最初に知りたいこと）から始める
+  seoDescription?: string
+  // 先頭のすぐ下に出す「そのまま使える例文」（LabExamples.astro）。easy は {漢字|かんじ} でふりがなを付ける。
+  // free は、このサービスを使わなくても公的な無料の素材などで足りる場面の案内
+  examples?: {
+    title: string
+    lead: string
+    rows: { ja: string; easy: string; en: string; vi: string }[]
+    note: string
+    cta: string
+    free: { title: string; rows: { want: string; use: string; link?: { href: string; label: string } }[] }
+  }
   // よくある質問（ページの下と FAQPage の構造化データに出す）。「いつから」「料金」「だれ向け」は自動で足すので、
   // ここにはその業務の質問だけを書く（根拠の basis に書いてある事実の範囲で。法律の判断を言い切らない）
   // link は答えの下に出すサイト内のリンク（構造化データには入れない）
