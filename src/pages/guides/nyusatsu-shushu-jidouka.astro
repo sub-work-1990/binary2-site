@@ -1,0 +1,155 @@
+---
+// 読みもの（購入検討者向け・振り替え）：入札情報の収集を自動にする方法。スプレッドシートの関数1行と、公式の検索API＋Apps Script の毎朝メール。
+// コードは src/snippets/nyusatsu-shinchaku.gs.txt（ページに出す文と試す文を同じにするため別ファイル）。直したら、見本の応答で動かし直す。
+// APIの仕様は「検索API ガイド V1.1」、Google の上限・トリガーは公式の説明（2026-12-29 確認）。
+import GuideFrame from '../../components/GuideFrame.astro'
+import code from '../../snippets/nyusatsu-shinchaku.gs.txt?raw'
+import { u } from '../../site'
+
+const CHECKED_AT = '2026年12月29日'
+const faqs = [
+  { q: 'プログラミングの経験がなくても設定できますか？', a: 'コードを貼って、探す言葉と都道府県の番号を書き換えるだけの形にしています。それでも難しければ、スプレッドシートの関数1行で一覧を作る方法か、発注機関のメール配信から始めてください。' },
+  { q: '入札のサイトを自動で巡回して集めてもよいですか？', a: 'サイトの利用規約や、自動の巡回を断る設定（robots.txt）で認められていないことがあります。この記事では、公式に用意されたRSSと検索APIだけを使っています。それ以外のサイトを自動で読むときは、先に規約と運営者の案内を確かめてください。' },
+  { q: '自動にすれば、見落としはなくなりますか？', a: 'なくなりません。官公需情報ポータルサイトは、すべての入札情報を網羅しているわけではないと案内されています。よく参加する機関のページやメール配信と組み合わせてください。' },
+]
+---
+<GuideFrame slug="nyusatsu-shushu-jidouka" faqs={faqs}>
+  <p>国や自治体の入札情報は、<strong>「探す」と「新着だけを知らせる」までなら、費用をかけずに自動にできます</strong>。使うのは、中小企業庁の<a href="https://www.kkj.go.jp/" rel="noopener">官公需情報ポータルサイト</a>と、Googleスプレッドシートの2つです。自動にしにくいのは、そのあとの「自社に合うかを選ぶ」「公告を読む」です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>やり方</th><th>自動になること</th><th>設定の手間（目安）</th><th>費用</th></tr>
+      <tr><td><a href="#sheet">① 関数1行で一覧にする</a></td><td>探す。開くと一覧が並ぶ（知らせは来ない）</td><td>10分</td><td>0円</td></tr>
+      <tr><td><a href="#mail">② 新着だけを毎朝メールで受け取る</a></td><td>探す・前の日までの分を除く・知らせる・表に残す</td><td>30分</td><td>0円</td></tr>
+      <tr><td><a href="#kikan">③ 発注機関のメール配信</a></td><td>その機関の新着を知らせる（すぐ届くか月に数回かは、機関による）</td><td>1機関5分</td><td>0円</td></tr>
+      <tr><td><a href="#yuryo">④ 有料のサービス</a></td><td>①〜③に加え、サービスによって落札の結果や、AIでの選別・要約</td><td>短い</td><td>月千円ほど〜数万円</td></tr>
+    </table>
+  </div>
+  <p>迷ったら②と③の組み合わせです。よく参加する機関は③で直接、それ以外は②で広く拾えます。どちらも抜けることがあるので、応札したい機関のページは、曜日を決めて直接も見てください。</p>
+  <p class="muted small">お断り：この記事を書いているメルーソフトも、有料のサービス「入札アラートAI」を準備していて、記事の中と最後に案内があります。①〜③は、当社のサービスを使わずにできます。</p>
+
+  <h2>始める前に：探す言葉を決める</h2>
+  <p>自動にしても、言葉が合っていなければ届きません。先に官公需情報ポータルサイトで検索して、次の3つを決めます。</p>
+  <ul>
+    <li><strong>発注する側の言葉</strong>：過去に応札したい案件の公告を2〜3件開き、件名の言葉を拾います（例：「Web制作」ではなく「ホームページ」「ウェブサイト」）。</li>
+    <li><strong>地域</strong>：通える・納品できる都道府県。</li>
+    <li><strong>種類</strong>：物品・工事・役務のどれか。</li>
+  </ul>
+  <p>検索の結果が<strong>1日に10件を超えるなら、言葉か地域を絞ります</strong>（件数は目安です）。毎朝見きれない量だと、読まなくなります。</p>
+
+  <h2 id="sheet">① スプレッドシートの関数1行で一覧にする</h2>
+  <ol>
+    <li>官公需情報ポータルサイトで、決めた条件で検索します。</li>
+    <li>検索結果のRSSのボタンを押し、開いたページのアドレスをコピーします。<strong>条件を変えたら、検索し直してから</strong>押します。</li>
+    <li>新しいGoogleスプレッドシートのA1に、次の1行を入れます。</li>
+  </ol>
+  <pre class="guide-mail">=IMPORTFEED("ここにコピーしたアドレス", "items", TRUE)</pre>
+  <ol start="4">
+    <li>外部のデータの取り込みを許可するかを聞かれたら、許可します。件名・リンク・日付などの一覧が並びます。</li>
+    <li>条件が複数あるときは、シートを分けて1つずつ入れます。</li>
+  </ol>
+  <p>注意は2つです。</p>
+  <ul>
+    <li><strong>知らせは来ません</strong>。自分で開いて見る表です。前に見た案件との区別も付きません。</li>
+    <li>公式の手順書では、RSSで届くのは<strong>検索結果の1ページ目の分</strong>と読めます。件数の多い条件は、地域や種類で分けます。</li>
+  </ul>
+
+  <h2 id="mail">② 新着だけを毎朝メールで受け取る（コードつき）</h2>
+  <p>官公需情報ポータルサイトには、プログラムから検索できる<strong>公式の検索API</strong>があります。利用者の登録や鍵は、今のガイドでは要りません。Googleスプレッドシートに付いている「Apps Script」から毎朝呼び出し、前に届いた案件を除いて、新しいものだけをメールにします。パソコンの電源が切れていても動きます。</p>
+  <h3>設定の手順</h3>
+  <ol>
+    <li>新しいGoogleスプレッドシートを作り、メニューの「拡張機能」→「Apps Script」を開きます。</li>
+    <li>最初から入っている文字をすべて消し、下のコードを貼ります。</li>
+    <li>上の5行（探す言葉・都道府県・種類・日数・送り先）を自社に合わせて書き換え、保存します。種類は、最初は空のままをすすめます。</li>
+    <li>「実行」を押します。初回はGoogleの許可の画面が出ます。自分で貼ったコードなので「確認されていないアプリ」と出ることがあります。許可を求められる内容（スプレッドシート・外部との通信・自分の名前でのメール送信）を読んでから進めてください。</li>
+    <li>メールが届き、スプレッドシートに「案件」のシートができたら成功です。初回は、さかのぼった日数の分がまとめて届きます。</li>
+    <li>左の時計の印「トリガー」→「トリガーを追加」で、関数は checkNyusatsu、イベントのソースは「時間主導型」、「日付ベースのタイマー」、時刻は「午前6時〜7時」などを選んで保存します。</li>
+  </ol>
+  <p><button type="button" class="btn btn-primary btn-sm" id="gs-copy">コードをコピー</button></p>
+  <pre class="guide-mail" id="gs-code" style="max-height:420px;overflow:auto;font-size:.78rem;word-break:break-word">{code}</pre>
+  <p class="muted small">検索APIのガイド（V1.1）にある項目の名前に合わせて書き、見本の応答を使って「新着だけが届く・同じ案件は2度届かない・エラーで止まる」ことを{CHECKED_AT}に確かめました。<strong>Googleの画面から実際の検索APIにつないだ確認は、当社ではまだしていません</strong>。ガイドにあるアドレスは http:// で始まるので、つながらないときはコードの https:// を http:// に替えて試してください。手順4で必ず一度動かしてから、毎朝の設定をしてください。コードは自由に直して使えますが、動作の保証はできません。</p>
+
+  <h3>書き換えの例</h3>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>探したいもの</th><th>QUERY</th><th>LG_CODE</th><th>CATEGORY</th></tr>
+      <tr><td>大阪府・兵庫県の清掃の仕事</td><td>清掃</td><td>27,28</td><td>3</td></tr>
+      <tr><td>愛知県の印刷物（封筒かパンフレット）</td><td>封筒 OR パンフレット</td><td>23</td><td>空（''）</td></tr>
+      <tr><td>福岡県の防水か塗装の工事</td><td>防水 OR 塗装</td><td>40</td><td>2</td></tr>
+      <tr><td>全国の翻訳。機械の保守は除く</td><td>翻訳 ANDNOT 保守</td><td>空（''）</td><td>3</td></tr>
+    </table>
+  </div>
+  <p class="muted small">都道府県の番号は、北海道が01、沖縄県が47の、2けたの番号です（1けた目の0も書きます）。印刷は、機関によって物品にも役務にも分けられることがあるので、種類を空にしています。AND・OR・ANDNOT が混ざるときは、( ) でくくると順番がはっきりします。</p>
+  <p><strong>絞りすぎに注意</strong>：検索APIのガイドでは、種類や都道府県の情報が無い案件もあるとされています。種類や地域で絞ると、そうした案件が出ないことがあります。件数が見きれるうちは、種類は空にしておくのが安全です。</p>
+
+  <h3>なぜ「昨日の分だけ」にしないのか</h3>
+  <p>公告が出た日と、ポータルサイトに載る日はずれることがあります。昨日の公告だけを調べると、<strong>遅れて載った案件が抜けます</strong>。そこで毎回14日前まで調べ、前に届いた番号を除いています。それより遅れて載った案件は拾えません。「案件」のシートのA列は、この見分けに使うので消さないでください。件数が少なければ、日数を30に延ばしても構いません。</p>
+
+  <h3>届かない・止まったとき</h3>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>起きたこと</th><th>見るところ</th></tr>
+      <tr><td>何日もメールが来ない</td><td>シートの右上の「最後に調べた日時」。日付が今日で【注意】の文が無ければ、動いていて新着が無いだけです。言葉を増やすか、種類・地域の絞り込みを外します。古い日付なら止まっています</td></tr>
+      <tr><td>Googleから「Summary of failures for Apps Script」という題のメールが来た</td><td>その日の実行が失敗しています。サイトの一時的な停止なら、翌日の実行が14日前までさかのぼるので追いつきます。続くときは「実行」を押して、出た文を読みます</td></tr>
+      <tr><td>「検索できませんでした」と出る</td><td>後ろに付く英語の文。「Only one Kana character…」は、ひらがな・カタカナ1文字だけで検索したときの文です。「internal error」はサイト側の不具合なので、時間をおきます。OR などの前後の半角の空白も確かめます</td></tr>
+      <tr><td>関係のない案件が多い</td><td>ANDNOT で除く言葉を足すか、地域・種類を絞ります</td></tr>
+      <tr><td>メールか、シートの右上に「1,000件までしか」と出た</td><td>1回に受け取れる上限です。条件を絞るか、日数を短くします</td></tr>
+    </table>
+  </div>
+  <p class="muted small">無料のGoogleアカウントの上限は、メールの宛先が1日100件、外部との通信が1日20,000回などです（{CHECKED_AT}確認、変わることがあります）。1日1回の実行なら十分に収まります。時刻は、選んだ1時間の中のどこかになります。ポータルサイトに負担をかけないよう、数分おきの実行はしないでください。</p>
+
+  <h2 id="kikan">③ よく参加する機関は、メール配信を直接受け取る</h2>
+  <p>官公需情報ポータルサイトは、すべての入札情報を網羅しているわけではありません。よく参加する機関に公式のメール配信があれば、必ず登録します。</p>
+  <ul>
+    <li>国の機関の例：<a href="https://www.cao.go.jp/chotatsu/merumaga/boshu.html" rel="noopener">内閣府</a>・<a href="https://lfb.mof.go.jp/kinki/file/soumu/pagekinkihp008000023.html" rel="noopener">近畿財務局</a>の調達情報メールマガジン。内閣府は掲載があったとき、近畿財務局は毎月7日・17日・27日の配信です。月3回の配信だけだと、届いたときに締切が近いことがあります</li>
+    <li>自治体：「自治体の名前 入札 メール配信」で検索します。無い自治体は、入札・契約のページを曜日を決めて直接見ます。</li>
+    <li>届いたメールは、Gmailのフィルタで「入札」のラベルにまとめると、②のメールと同じ場所で見られます。</li>
+  </ul>
+
+  <h2>自動にした後も、人がすること</h2>
+  <ol>
+    <li><strong>公告の原文を開く</strong>：参加の申し込みの締切は、入札の日より前のことがあります。上の表の「入札開始日」は、申し込みの締切ではありません。日付が空のものもあります。</li>
+    <li><strong>応札を決めた案件は、公告のページを見直す</strong>：②は、1度届けた案件の訂正・日程の変更・取り消しを知らせません。申し込みの前と入札の前に、もう一度開きます。</li>
+    <li><strong>参加の条件を見る</strong>：資格の種類・等級・地域・実績。</li>
+    <li><strong>見送った理由を残す</strong>：「案件」のシートの右の空いた列（K列から）に「応札・見送り・理由」を書きます。同じ理由が続いたら、探す言葉を直す合図です。</li>
+  </ol>
+  <p>国の一般競争入札の公告は、原則として入札の日の10日前までです。これより短い案件もあり、自治体の期間は団体ごとに違います。届いた日のうちに開くかどうかを決めておくと、見積もりの時間が残ります。</p>
+
+  <h2 id="yuryo">④ 有料のサービスに替える目安</h2>
+  <p>②を1か月動かすと、「案件」のシートに自社の数字がたまります。次のどれかに当たったら、有料を比べる時期です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>1か月後の様子</th><th>考え方</th></tr>
+      <tr><td>届くのは月数件で、見きれている</td><td>②と③のままで足ります</td></tr>
+      <tr><td>届くうち、開いて読む価値があるのは1〜2割</td><td>まず ANDNOT と種類で絞ります。言葉だけでは減らせなければ、内容で選ぶサービスが候補です</td></tr>
+      <tr><td>公告や仕様書を読む時間が、月に数時間かかる</td><td>要約まで付くサービスが候補です。浮く時間と料金を比べます</td></tr>
+      <tr><td>過去の落札の金額を見て値付けしたい</td><td>落札の結果を検索できるサービスが候補です。②のコードでは集めていません</td></tr>
+      <tr><td>直接見ていた機関の案件が、②に出てこない</td><td>その機関が対象に入っているサービスかを、試用で確かめます</td></tr>
+    </table>
+  </div>
+  <p>料金と、元が取れる応札の件数の計算は<a href={u('/guides/nyusatsu-service-ryokin/')}>入札情報サービスの料金比較</a>にまとめています。</p>
+  <p>メルーソフトの<a href={u('/lab/nyusatsu-alert/')} data-track="cta_click" data-label="guide_nyusatsu-shushu-jidouka_inline">入札アラートAI（準備中）</a>も、②と同じ官公需情報ポータルサイトの案件を使います。<strong>届く案件の範囲は②と変わりません</strong>。違いは、会社のプロフィールに合うものをAIが選び、公告の要約をつけるところです。言葉での絞り込みで足りている方には要りません。</p>
+
+  <h2>よくある質問</h2>
+  {faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
+
+  <h2>参加資格の期限も、同じ表で見張る</h2>
+  <p>案件が届いても、入札参加資格が切れていると参加できません。期限の考え方と表の作り方は<a href={u('/guides/nyusatsu-shikaku-koushin/')}>入札参加資格の更新と期限の管理</a>へ。作る手間を省きたい方向けの<a href={u('/templates/#nyusatsu-shikaku')} data-track="cta_click" data-label="guide_nyusatsu-shushu-jidouka_templates">Excelの管理表（有料）</a>もあります。</p>
+
+  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li>中小企業庁 官公需情報ポータルサイト：<a href="https://www.kkj.go.jp/doc/ja/api_guide.pdf" rel="noopener">検索API ガイド V1.1（PDF）</a>・<a href="https://www.kkj.go.jp/doc/ja/rss_manual_v2.pdf" rel="noopener">RSSの登録の手順書（PDF）</a>。APIを使うときは、同サイトの利用規約に従ってください</li>
+    <li><a href="https://mirasapo-plus.go.jp/hint/1954/" rel="noopener">ミラサポplus（中小企業庁）官公需への参加の解説</a>（網羅していないこと・公告は原則10日前）</li>
+    <li>Google 公式の説明：<a href="https://support.google.com/docs/answer/3093337" rel="noopener">IMPORTFEED</a>・<a href="https://support.google.com/docs/answer/12188454?hl=ja" rel="noopener">取り込みの許可</a>・<a href="https://developers.google.com/apps-script/guides/services/quotas?hl=ja" rel="noopener">Apps Script の上限</a>・<a href="https://developers.google.com/apps-script/managing_triggers_programmatically?hl=ja" rel="noopener">トリガー</a></li>
+  </ul>
+</GuideFrame>
+<script>
+  const btn = document.getElementById('gs-copy') as HTMLButtonElement
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('gs-code')!.textContent!)
+      btn.textContent = 'コピーしました'
+    } catch {
+      btn.textContent = 'コピーできませんでした。下の枠の中を選んでコピーしてください'
+    }
+  })
+</script>
