@@ -32,12 +32,15 @@ export interface LabItem {
   seoTitle?: string
   // 検索結果の説明文。無ければ tagline・audience・plan から作る。answer（検索した人が最初に知りたいこと）から始める
   seoDescription?: string
-  // 先頭のすぐ下に出す「そのまま使える例文」（LabExamples.astro）。easy は {漢字|かんじ} でふりがなを付ける。
+  // 先頭のすぐ下に出す「そのまま使える例文」（LabExamples.astro）。easy（やさしい日本語。無くてもよい）は {漢字|かんじ} でふりがなを付ける。
+  // tr は訳。copy を true にすると、言語ごとに全部の例文をまとめてコピーするボタンを出す
   // free は、このサービスを使わなくても公的な無料の素材などで足りる場面の案内
   examples?: {
     title: string
     lead: string
-    rows: { ja: string; easy: string; en: string; vi: string }[]
+    jaLabel: string // 日本語の行の見出し（「元の貼り紙」「日本語」など）
+    copy?: boolean
+    rows: { ja: string; easy?: string; tr: { lang: string; label: string; text: string }[] }[]
     note: string
     cta: string
     free: { title: string; rows: { want: string; use: string; link?: { href: string; label: string } }[] }
