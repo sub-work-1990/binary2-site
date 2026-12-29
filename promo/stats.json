@@ -274,6 +274,31 @@
         "followers": 0,
         "profile_views_24h": 7
       }
+    },
+    "2026-12-29": {
+      "x": {
+        "status": "ok",
+        "posts_tracked": 25,
+        "views": 30,
+        "likes": 0,
+        "replies": 1,
+        "reposts": 0,
+        "quotes": 0,
+        "followers": 0,
+        "following": 0,
+        "total_posts": 25
+      },
+      "threads": {
+        "status": "ok",
+        "posts_tracked": 28,
+        "views": 30,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "followers": 0,
+        "profile_views_24h": 4
+      }
     }
   },
   "posts": {
@@ -469,6 +494,14 @@
         "replies": 0,
         "reposts": 0,
         "quotes": 0
+      },
+      "2137765498599170387": {
+        "at": "2026-12-29T04:19:47.000Z",
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
       }
     },
     "threads": {
@@ -650,7 +683,7 @@
       },
       "18138880651665564": {
         "at": "2026-12-28T02:18:25+0000",
-        "views": 0,
+        "views": 2,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -658,7 +691,7 @@
       },
       "18126293867007026": {
         "at": "2026-12-28T02:29:01+0000",
-        "views": 0,
+        "views": 1,
         "likes": 0,
         "replies": 0,
         "reposts": 0,
@@ -666,6 +699,30 @@
       },
       "18142461424656312": {
         "at": "2026-12-28T02:39:36+0000",
+        "views": 1,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "18110577086364074": {
+        "at": "2026-12-29T04:20:21+0000",
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "18422523274095946": {
+        "at": "2026-12-29T04:30:57+0000",
+        "views": 0,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0
+      },
+      "17950667595381897": {
+        "at": "2026-12-29T04:41:35+0000",
         "views": 0,
         "likes": 0,
         "replies": 0,
