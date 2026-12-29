@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro'
 import PreSignup from '../../components/PreSignup.astro'
 import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
 import CoCreateNote from '../../components/CoCreateNote.astro'
+import LabExamples from '../../components/LabExamples.astro'
 import EmbedNote from '../../components/EmbedNote.astro'
 import { LAB, labFaqs, labBadge, type LabItem } from '../../lab'
 import { areaOf } from '../../areas'
@@ -32,9 +33,9 @@ const hasArt = existsSync(join(process.cwd(), 'public', art))
 const live = item.live
 // 検索向け：題名は人が検索する言葉を先に（seoTitle）。準備中であることは説明文の先頭近くで伝える
 const title = item.seoTitle ? `${item.seoTitle}｜${item.name}` : live ? item.name : `${item.name}（準備中）`
-const description = live
+const description = item.seoDescription ?? (live
   ? `${item.tagline}。${item.audience}向けのサービスで、メールアドレスだけの登録で無料で使えます。料金：${item.plan}`
-  : `${item.tagline}。${item.audience}向けに準備中のサービスで、事前登録を受け付けています。料金：${item.plan}`
+  : `${item.tagline}。${item.audience}向けに準備中のサービスで、事前登録を受け付けています。料金：${item.plan}`)
 const faqs = labFaqs(item)
 // 先行版の申し込みがあるページは、事前登録のかわりに先行版の申し込みを出す（ops#141）
 const early = item.earlyAccess
@@ -45,7 +46,7 @@ const service = {
   '@type': 'Service',
   name: item.name,
   description: item.tagline,
-  serviceType: item.seoTitle ?? item.tagline,
+  serviceType: item.examples ? item.tagline : (item.seoTitle ?? item.tagline),
   audience: { '@type': 'Audience', audienceType: item.audience },
   areaServed: { '@type': 'Country', name: 'JP' },
   provider: { '@id': ORG_ID },
@@ -75,6 +76,8 @@ const service = {
       {item.image && <figure class="lab-figure"><img class="lab-shot" src={u(item.image)} alt={live ? `${item.name} の画面` : `${item.name} の画面イメージ（開発中）`} width="960" height="600" /><figcaption class="muted small">{live ? '画面の例です。' : '開発中の画面です。公開までに変わることがあり、まだご利用いただけません。'}</figcaption></figure>}
     </div>
   </section>
+
+  {item.examples && <LabExamples item={item} />}
 
   {item.points && (
     <section id="points" class="section section-alt">

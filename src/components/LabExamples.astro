@@ -1,0 +1,48 @@
+---
+// サービスの紹介ページの先頭のすぐ下に出す、そのまま使える例文と「無料の素材で足りるとき」の案内。中身は src/data/lab/<slug>.ts の examples
+import type { LabItem } from '../lab'
+interface Props { item: LabItem }
+const { item } = Astro.props
+const ex = item.examples!
+// {漢字|かんじ} を <ruby> にするため、ふりがなの付く所と付かない所に分ける
+const ruby = (s: string) => s.split(/(\{[^|{}]+\|[^|{}]+\})/).filter(Boolean).map((part) => {
+  const m = part.match(/^\{([^|]+)\|([^}]+)\}$/)
+  return m ? { base: m[1], rt: m[2] } : { base: part, rt: '' }
+})
+---
+<section id="examples" class="section section-alt">
+  <div class="container narrow">
+    <p class="eyebrow mono">Examples</p>
+    <h2>{ex.title}</h2>
+    <p class="muted">{ex.lead}</p>
+    <ol class="lab-ex">
+      {ex.rows.map((r) => (
+        <li>
+          <h3><span class="muted small">元の貼り紙</span>{r.ja}</h3>
+          <p class="lab-ex-easy">{ruby(r.easy).map((p) => (p.rt ? <ruby>{p.base}<rp>（</rp><rt>{p.rt}</rt><rp>）</rp></ruby> : p.base))}</p>
+          <p><span class="muted small">英語</span><span lang="en">{r.en}</span></p>
+          <p><span class="muted small">ベトナム語</span><span lang="vi">{r.vi}</span></p>
+        </li>
+      ))}
+    </ol>
+    <p class="muted small">{ex.note}</p>
+    {item.live && <div class="hero-actions"><a href={`${item.live.url}/login`} class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_app_examples`}>{ex.cta}</a></div>}
+
+    <h3 class="lab-ex-free">{ex.free.title}</h3>
+    <table class="info-table">
+      <tbody>
+        {ex.free.rows.map((r) => <tr><th scope="row">{r.want}</th><td>{r.use}{r.link && <><br /><a href={r.link.href} rel="noopener">{r.link.label}</a></>}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .lab-ex { list-style: none; margin: 24px 0 16px; padding: 0; }
+  .lab-ex li { padding: 18px 0; border-top: 1px solid var(--line); }
+  .lab-ex h3 { margin: 0; font-size: .95rem; font-weight: 500; }
+  .lab-ex p { margin: 4px 0 0; }
+  .lab-ex h3 span, .lab-ex p > span:first-child { display: inline-block; min-width: 6.5em; }
+  .lab-ex .lab-ex-easy { margin: 6px 0; font-size: 1.15rem; font-weight: 700; line-height: 2.1; }
+  .lab-ex-free { margin: 48px 0 8px; }
+</style>
