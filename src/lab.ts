@@ -20,6 +20,7 @@ export interface LabItem {
   plan: string // 料金（有料プランの申し込みを受け付けるまでは必ず「予定」と書く）
   basis: { label: string; url: string }[] // 根拠の法律・公的情報（無ければ空）
   startedAt: string // 計測の開始日（YYYY-MM-DD）
+  updatedAt?: string // 中身を大きく直した日（YYYY-MM-DD）。sitemap の lastmod に出る
   kind?: 'service' | 'idea' // service＝作ってあり公開準備中（トップのサービス一覧から来る）、idea＝アイデア段階（既定）
   // 本体が公開されて登録できるサービスだけに入れる。url は末尾の / なし。free は無料プランでできる量（本体の料金表と同じにする）。
   // paid は有料プランの申し込み：open＝受付中、soon＝準備中（料金は予定）。tools の scripts/launch/modes.json の live／free に合わせる
@@ -32,12 +33,15 @@ export interface LabItem {
   seoTitle?: string
   // 検索結果の説明文。無ければ tagline・audience・plan から作る。answer（検索した人が最初に知りたいこと）から始める
   seoDescription?: string
-  // 先頭のすぐ下に出す「そのまま使える例文」（LabExamples.astro）。easy は {漢字|かんじ} でふりがなを付ける。
+  // 先頭のすぐ下に出す「そのまま使える例文」（LabExamples.astro）。easy（やさしい日本語。無くてもよい）は {漢字|かんじ} でふりがなを付ける。
+  // tr は訳。copy を true にすると、言語ごとに全部の例文をまとめてコピーするボタンを出す
   // free は、このサービスを使わなくても公的な無料の素材などで足りる場面の案内
   examples?: {
     title: string
     lead: string
-    rows: { ja: string; easy: string; en: string; vi: string }[]
+    jaLabel: string // 日本語の行の見出し（「元の貼り紙」「日本語」など）
+    copy?: boolean
+    rows: { ja: string; easy?: string; tr: { lang: string; label: string; text: string }[] }[]
     note: string
     cta: string
     free: { title: string; rows: { want: string; use: string; link?: { href: string; label: string } }[] }
