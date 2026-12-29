@@ -18,10 +18,10 @@ const ruby = (s: string) => s.split(/(\{[^|{}]+\|[^|{}]+\})/).filter(Boolean).ma
     <ol class="lab-ex">
       {ex.rows.map((r) => (
         <li>
-          <h3><span class="muted small">元の貼り紙</span>{r.ja}</h3>
+          <h3><span class="muted small">元の貼り紙</span><span>{r.ja}</span></h3>
           <p class="lab-ex-easy">{ruby(r.easy).map((p) => (p.rt ? <ruby>{p.base}<rp>（</rp><rt>{p.rt}</rt><rp>）</rp></ruby> : p.base))}</p>
-          <p><span class="muted small">英語</span><span lang="en">{r.en}</span></p>
-          <p><span class="muted small">ベトナム語</span><span lang="vi">{r.vi}</span></p>
+          <p class="lab-ex-tr"><span class="muted small">英語</span><span lang="en">{r.en}</span></p>
+          <p class="lab-ex-tr"><span class="muted small">ベトナム語</span><span lang="vi">{r.vi}</span></p>
         </li>
       ))}
     </ol>
@@ -42,7 +42,7 @@ const ruby = (s: string) => s.split(/(\{[^|{}]+\|[^|{}]+\})/).filter(Boolean).ma
   .lab-ex li { padding: 18px 0; border-top: 1px solid var(--line); }
   .lab-ex h3 { margin: 0; font-size: .95rem; font-weight: 500; }
   .lab-ex p { margin: 4px 0 0; }
-  .lab-ex h3 span, .lab-ex p > span:first-child { display: inline-block; min-width: 6.5em; }
+  .lab-ex h3, .lab-ex .lab-ex-tr { display: grid; grid-template-columns: 5.5em 1fr; align-items: baseline; }
   .lab-ex .lab-ex-easy { margin: 6px 0; font-size: 1.15rem; font-weight: 700; line-height: 2.1; }
   .lab-ex-free { margin: 48px 0 8px; }
 </style>
