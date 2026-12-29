@@ -1,0 +1,170 @@
+---
+// 読みもの：民泊制度運営システムにログインできないとき（ユーザ名・パスワード・メールが変わった・紙で届け出た）の直し方と、定期報告の締切に間に合わせる逆算。
+// 期限を過ぎた人の話は minpaku-teiki-houkoku-wasure、数え方は minpaku-teiki-houkoku。ここは「まだ間に合う人」。
+// 根拠は観光庁・自治体の一次情報（2026-12-29 確認。検索と、取得した写しで読んだ。写しの日付は 観光庁の案内 12-27・利用方法 12-23・操作手順書 12-23・コールセンター 12-20・大阪市の手引き 12-23・静岡県 11-06、ほかは写しの日付が不明）。
+// ログイン画面そのものは開いて確かめていない。パスワードの条件・ロックの有無・URL の期限は公式の資料に無いので「書かれていない」とだけ書く。
+import GuideFrame from '../../components/GuideFrame.astro'
+import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2026年12月29日'
+const faqs = [
+  { q: '民泊制度運営システムのユーザ名は何ですか？', a: 'システムに登録したメールアドレスの末尾に「.jj」を付けたものです（大阪市・茨城県・静岡県などの案内）。たとえば osaka@123.com で登録した人は osaka@123.com.jj になります。登録したときに届いた仮登録メールにも書かれています。' },
+  { q: 'パスワードを忘れました。メールアドレスで再設定できますか？', a: '住宅宿泊事業者のアカウントでは、画面に「メールアドレスを使用」と出ても使えません。観光庁は、これまでどおりユーザ名を使ってリセットするよう案内しています（2025年11月28日のお知らせ）。' },
+  { q: '登録したメールアドレスがもう使えません。', a: 'リセットのメールを受け取れないので、先にアカウントの情報を直してもらいます。届出先の自治体か、民泊制度コールセンター（0570-041-389）に「登録したメールアドレスを変えたい」と伝えてください。大阪市のように、利用申込書をメールで送る方法を決めている自治体もあります。' },
+  { q: 'ログインはできるのに、自分の住宅が出てきません。', a: '紙で届け出た人は、利用者登録をしただけでは届出の情報とつながりません。利用申込書を届出先の自治体に出します。すでに出した人や、システムから届け出た人は、アカウントと届出のひも付けを届出先の自治体に確かめてください。' },
+  { q: '締切までにログインできそうにありません。', a: '書面で受け付ける自治体があります。締切の前に届出先へ連絡して、様式と出し方（メール・郵送・窓口・FAX）を聞いてください。郵送は、15日の消印でよいか、15日に届いていないといけないかも確かめます。' },
+]
+---
+<GuideFrame slug="minpaku-system-login" faqs={faqs}>
+  <p>民泊制度運営システムにログインできないときは、まず<strong>ユーザ名</strong>を見直してください。ユーザ名はメールアドレスそのものではなく、<strong>登録したメールアドレスの末尾に「.jj」を付けたもの</strong>です。</p>
+  <blockquote><p>登録したメールアドレスが osaka@123.com なら、ユーザ名は <strong>osaka@123.com.jj</strong>（大阪市の手引きの例）</p></blockquote>
+  <p>パスワードを忘れたときのリセットも、このユーザ名で行います。それでも入れない人は、下の表から自分の状況を探してください。</p>
+  <MinpakuDeadline />
+  <p class="muted small">この記事は、住宅宿泊事業（年180日までの民泊）を届け出た方向けに、{CHECKED_AT}に観光庁と自治体の資料で確かめた内容の整理です。旅館業や特区民泊は対象外です。ログイン後の画面は資料で確かめたもので、ボタンの名前などは変わることがあります。</p>
+
+  <h2>1. 状況別：最初にやることと、かかる日数の目安</h2>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>いまの状況</th><th>最初にやること</th><th>かかる日数の目安</th></tr>
+      <tr><td>「ユーザ名かパスワードが違う」と出る</td><td>ユーザ名の末尾に「.jj」を付けて入れ直す（2節）</td><td>その場で</td></tr>
+      <tr><td>パスワードを忘れた</td><td>ユーザ名でリセットする。「メールアドレスを使用」は選ばない（3節）</td><td>メールが届けばその場で</td></tr>
+      <tr><td>どのメールアドレスで登録したか分からない</td><td>「minpakusystem」でメールを検索する。無ければ届出先かコールセンターへ（2節）</td><td>相手の確認しだい</td></tr>
+      <tr><td>登録したメールアドレスが使えなくなった</td><td>届出先かコールセンターに、変更の方法を聞く（4節）</td><td>相手の確認しだい</td></tr>
+      <tr><td>紙で届け出たので、アカウントが無い</td><td>利用者登録をして、<strong>利用申込書</strong>を届出先に出す（5節）</td><td><strong>約1〜2週間</strong></td></tr>
+      <tr><td>ログインはできるが、自分の住宅が出ない</td><td>紙で届け出た人は5節へ。ほかの人は、アカウントのひも付けを届出先に聞く</td><td>相手の確認しだい</td></tr>
+      <tr><td>締切まで日が無い</td><td>書面で出せるかを届出先に聞く（6節）</td><td>郵送なら届く日数も足す</td></tr>
+    </table>
+  </div>
+
+  <h2>2. ユーザ名が分からないとき</h2>
+  <ul>
+    <li><strong>仮登録メールを探す</strong>：利用者登録をしたときに届いたメールに、ユーザ名が書かれています（観光庁・静岡県の案内）。システムからのメールの送信元は hqt-minpakusystem@ml.mlit.go.jp なので、受信箱を「minpakusystem」で検索すると見つけやすくなります。</li>
+    <li><strong>見つからなければ、心当たりのメールアドレスに「.jj」を付けて試す</strong>：前後に空白が入っていないか、全角になっていないかも見ます。</li>
+    <li><strong>届出を行政書士や管理業者に手伝ってもらった人</strong>：その相手のメールアドレスで登録していないかを聞きます。</li>
+  </ul>
+  <p>なお、届出番号（第M〇〇号）や、届出の途中で出る受付番号は、ユーザ名ではありません。</p>
+
+  <h2>3. パスワードを忘れたとき</h2>
+  <ol>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/registration.html" rel="noopener">観光庁の「民泊制度運営システムの利用方法」</a>から、ログイン画面を開く</li>
+    <li>パスワードを忘れた人向けのリンクを押す</li>
+    <li><strong>ユーザ名（メールアドレス＋.jj）</strong>を入れて進む。「メールアドレスを使用」という選択肢が出ても選ばない</li>
+    <li>届いたメールの URL を開き、画面に書かれた条件に合うパスワードを決める</li>
+  </ol>
+  <p>「メールアドレスを使用」は、2025年11月ごろからリセットの画面に出るようになった選択肢です。観光庁は、<strong>住宅宿泊事業者のアカウントでは使えない</strong>と案内しています。</p>
+  <p>メールが届かないときは、次の順に見ます。</p>
+  <ul>
+    <li>迷惑メールのフォルダーに、hqt-minpakusystem@ml.mlit.go.jp からのメールが入っていないか</li>
+    <li>携帯電話会社のメールなら、ml.mlit.go.jp からのメールを受け取る設定になっているか</li>
+    <li>入れたユーザ名のもとになるメールアドレスが、いま受信箱を開いているアドレスと同じか</li>
+  </ul>
+  <p>パスワードの条件や、何回まちがえるとしばらく入れなくなるかは、観光庁の操作手順書には書かれていませんでした。推測で何度も試すより、早めにリセットするか、コールセンターに聞くほうが確実です。</p>
+
+  <h2>4. どこに聞くか：コールセンターと、届出先の自治体の分かれ目</h2>
+  <p>電話をかける先をまちがえると、かけ直しになります。観光庁の案内では、次のように分かれています。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>聞きたいこと</th><th>聞く先</th></tr>
+      <tr><td>画面の操作・入力の方法</td><td>民泊制度コールセンター（音声案内の3番）</td></tr>
+      <tr><td>アカウント名・ユーザ名などを変えたい</td><td>民泊制度コールセンター（「上記以外のお問い合わせ」の窓口）</td></tr>
+      <tr><td>アカウントと届出のひも付け、その変更</td><td>届出先の自治体</td></tr>
+      <tr><td>利用申込書の出し方・いつ使えるようになるか</td><td>届出先の自治体</td></tr>
+      <tr><td>書面で報告してよいか・様式・締切の扱い</td><td>届出先の自治体</td></tr>
+    </table>
+  </div>
+  <p><strong>民泊制度コールセンター：0570-041-389</strong>（平日9時〜17時。通話料がかかります）。問い合わせフォームから送っても、返事はメールではなく電話で来ます。届出先の電話番号は、観光庁の<a href="https://www.mlit.go.jp/kankocho/minpaku/municipality.html" rel="noopener">各自治体の情報・窓口案内</a>から探せます。</p>
+  <p>メールアドレスの変更は、自治体が受け付けていることもあります。たとえば大阪市では、利用申込書をメールで送ると、届出のときの電話番号に市から確認の連絡が来ます。確認が取れないと変更できないので、<strong>電話番号も変わった人は、そのことも先に伝えて</strong>ください。</p>
+
+  <h2>5. 紙で届け出た人：使えるまで約1〜2週間</h2>
+  <p>システムを一度も使わずに届け出た人は、後から使い始められます。利用者登録だけで止まっていると、ログインできても自分の届出が出てきません。</p>
+  <ol>
+    <li><strong>利用者登録をする</strong>：<a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/registration.html" rel="noopener">観光庁の「民泊制度運営システムの利用方法」</a>から登録し、届いた仮登録メールの URL でパスワードを決める</li>
+    <li><strong>利用申込書を書く</strong>：氏名、ユーザ名（.jj まで）、届出番号などを書く。様式は観光庁の同じページか、届出先のサイトにある</li>
+    <li><strong>本人確認書類の写しを付けて、届出先に出す</strong>：運転免許証の写しなど。何が使えるか、メールや郵送で出せるかは自治体ごとに違うので、先に聞く</li>
+    <li><strong>反映されたらログインして、自分の住宅が出るかを見る</strong></li>
+  </ol>
+  <p>申込書を出してから使えるまでの日数は、自治体の案内で差があります。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>自治体</th><th>案内されている日数</th></tr>
+      <tr><td>千葉県・茨城県</td><td>提出から1週間程度</td></tr>
+      <tr><td>千代田区</td><td>区が観光庁にデータを送ってから1週間程度</td></tr>
+      <tr><td>中野区</td><td>提出から1週間〜10日程度（2018年の案内）</td></tr>
+      <tr><td>静岡県</td><td>提出から2週間ほど</td></tr>
+    </table>
+  </div>
+  <p>ここから逆算すると、申込書を出す日の目安は次のとおりです。<strong>2週間かかる前提なら、締切の月の1日</strong>が最後の日です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>報告の締切</th><th>報告する月</th><th>2週間かかるなら</th><th>1週間で済むなら</th></tr>
+      <tr><td>2027年2月15日（月）</td><td>12月・1月</td><td>2月1日（月）まで</td><td>2月8日（月）まで</td></tr>
+      <tr><td>2027年4月15日（木）</td><td>2月・3月</td><td>4月1日（木）まで</td><td>4月8日（木）まで</td></tr>
+      <tr><td>2027年6月15日（火）</td><td>4月・5月</td><td>6月1日（火）まで</td><td>6月8日（火）まで</td></tr>
+    </table>
+  </div>
+  <p>書類の不備や祝日があると延びます。ログインできてから数字を入れる時間も要るので、この表より1週間ほど早く出しておくと安心です。</p>
+
+  <h2>6. 締切に間に合わないとき：書面で出せるか聞く</h2>
+  <p>報告は原則システムですが、使えない人のために書面を受け付ける自治体があります。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>自治体</th><th>書面の出し方</th></tr>
+      <tr><td>大阪市</td><td>市の様式をメール・FAX・郵送で。1年以上前の分は、システムではなくこの方法で出す</td></tr>
+      <tr><td>千代田区</td><td>区の様式をメール・窓口・郵送で。どれも<strong>15日必着</strong></td></tr>
+      <tr><td>台東区</td><td>区の様式を窓口・郵送・FAX で</td></tr>
+      <tr><td>奈良県（奈良市を除く）</td><td>住宅の場所を受け持つ保健所へ</td></tr>
+    </table>
+  </div>
+  <p>ほかの自治体の方は、次の文を使って届出先に聞いてください。〔　〕を自分の内容に替えます。</p>
+  <blockquote>
+    <p>件名：民泊制度運営システムにログインできない件（届出番号 〔第M〇〇〇〇〇〇〇〇〇号〕）</p>
+    <p>〔住宅の所在地〕で住宅宿泊事業を届け出ている〔氏名または法人名〕です。<br />
+    〔2027年2月15日〕締切の定期報告をしたいのですが、システムにログインできません。</p>
+    <p>・状況：〔パスワードのリセットのメールが届かない／紙で届け出たので利用申込がまだ／ログインできるが住宅が出ない〕<br />
+    ・試したこと：〔ユーザ名に .jj を付けた／迷惑メールを確かめた〕</p>
+    <p>次の3点を教えてください。<br />
+    1. ログインできるようにするために、出す書類と、かかる日数<br />
+    2. 締切に間に合わないとき、書面で報告してよいか。様式と出し方<br />
+    3. 郵送のとき、15日の消印でよいか、15日必着か</p>
+    <p>連絡先：〔電話番号・メールアドレス〕</p>
+  </blockquote>
+  <p>このメールに<strong>パスワードは書かない</strong>でください。本人確認書類も、送り先と送り方を聞いてから送ります。</p>
+  <p>もう締切を過ぎている人は、<a href={u('/guides/minpaku-teiki-houkoku-wasure/')}>定期報告を忘れた・期限を過ぎたときにやること</a>を見てください。</p>
+
+  <h2>7. 待っているあいだに、報告の数字をそろえておく</h2>
+  <p>ログインを待つあいだも、報告の数字は作れます。システムでも書面でも、報告するのは次の4つです。</p>
+  <ul>
+    <li>届出住宅に人を宿泊させた日数</li>
+    <li>宿泊者数</li>
+    <li>延べ宿泊者数</li>
+    <li>国籍別の宿泊者数の内訳</li>
+  </ul>
+  <p>泊まった日と人数の一覧があれば、<a href={u('/tools/minpaku-teiki-keisan/')} data-track="cta_click" data-label="guide_minpaku-system-login_keisan-inline">民泊の定期報告の計算</a>（無料・登録なし）で4つの数字を出せます。月をまたぐ予約の分け方などは<a href={u('/guides/minpaku-teiki-houkoku/')}>定期報告のやり方</a>にまとめています。</p>
+  <p>数えるのを毎回くり返したくない方には、予約の一覧を貼ると報告の数字を集計する<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-system-login_service-inline">民泊の定期報告アシスト</a>（1件まで無料）もあります。システムへの入力と提出は、ご自身で行います。</p>
+
+  <h2>8. 次にログインで困らないために</h2>
+  <ul>
+    <li><strong>ユーザ名（.jj まで）を届出番号と一緒に控える</strong>。パスワードは別の場所に保管する</li>
+    <li><strong>締切の月の1日に、一度ログインしてみる</strong>。入れなくても、締切まで2週間あります</li>
+    <li><strong>メールアドレスを変える前に、システムの登録を変える</strong>。締切が近づくと届くお知らせも、登録したアドレスに来ます</li>
+    <li><strong>報告を人に任せている人も、ユーザ名を自分で持っておく</strong>。届出をした本人に報告の義務があります</li>
+  </ul>
+
+  <h2>よくある質問</h2>
+  {faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
+  <p class="muted small">この記事は自分で確かめるための整理です。手続きの扱いは自治体によって違うので、届出先の案内を優先してください。民泊制度運営システムは観光庁のもので、当サイトとは関係がありません。当サイトがユーザ名やパスワードをお聞きすることはありません。</p>
+
+  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/index.html" rel="noopener">観光庁「民泊制度運営システムのご案内」</a>（2025年11月28日のお知らせ：パスワードのリセット）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/registration.html" rel="noopener">観光庁「民泊制度運営システムの利用方法」</a>（利用者登録・届出後に使い始める方法・利用申込書）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/content/001596131.pdf" rel="noopener">観光庁「操作手順書 住宅宿泊事業者向け」（PDF）</a>（ログイン・パスワードの設定・メールの送信元）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/callcenter.html" rel="noopener">観光庁「民泊制度コールセンターのご案内」</a>（受付時間と、自治体に聞くこと）</li>
+    <li><a href="https://www.city.osaka.lg.jp/keizaisenryaku/page/0000504602.html" rel="noopener">大阪市「大阪市長への定期報告の手引き」</a>・<a href="https://www.city.osaka.lg.jp/keizaisenryaku/cmsfiles/contents/0000504/504602/tebiki.pdf" rel="noopener">手引き（PDF）</a>（ユーザ名の例・メールアドレスの変更・1年以上前の分）</li>
+    <li><a href="https://www.pref.ibaraki.jp/hokenfukushi/seiei/kankyo/seiei/minpaku/documents/systemriyoumoushikomi.pdf" rel="noopener">茨城県「民泊制度運営システム 利用申込方法」（PDF）</a></li>
+    <li><a href="https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/072/251/systemriyouannnai.pdf" rel="noopener">静岡県「システム利用の案内」（PDF）</a></li>
+    <li><a href="https://www.pref.chiba.lg.jp/eishi/tetsuzuki/documents/sisutemmousikomisyo02.pdf" rel="noopener">千葉県「利用申込書」（PDF）</a>・<a href="https://www.city.tokyo-nakano.lg.jp/kenko_hukushi/pet-eisei/kankyoueisei/jyutakusyukuhaku.files/shisutemuriyo-nituite.pdf" rel="noopener">中野区「システム利用について」（PDF、2018年7月）</a></li>
+    <li><a href="https://www.city.chiyoda.lg.jp/koho/kurashi/jutakushukuhakujigyo/hokoku.html" rel="noopener">千代田区「住宅宿泊事業の定期報告について」</a>・<a href="https://www.city.taito.lg.jp/kenchiku/jutaku/eisei/jutakulaw/teikihoukoku.html" rel="noopener">台東区「事業実績の定期報告について」</a>・<a href="https://www.pref.nara.lg.jp/n109/51230.html" rel="noopener">奈良県「定期報告について」</a>（書面での報告）</li>
+  </ul>
+</GuideFrame>
