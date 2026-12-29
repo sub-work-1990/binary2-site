@@ -15,6 +15,7 @@ const ruby = (s: string) => s.split(/(\{[^|{}]+\|[^|{}]+\})/).filter(Boolean).ma
     <p class="eyebrow mono">Examples</p>
     <h2>{ex.title}</h2>
     <p class="muted">{ex.lead}</p>
+    {item.live && <p class="small lab-reading"><a href={`${item.live.url}/login`} data-track="cta_click" data-label={`lab_${item.slug}_app_examples_top`}>{ex.cta}</a></p>}
     <ol class="lab-ex">
       {ex.rows.map((r) => (
         <li>
@@ -27,8 +28,11 @@ const ruby = (s: string) => s.split(/(\{[^|{}]+\|[^|{}]+\})/).filter(Boolean).ma
     </ol>
     <p class="muted small">{ex.note}</p>
     {item.live && <div class="hero-actions"><a href={`${item.live.url}/login`} class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_app_examples`}>{ex.cta}</a></div>}
-
-    <h3 class="lab-ex-free">{ex.free.title}</h3>
+  </div>
+</section>
+<section id="free-materials" class="section">
+  <div class="container narrow">
+    <h2>{ex.free.title}</h2>
     <table class="info-table">
       <tbody>
         {ex.free.rows.map((r) => <tr><th scope="row">{r.want}</th><td>{r.use}{r.link && <><br /><a href={r.link.href} rel="noopener">{r.link.label}</a></>}</td></tr>)}
@@ -44,5 +48,4 @@ const ruby = (s: string) => s.split(/(\{[^|{}]+\|[^|{}]+\})/).filter(Boolean).ma
   .lab-ex p { margin: 4px 0 0; }
   .lab-ex h3, .lab-ex .lab-ex-tr { display: grid; grid-template-columns: 5.5em 1fr; align-items: baseline; }
   .lab-ex .lab-ex-easy { margin: 6px 0; font-size: 1.15rem; font-weight: 700; line-height: 2.1; }
-  .lab-ex-free { margin: 48px 0 8px; }
 </style>
