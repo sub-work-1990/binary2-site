@@ -129,7 +129,7 @@ const service = {
         <ul class="line-list">
           {early.points.map((p) => <li>{p}</li>)}
         </ul>
-        {early.sample && <figure class="lab-figure lab-mail-sample"><a href={u(early.sample.image)} data-track="cta_click" data-label={`lab_${item.slug}_mail_sample`}><img class="lab-shot" src={u(early.sample.image)} alt={early.sample.alt} width="1020" height="1506" loading="lazy" /></a><figcaption class="muted small">{early.sample.caption}（画像を押すと大きく見られます）</figcaption></figure>}
+        {early.sample && <figure class="lab-figure lab-mail-sample"><a href={u(early.sample.image)} data-track="cta_click" data-label={`lab_${item.slug}_mail_sample`}><img class="lab-shot" src={u(early.sample.image)} alt={early.sample.alt} width="1020" height="1620" loading="lazy" /></a><figcaption class="muted small">{early.sample.caption}（画像を押すと大きく見られます）</figcaption></figure>}
         <div class="hero-actions">
           <a href="#signup" class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_early`}>{ctaText}</a>
         </div>
