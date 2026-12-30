@@ -1,7 +1,7 @@
 ---
 // 読みもの：Airbnb の予約一覧の CSV を出せないときに、収入の CSV から日付を取り、人数を足して定期報告の数字にする手順。
 // 数え方の決まりは minpaku-teiki-houkoku。ここは「予約サイトから元の表を作るところ」。
-// 根拠：Airbnb の日本語ヘルプ（3632・418・285・3255。2026-12-30 に読んだ）、英語ヘルプ 3632（2026-10-26 の写し）、CSV の項目の名前は米国デシューツ郡の宿泊税の案内（2024-03）。
+// 根拠：Airbnb の日本語ヘルプ（3632・418・285・3255。2026-12-30 に読んだ）、英語ヘルプ 3632（2026-10-26 の写し）、CSV の項目の名前は米国デシューツ郡の宿泊税の案内（2024-03）と宮本会計士事務所の記事（2026-09）。Listing だけは未確認。
 // ホストの画面そのものは見ていない。日本語の CSV の見出しも未確認。画面の名前が変わったら 2節の表を直す。
 import GuideFrame from '../../components/GuideFrame.astro'
 import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
@@ -24,9 +24,9 @@ const sum = (f: (r: (typeof rows)[number]) => number) => rows.reduce((a, r) => a
 const ymd = (s: string) => s.split('-').map(Number).join('/')
 
 const faqs = [
-  { q: 'Airbnbの予約一覧のCSVは、なくなったのですか？', a: 'Airbnbのホストの掲示板に、予約一覧のCSVを元に戻してほしいという題の投稿が複数あります。ただし、いつから・どのアカウントで出せないのかを書いたAirbnbの公式の案内は見つかりませんでした。自分の画面に書き出しのボタンがあれば、それを使うのがいちばん早い方法です。' },
+  { q: 'Airbnbの予約一覧のCSVは、なくなったのですか？', a: 'Airbnbのホストの掲示板に、予約一覧のCSVを元に戻してほしいという題の投稿があります。ただし、いつから・どのアカウントで出せないのかを書いたAirbnbの公式の案内は見つかりませんでした。自分の画面に書き出しのボタンがあれば、それを使うのがいちばん早い方法です。' },
   { q: '収入のCSVに、宿泊した人数は入っていますか？', a: 'Airbnbのヘルプの説明には、人数の項目は出てきません。入っていないものとして、宿泊者名簿か予約の詳細を見て、予約ごとに人数を足してください。定期報告で数えるのは、予約した人数ではなく実際に泊まった人数です。' },
-  { q: 'スマホのアプリからCSVを出せますか？', a: 'Airbnbの日本語のヘルプにあるCSVの手順は、パソコン向けだけです。パソコンのブラウザで開いて試してください。' },
+  { q: 'スマホのアプリからCSVを出せますか？', a: 'Airbnbの日本語のヘルプで確かめられたCSVの手順は、パソコン向けのものだけでした。まずはパソコンのブラウザで開いて試してください。' },
   { q: 'ExcelでCSVを開くと文字化けします。', a: 'ファイルをダブルクリックせず、Excelの「データ」→「テキストまたはCSVから」で選び、文字コードを「UTF-8」にして読み込んでください。Googleスプレッドシートの「ファイル」→「インポート」でも開けます。' },
   { q: '1〜2件しか予約がありません。それでもCSVが要りますか？', a: '要りません。宿泊者名簿を見て、チェックインの日・泊数・人数・国籍を1行ずつ書き出すほうが早く済みます。' },
 ]
@@ -49,7 +49,7 @@ const faqs = [
   </div>
 
   <h2 id="s2">2. 収入のCSVを出す手順（パソコン）</h2>
-  <p>Airbnbの日本語のヘルプに載っている手順です。スマホ向けの手順は載っていません。</p>
+  <p>Airbnbの日本語のヘルプに載っている、パソコンでの手順です。スマホでの手順は確かめられていません。</p>
   <ol>
     <li>「今日の情報」→「メニュー」→「<strong>ホスティング収入</strong>」を開く</li>
     <li>終わった宿泊は「<strong>支払い済み</strong>」、これからの分は「今後の取引」を押す</li>
@@ -60,7 +60,7 @@ const faqs = [
   </ol>
   <p>英語のヘルプでは「Earnings」「Paid」「Get report」「Create report」という名前です。日本語の画面で「収益」「レポート」と出ている場合も、同じ場所を指していると考えられます。</p>
   <h3>選んでおく項目</h3>
-  <p>入れる項目は自分で選ぶ形です。迷ったら全部選びます。絞るなら、次の項目を残してください。英語の名前は、米国の自治体が宿泊税の案内に載せているものなどで、日本語の画面での名前は確かめられていません。</p>
+  <p>入れる項目は自分で選ぶ形です。迷ったら全部選びます。絞るなら、次の項目を残してください。英語の名前は、米国の自治体の案内と日本の会計事務所の記事で確かめました。「Listing」と、日本語の画面での名前は確かめられていません。</p>
   <div class="tool-scroll">
     <table class="guide-table">
       <tr><th>項目（英語の名前）</th><th>何に使うか</th></tr>
@@ -90,8 +90,8 @@ const faqs = [
   <h3>そのほかのずれ</h3>
   <ul>
     <li><strong>送金の行が混ざる</strong>：種別が「Payout」の行は、銀行への送金の記録です。宿泊として数えません。</li>
-    <li><strong>同じ予約が何行も出る</strong>：28泊以上の予約は、受取金が月ごとに分けて支払われます。確認コードが同じ行は、1件にまとめます。</li>
-    <li><strong>取り消した予約が残る</strong>：キャンセル料が入ると、泊まっていない予約も出ることがあります。金額が少ない行やマイナスの行は、予約の詳細で確かめます。</li>
+    <li><strong>同じ予約が何行も出る</strong>：28泊以上の予約は、受取金が月ごとに分けて支払われます。確認コードが同じ行は1件にまとめ、いちばん早い開始日と、いちばん遅い終了日を残します。日付が離れているときは、予約の詳細で確かめます。</li>
+    <li><strong>取り消した予約が残る</strong>：キャンセル料が入ると、泊まっていない予約も出ることがあります。金額が少ない行やマイナスの行は、予約の詳細で確かめます。当日のキャンセルや来なかった予約を日数から外してよいのは、届出先の自治体が認める場合です（<a href={u('/guides/minpaku-teiki-houkoku/')}>数え方の説明</a>）。</li>
     <li><strong>入金の無い予約は出ないことがある</strong>：全額を返金した宿泊などです。カレンダーの予約と件数を見比べます。</li>
     <li><strong>別の住宅が混ざる</strong>：定期報告は届出住宅ごとに出すので、リスティングで分けます。1つの住宅を複数のリスティングで載せているなら、まとめて数えます。</li>
   </ul>
@@ -113,7 +113,7 @@ const faqs = [
     </table>
   </div>
   <p>この例の報告は、<strong>宿泊日数{sum((r) => r.nights)}日・宿泊者数{sum((r) => (r.nights ? r.guests : 0))}人・延べ宿泊者数{sum((r) => r.total)}人</strong>です。予約Dの2人は、2月・3月分の報告でも2人と数えます。</p>
-  <p>この足し算が合うのは、同じ夜に2組以上が泊まらず、同じ人が続けて別の予約を取っていない場合です。当てはまらないときの数え方は<a href={u('/guides/minpaku-teiki-houkoku/')}>定期報告のやり方</a>にあります。</p>
+  <p>この足し算が合うのは、同じ夜に2組以上が泊まらず、同じ人が続けて別の予約を取っていない場合です。日数は正午から翌日の正午までを1日と数えるので、正午より前のチェックインや、正午を過ぎたチェックアウトがあると、1日増えることがあります。当てはまらないときの数え方は<a href={u('/guides/minpaku-teiki-houkoku/')}>定期報告のやり方</a>にあります。</p>
   <h3>日付の「月」と「日」が逆になっていないか見る</h3>
   <p>英語の形のCSVでは、1月9日が「01/09/2027」のように書かれていることがあります。Excelでは、ただの文字として扱われたり、9月1日と読まれたりすることがあります。</p>
   <ul>
@@ -122,7 +122,7 @@ const faqs = [
     <li>「01/09/2027」（月/日/年）が文字のまま入っているなら、別の列に <code>=DATE(RIGHT(B2,4),LEFT(B2,2),MID(B2,4,2))</code> と入れると日付に直せる</li>
   </ul>
   <h3>式を使わずに数える</h3>
-  <p>日付・人数・国籍の順に並べた表があれば、無料の<a href={u('/tools/minpaku-teiki-keisan/')} data-track="cta_click" data-label="guide_minpaku-airbnb-csv_keisan-inline">民泊の定期報告の計算</a>に貼るだけで、期間をまたぐ予約も分けて4つの数字が出ます。登録は要りません。</p>
+  <p>上の表の<strong>B〜D列だけ</strong>をコピーして、無料の<a href={u('/tools/minpaku-teiki-keisan/')} data-track="cta_click" data-label="guide_minpaku-airbnb-csv_keisan-inline">民泊の定期報告の計算</a>に貼っても、期間をまたぐ予約を分けて数字が出ます。人数の右の列に国籍を足せば、国籍別の人数も出ます。日付は「2027/1/9」のように年を先にしておきます。登録は要りません。</p>
 
   <h2 id="s5">5. 人数と国籍の足し方</h2>
   <p>まず見るのは、手元の<strong>宿泊者名簿</strong>です。定期報告で数えるのは実際に泊まった人なので、予約の人数より名簿のほうが確かです。乳幼児も人数に入れます。</p>
@@ -146,16 +146,16 @@ const faqs = [
   </div>
   <p>個人データのファイルには、ホストとして受けた過去と今の予約の概要が入ると案内されています。人数が入るかと、届くまでの日数は書かれていないので、締切の直前にはあてにしないでください。</p>
   <p>予約の画面を読み取るブラウザーの拡張機能もあります。ゲストの氏名や連絡先まで読めるものがあるので、入れる前に提供元とデータの送り先を確かめてください。</p>
-  <p><strong>Booking.comの予約もある方</strong>は、管理画面の「予約」で期間を選び、「ダウンロード」で一覧を出せるとされています（宿の管理システムの会社の説明）。Airbnbの表と同じ列にそろえてから足します。</p>
+  <p><strong>Booking.comの予約もある方</strong>は、管理画面の「予約」で日付の種類（チェックアウト日など）と期間を選び、「ダウンロード」で一覧を出せるとされています（宿の管理システムの会社の説明）。Airbnbの表と同じ列にそろえてから足します。</p>
 
   <h2 id="s7">7. 毎回の作業を減らしたいとき</h2>
-  <p>当サイトの<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-airbnb-csv_service-inline">民泊の定期報告アシスト</a>（届出住宅1件まで無料）は、Airbnbの収入のCSVをそのまま選べます。</p>
+  <p>当サイトの<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-airbnb-csv_service-inline">民泊の定期報告アシスト</a>（届出住宅1件まで無料）は、Airbnbの収入のCSVをそのまま選べます（サービスの画面では「収益のCSV」と書いています）。</p>
   <ul>
     <li>送金の行を除き、同じ確認コードの行を1件にまとめる</li>
     <li>人数と国籍を予約ごとに入れると、2か月ごとの4つの数字と、年180日の残りを出す</li>
     <li>収入のCSVとして読めたときは、ブラウザーの中だけで日付と確認コードを取り出す。氏名や金額は送らない</li>
   </ul>
-  <p>確かめたのは英語の見出しなどの見本のCSVで、日本語の画面から出した本物のCSVではまだ試していません。見出しが違って読めないときは、AI（Anthropic社のClaude）に送って読み取るかを選べます。その場合は中身がAIに送られるので、氏名や金額の列は先に消せます。システムへの入力と提出は、ご自身で行います。</p>
+  <p>確かめたのは英語の見出しなどの見本のCSVで、日本語の画面から出した本物のCSVではまだ試していません。見出しが違ってブラウザーの中で読めないときは、「AIで読み取る」ボタンを押すと、中身がAI（Anthropic社のClaude）に送られます。氏名や金額の列は、送る前に消せます。AIの読み取りは、無料プランでは月3回までです。予約を手で1件ずつ入れることもできます。システムへの入力と提出は、ご自身で行います。</p>
 
   <h2 id="s8">8. Airbnbに問い合わせるときの文例</h2>
   <p>予約一覧のCSVがどうしても要るときは、Airbnbのサポートに聞きます。〔　〕を自分の内容に替えてください。</p>
@@ -178,6 +178,7 @@ const faqs = [
     <li>Airbnb ヘルプセンター：<a href="https://www.airbnb.jp/help/article/3632" rel="noopener">収入レポートの出し方</a>（<a href="https://www.airbnb.com/help/article/3632" rel="noopener">英語版</a>は2026年10月時点のページで確認）・<a href="https://www.airbnb.jp/help/article/418" rel="noopener">予約の詳細の印刷</a>・<a href="https://www.airbnb.jp/help/article/285" rel="noopener">28泊以上の予約の受取金</a>・<a href="https://www.airbnb.jp/help/article/3255" rel="noopener">個人データのファイル</a></li>
     <li>Airbnb のホストの掲示板：<a href="https://community.withairbnb.com/t5/Help-with-your-business/Please-Restore-All-Reservations-and-the-Operational-CSV-Export/m-p/2300372" rel="noopener">予約一覧とCSVの書き出しを戻してほしいという投稿</a>（英語。題だけを確認）</li>
     <li><a href="https://www.deschutescounty.gov/sites/default/files/fileattachments/finance/page/11843/new_airbnb_instructions-_as_of_03.14.24.pdf" rel="noopener">米国デシューツ郡「Airbnbの収入レポートの出し方」（PDF、2024年3月）</a>（CSVの項目の名前。日本の手続きとは関係ありません）</li>
+    <li><a href="https://miyamoto-kaikeishi.com/airbnb-accounting-support/" rel="noopener">宮本大樹 公認会計士・税理士事務所「Airbnb・民泊事業の経理」</a>（CSVの項目の名前。2026年9月更新）</li>
     <li><a href="https://www.smartorder.ai/resources/jp/support/booking-com-deyu-yue-woekusupotosurufang-fa/" rel="noopener">SmartOrder「Booking.comで予約をエクスポートする方法」</a>（2026年3月更新）</li>
     <li><a href="https://www.mlit.go.jp/kankocho/content/001247661.pdf" rel="noopener">観光庁「定期報告に係る留意事項」（PDF）</a>・<a href="https://www.mlit.go.jp/kankocho/minpaku/faq.html" rel="noopener">「よくあるご質問」</a>・<a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">国の施行要領（PDF）</a>（報告する数字の数え方）</li>
   </ul>
