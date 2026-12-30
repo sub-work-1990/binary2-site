@@ -1,7 +1,7 @@
 ---
 // 読みもの：Airbnb の予約一覧の CSV を出せないときに、収入の CSV から日付を取り、人数を足して定期報告の数字にする手順。
 // 数え方の決まりは minpaku-teiki-houkoku。ここは「予約サイトから元の表を作るところ」。
-// 根拠：Airbnb の日本語ヘルプ（3632・418・285・3255。2026-12-30 に読んだ）、英語ヘルプ 3632（2026-10-26 の写し）、CSV の項目の名前は米国デシューツ郡の宿泊税の案内（2024-03）と宮本会計士事務所の記事（2026-09）。Listing だけは未確認。
+// 根拠：Airbnb の日本語ヘルプ（3632・418・285・3255。2026-12-30 に読んだ）、英語ヘルプ 3632（2026-10-26 の写し）、CSV の項目の名前は宮本会計士事務所の記事（2026-09）。Nights と Listing は今開ける資料では未確認（Nights は米国デシューツ郡の2024年の PDF の写しにあったが、元は404）。
 // ホストの画面そのものは見ていない。日本語の CSV の見出しも未確認。画面の名前が変わったら 2節の表を直す。
 import GuideFrame from '../../components/GuideFrame.astro'
 import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
@@ -60,7 +60,7 @@ const faqs = [
   </ol>
   <p>英語のヘルプでは「Earnings」「Paid」「Get report」「Create report」という名前です。日本語の画面で「収益」「レポート」と出ている場合も、同じ場所を指していると考えられます。</p>
   <h3>選んでおく項目</h3>
-  <p>入れる項目は自分で選ぶ形です。迷ったら全部選びます。絞るなら、次の項目を残してください。英語の名前は、米国の自治体の案内と日本の会計事務所の記事で確かめました。「Listing」と、日本語の画面での名前は確かめられていません。</p>
+  <p>入れる項目は自分で選ぶ形です。迷ったら全部選びます。絞るなら、次の項目を残してください。英語の名前は、日本の会計事務所の記事で確かめました。「Nights」「Listing」と、日本語の画面での名前は、いま開ける資料では確かめられていません。</p>
   <div class="tool-scroll">
     <table class="guide-table">
       <tr><th>項目（英語の名前）</th><th>何に使うか</th></tr>
@@ -178,7 +178,6 @@ const faqs = [
   <ul class="small">
     <li>Airbnb ヘルプセンター：<a href="https://www.airbnb.jp/help/article/3632" rel="noopener">収入レポートの出し方</a>（<a href="https://www.airbnb.com/help/article/3632" rel="noopener">英語版</a>は2026年10月時点のページで確認）・<a href="https://www.airbnb.jp/help/article/418" rel="noopener">予約の詳細の印刷</a>・<a href="https://www.airbnb.jp/help/article/285" rel="noopener">28泊以上の予約の受取金</a>・<a href="https://www.airbnb.jp/help/article/3255" rel="noopener">個人データのファイル</a></li>
     <li>Airbnb のホストの掲示板：<a href="https://community.withairbnb.com/t5/Help-with-your-business/Please-Restore-All-Reservations-and-the-Operational-CSV-Export/m-p/2300372" rel="noopener">予約一覧とCSVの書き出しを戻してほしいという投稿</a>（英語。題だけを確認）</li>
-    <li><a href="https://www.deschutescounty.gov/sites/default/files/fileattachments/finance/page/11843/new_airbnb_instructions-_as_of_03.14.24.pdf" rel="noopener">米国デシューツ郡「Airbnbの収入レポートの出し方」（PDF、2024年3月）</a>（CSVの項目の名前。日本の手続きとは関係ありません）</li>
     <li><a href="https://miyamoto-kaikeishi.com/airbnb-accounting-support/" rel="noopener">宮本大樹 公認会計士・税理士事務所「Airbnb・民泊事業の経理」</a>（CSVの項目の名前。2026年9月更新）</li>
     <li><a href="https://www.smartorder.ai/resources/jp/support/booking-com-deyu-yue-woekusupotosurufang-fa/" rel="noopener">SmartOrder「Booking.comで予約をエクスポートする方法」</a>（2026年3月更新）</li>
     <li><a href="https://www.mlit.go.jp/kankocho/content/001247661.pdf" rel="noopener">観光庁「定期報告に係る留意事項」（PDF）</a>・<a href="https://www.mlit.go.jp/kankocho/minpaku/faq.html" rel="noopener">「よくあるご質問」</a>・<a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">国の施行要領（PDF）</a>（報告する数字の数え方）</li>
