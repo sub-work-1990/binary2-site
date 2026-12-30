@@ -22,7 +22,7 @@ import ToolFrame from '../../components/ToolFrame.astro'
       <p class="mh-group">書類だけが変わる・表記だけが変わる</p>
       <label><input type="checkbox" name="mh-item" value="zumen" /> 図面だけが変わる（規模は同じで、台所の配置などが変わる）</label>
       <label><input type="checkbox" name="mh-item" value="landlord" /> 借りている住宅の賃貸人（転貸人）が変わった</label>
-      <label><input type="checkbox" name="mh-item" value="contract" /> 管理業者との管理受託契約の中身が変わった（更新・再委託先の変更など）</label>
+      <label><input type="checkbox" name="mh-item" value="contract" /> 管理業者との管理受託契約の中身が変わる・更新する（再委託先の変更など）</label>
       <label><input type="checkbox" name="mh-item" value="hyoki" /> 建物名の変更・住居表示の実施で、住所の表記だけが変わった</label>
       <p class="mh-group">住宅を移る・やめる</p>
       <label><input type="checkbox" name="mh-item" value="move" /> 別の住宅に移って民泊をする</label>
@@ -87,7 +87,6 @@ import ToolFrame from '../../components/ToolFrame.astro'
     kanri: '委託する住宅宿泊管理業者',
     zumen: '図面だけの変更',
     landlord: '賃貸人（転貸人）の変更',
-    contract: '管理受託契約の中身の変更',
     hyoki: '住所の表記だけの変更',
   }
 
@@ -134,11 +133,22 @@ import ToolFrame from '../../components/ToolFrame.astro'
         </ul></div>`)
     }
 
-    const report = ['zumen', 'landlord', 'contract', 'hyoki'].filter((k) => items.has(k))
+    // 契約の内容・再委託先は法3条2項6号の届出事項（規則4条2項3号・ガイドライン）。名古屋市のように「報告」とする自治体もあるので、変える前に確かめる側へ寄せる
+    if (items.has('contract')) {
+      cards.push(`<div class="mh-card"><h3>変える前の届出が基本：管理受託契約の中身の変更・更新</h3>
+        <p><strong>${fmt(before)}まで</strong>（変える日より前）に、届出か報告かを窓口で確かめて出す　${leftText(before)}</p>
+        <ul>
+          <li>管理業者との契約の内容と再委託先は届け出る事項で、委託先に関する事項は「あらかじめ」届け出ます（住宅宿泊事業法第3条第4項、国のガイドライン）。神戸市・目黒区・新潟市は、委託や契約の内容の変更を事前の届出としています。</li>
+          <li>名古屋市は、契約の更新・実施方法・再委託先の変更などを「変更事項に係る報告書」（契約書の写しを添える）で受け付けています。</li>
+          <li>変更の届出が要るのに出さない・うその届出は${FINE_CHANGE}の対象です。</li>
+        </ul></div>`)
+    }
+
+    const report = ['zumen', 'landlord', 'hyoki'].filter((k) => items.has(k))
     if (report.length) {
       cards.push(`<div class="mh-card"><h3>自治体への報告（変更の届出ではない）：${report.map((k) => LABEL[k]).join('・')}</h3>
         <ul>
-          <li>届け出た事項は変わらず、添付書類の中身や表記だけが変わる場合は、法の変更の届出には当たりません。名古屋市では管轄の保健センターに「変更事項に係る報告書」を変更後の書類（図面・転貸の承諾書・管理受託契約書の写しなど）と一緒に出す扱いです。</li>
+          <li>届け出た事項は変わらず、添付書類の中身や表記だけが変わる場合は、法の変更の届出には当たりません。名古屋市では管轄の保健センターに「変更事項に係る報告書」を変更後の書類（図面・転貸の承諾書など）と一緒に出す扱いです。</li>
           <li>報告の名前・出す時期・添付書類は自治体ごとに違います。この答えだけでは「何も出さなくてよい」とは言えないので、住宅のある自治体（保健所・保健センターなど）の案内で確かめてください。</li>
           ${items.has('zumen') && items.has('size') ? '<li>住宅の規模も変わるなら、上の30日以内の変更届になります（図面だけの報告では済みません）。</li>' : ''}
         </ul></div>`)
