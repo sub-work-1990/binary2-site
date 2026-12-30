@@ -56,7 +56,7 @@ const sum = (k: 'same' | 'high') => budget.reduce((a, b) => a + b[k], 0)
 const faqs = [
   {
     q: '就労ビザの更新の費用は、会社と本人のどちらが払いますか？',
-    a: '手数料を納めるのは許可を受ける本人とされていますが、会社が負担することもできます。会社が全部払う、上限を決めて払う、本人が払う、の3つから会社ごとに決めます。給料から引くときは労使協定が要るなどの注意があるので、頼む前に決めて本人に伝えてください。',
+    a: '手数料を納めるのは許可を受ける本人とされています。会社が負担してはいけないという決まりは、確かめた資料には見当たりませんでした。会社が全部払う、上限を決めて払う、本人が払う、の3つから会社ごとに決めます。給料から引くときは労使協定が要る、特定技能1号の支援の費用は本人に負担させられない、などの注意があるので、頼む前に決めて本人に伝えてください。',
   },
   {
     q: '更新が不許可だったときも、手数料はかかりますか？',
@@ -73,12 +73,12 @@ const faqs = [
 ]
 ---
 <GuideFrame slug="zairyu-koushin-hiyou" faqs={faqs}>
-  <p>就労ビザの更新（正しくは「在留期間の更新」）の費用は、1年の許可が出た場合、自分たちでオンラインで出せば1人<strong>{yen(Y1.online)}</strong>、行政書士に頼むと平均の報酬を足して<strong>約{(Math.round((Y1.online + AGENT) / 1000) / 10).toFixed(1)}万円</strong>です。手数料を納めるのは許可を受ける本人とされていますが、<strong>会社が負担するかどうかは会社ごとに決められます</strong>。</p>
+  <p>就労ビザの更新（正しくは「在留期間の更新」）にかかる料金は、1年の許可が出た場合、自分たちでオンラインで出せば1人<strong>{yen(Y1.online)}</strong>、行政書士に頼むと平均の報酬を足して<strong>約{(Math.round((Y1.online + AGENT) / 1000) / 10).toFixed(1)}万円</strong>です。手数料を納めるのは許可を受ける本人とされています。<strong>会社が負担するかどうかは、会社ごとに決めることになります</strong>（負担してはいけないという決まりは、確かめた資料には見当たりませんでした）。</p>
   <table class="guide-table">
     <tr><th>許可された期間（1人）</th><th>窓口で申請</th><th>オンラインで申請</th><th>行政書士に頼む（平均）</th></tr>
     {quick.map((q) => <tr><td>{q.term}</td><td>{yen(q.f.counter)}</td><td>{yen(q.f.online)}</td><td>{yen(q.f.online + AGENT)}</td></tr>)}
   </table>
-  <p class="muted small">2026年10月1日以降に受け付けられた申請の額です。オンラインは決済手数料込み、行政書士の列はオンラインの手数料に報酬の平均{yen(AGENT)}を足した額です。手数料を4,000円や6,000円と書いている記事は、値上げの前の額です。</p>
+  <p class="muted small">2026年10月1日以降に受け付けられた申請の額です。オンラインは決済手数料込み、行政書士の列はオンラインの手数料に報酬の平均{yen(AGENT)}を足した額です。窓口の手数料を6,000円と書いている記事は、値上げの前の額です。</p>
   <p>何人分かの合計と、会社の負担に上限を付けたときの額は、無料の<a href={u('/tools/zairyu-koushin-tesuryo/')} data-track="cta_click" data-label="guide_zairyu-koushin-hiyou_top_tesuryo">在留期間更新の手数料の計算</a>で出せます。会社の負担の決め方は「会社が全部」「会社が上限つきで」「本人が払う」の3つで、<a href="#futan">4節に注意と社内の決まりの文例</a>があります。先に決めておきたいことは次のとおりです。</p>
   <ul>
     <li><strong>1年の許可が5人いる会社</strong>：1年に、オンラインで自分たちで出せば{yen(heads[2].online)}、全員を行政書士に頼めば約{Math.round(heads[2].agent / 10_000)}万円です。</li>
@@ -139,16 +139,17 @@ const faqs = [
   </ul>
 
   <h3 id="tokyo">東京23区（足立区など）の会社は、どこに出すか</h3>
-  <p>入管の手数料は、会社がどの区にあっても同じです。申請先は、原則として会社の場所ではなく<strong>スタッフ本人が住んでいる所</strong>で決まります。23区の会社でも、埼玉県や千葉県から通う人は、近い出張所が使えます。</p>
+  <p>入管の手数料は、会社がどの区にあっても同じです。本人が窓口で出すときは、会社の場所ではなく<strong>本人が住んでいる所</strong>を受け持つ窓口に行きます。<strong>足立区・荒川区・葛飾区・江戸川区に住む人は、品川のほかに松戸出張所も使えます</strong>（2024年4月1日から）。</p>
   <table class="guide-table">
-    <tr><th>本人の住まい</th><th>在留の申請を扱う主な窓口</th></tr>
-    <tr><td>東京都</td><td>東京出入国在留管理局（品川庁舎、港区港南）、立川出張所（国立市）</td></tr>
+    <tr><th>本人の住まい</th><th>在留の申請を受け持つ窓口</th></tr>
+    <tr><td>足立・荒川・葛飾・江戸川区</td><td>松戸出張所（松戸市松戸1307-1）、品川庁舎、立川出張所</td></tr>
+    <tr><td>そのほかの東京都</td><td>品川庁舎（東京出入国在留管理局、港区港南）、立川出張所（国立市）</td></tr>
     <tr><td>埼玉県</td><td>さいたま出張所（さいたま市中央区）、品川庁舎</td></tr>
-    <tr><td>千葉県</td><td>千葉出張所（千葉市中央区）、品川庁舎</td></tr>
+    <tr><td>千葉県</td><td>千葉出張所（千葉市中央区）、松戸出張所、品川庁舎</td></tr>
   </table>
   <ul>
-    <li><strong>新宿出張所と東部出張所では、在留の手続きを扱っていません</strong>。名前だけを見て行かないように、本人にも伝えてください。</li>
-    <li>出張所では扱わない在留資格もあります。受付時間も変わることがあるので、行く前に<a href="https://www.moj.go.jp/isa/about/region/tokyo/index.html" rel="noopener">東京出入国在留管理局の案内</a>で確かめてください。</li>
+    <li><strong>新宿出張所では、在留の手続きを扱っていません</strong>。名前だけを見て行かないように、本人にも伝えてください。</li>
+    <li>会社の職員や行政書士が窓口に出すときの出し先と、受付時間・扱う手続きは、行く前に<a href="https://www.moj.go.jp/isa/about/region/tokyo/" rel="noopener">東京出入国在留管理局の案内</a>で確かめてください。</li>
     <li>オンラインなら、窓口に行く時間と交通費がかかりません。代行を近くの事務所に限る必要もないので、見積もりは場所より、6節の「聞くこと」でそろえて比べるほうが差が分かります。</li>
   </ul>
 
@@ -221,7 +222,7 @@ const faqs = [
     <li><a href="https://www.moj.go.jp/isa/11_00107.html" rel="noopener">出入国在留管理庁「オンライン申請における手数料額及び手数料納付方法について」</a>（決済手数料・払い方）</li>
     <li><a href="https://www.moj.go.jp/isa/content/001464468.pdf" rel="noopener">出入国在留管理庁 特定在留カードの交付の手数料（PDF）</a>（2026年12月29日確認）</li>
     <li><a href="https://www.soumu.go.jp/main_content/001021147.pdf" rel="noopener">総務省 行政書士法の一部を改正する法律案（PDF）</a>（第19条。2026年1月1日施行）</li>
-    <li><a href="https://www.moj.go.jp/isa/about/region/tokyo/index.html" rel="noopener">出入国在留管理庁「東京出入国在留管理局」</a>（窓口の場所と、扱う手続き。2026年12月31日に保存版で確認。版の日付は不明）</li>
+    <li><a href="https://www.moj.go.jp/isa/about/region/tokyo/" rel="noopener">出入国在留管理庁「東京出入国在留管理局」</a>・<a href="https://www.moj.go.jp/isa/about/region/tokyo/16_00405.html" rel="noopener">「松戸出張所」</a>（窓口の場所と受け持つ区域。2026年12月31日に保存版で確認。版の日付は不明）</li>
     <li><a href="https://www.moj.go.jp/isa/10_00273.html" rel="noopener">出入国在留管理庁 手数料の減額措置・免除措置の案内</a></li>
     <li><a href="https://www.moj.go.jp/isa/applications/online/10_00112.html" rel="noopener">出入国在留管理庁 オンライン申請（外国人本人の方）</a>・<a href="https://www.moj.go.jp/isa/applications/online/10_00114.html" rel="noopener">同（所属機関の職員の方）</a></li>
     <li><a href="https://www.moj.go.jp/isa/content/001344550.pdf" rel="noopener">出入国在留管理庁「就労資格の在留諸申請に関連してお問い合わせの多い事項について（Q&A）」（令和8年7月、PDF）</a>（期間の決まり方・標準処理期間）</li>
