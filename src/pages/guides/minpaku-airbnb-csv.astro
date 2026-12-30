@@ -1,0 +1,184 @@
+---
+// 読みもの：Airbnb の予約一覧の CSV を出せないときに、収入の CSV から日付を取り、人数を足して定期報告の数字にする手順。
+// 数え方の決まりは minpaku-teiki-houkoku。ここは「予約サイトから元の表を作るところ」。
+// 根拠：Airbnb の日本語ヘルプ（3632・418・285・3255。2026-12-30 に読んだ）、英語ヘルプ 3632（2026-10-26 の写し）、CSV の項目の名前は米国デシューツ郡の宿泊税の案内（2024-03）。
+// ホストの画面そのものは見ていない。日本語の CSV の見出しも未確認。画面の名前が変わったら 2節の表を直す。
+import GuideFrame from '../../components/GuideFrame.astro'
+import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2026年12月30日'
+// 4節の例（12・1月分）。泊数は式と同じ計算で出す
+const D = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86400_000
+const FROM = D('2026-12-01'), TO = D('2027-02-01')
+const rows = [
+  { code: '予約A', start: '2026-11-29', end: '2026-12-02', guests: 2, note: '11月の2夜は前の期間' },
+  { code: '予約B', start: '2026-12-20', end: '2026-12-24', guests: 4, note: '' },
+  { code: '予約C', start: '2027-01-09', end: '2027-01-11', guests: 3, note: '' },
+  { code: '予約D', start: '2027-01-30', end: '2027-02-02', guests: 2, note: '2月1日の夜は次の期間' },
+].map((r) => {
+  const nights = Math.max(0, Math.min(D(r.end), TO) - Math.max(D(r.start), FROM))
+  return { ...r, nights, total: nights * r.guests }
+})
+const sum = (f: (r: (typeof rows)[number]) => number) => rows.reduce((a, r) => a + f(r), 0)
+const ymd = (s: string) => s.split('-').map(Number).join('/')
+
+const faqs = [
+  { q: 'Airbnbの予約一覧のCSVは、なくなったのですか？', a: 'Airbnbのホストの掲示板に、予約一覧のCSVを元に戻してほしいという題の投稿が複数あります。ただし、いつから・どのアカウントで出せないのかを書いたAirbnbの公式の案内は見つかりませんでした。自分の画面に書き出しのボタンがあれば、それを使うのがいちばん早い方法です。' },
+  { q: '収入のCSVに、宿泊した人数は入っていますか？', a: 'Airbnbのヘルプの説明には、人数の項目は出てきません。入っていないものとして、宿泊者名簿か予約の詳細を見て、予約ごとに人数を足してください。定期報告で数えるのは、予約した人数ではなく実際に泊まった人数です。' },
+  { q: 'スマホのアプリからCSVを出せますか？', a: 'Airbnbの日本語のヘルプにあるCSVの手順は、パソコン向けだけです。パソコンのブラウザで開いて試してください。' },
+  { q: 'ExcelでCSVを開くと文字化けします。', a: 'ファイルをダブルクリックせず、Excelの「データ」→「テキストまたはCSVから」で選び、文字コードを「UTF-8」にして読み込んでください。Googleスプレッドシートの「ファイル」→「インポート」でも開けます。' },
+  { q: '1〜2件しか予約がありません。それでもCSVが要りますか？', a: '要りません。宿泊者名簿を見て、チェックインの日・泊数・人数・国籍を1行ずつ書き出すほうが早く済みます。' },
+]
+---
+<GuideFrame slug="minpaku-airbnb-csv" faqs={faqs}>
+  <p>Airbnbで予約一覧のCSVを出すボタンが見つからないときは、<strong>「ホスティング収入」のCSV</strong>で代わりの表を作れます。チェックインの日・チェックアウトの日・泊数は、このCSVから取れます。</p>
+  <p>ただし、<strong>人数は入っていない</strong>と考えてください。民泊の定期報告に使うなら、宿泊者名簿を見て、予約ごとに人数と国籍を足します。</p>
+  <MinpakuDeadline />
+  <p class="muted small">{CHECKED_AT}に、Airbnbのヘルプなどの公開の資料で確かめた内容です。ホストの管理画面は開いて確かめていません。ボタンの名前は変わることがあるので、実際の画面に合わせて読み替えてください。</p>
+
+  <h2 id="s1">1. ほしい数字ごとの出し方</h2>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>ほしいもの</th><th>どこから取るか</th><th>気を付けること</th></tr>
+      <tr><td>チェックイン・チェックアウトの日、泊数</td><td>「ホスティング収入」のCSV（<a href="#s2">2節</a>）</td><td>期間を広めに出す（<a href="#s3">3節</a>）</td></tr>
+      <tr><td>泊まった人数</td><td>宿泊者名簿。無ければ予約の詳細（<a href="#s5">5節</a>）</td><td>予約の人数と、実際に泊まった人数は違うことがある</td></tr>
+      <tr><td>国籍</td><td>宿泊者名簿</td><td>予約サイトの「国」は、住んでいる国のことがある</td></tr>
+      <tr><td>過去の予約の控えをまとめて</td><td>個人データのファイル（<a href="#s6">6節</a>）</td><td>すぐには届かない。人数が入るかは公式に書かれていない</td></tr>
+    </table>
+  </div>
+
+  <h2 id="s2">2. 収入のCSVを出す手順（パソコン）</h2>
+  <p>Airbnbの日本語のヘルプに載っている手順です。スマホ向けの手順は載っていません。</p>
+  <ol>
+    <li>「今日の情報」→「メニュー」→「<strong>ホスティング収入</strong>」を開く</li>
+    <li>終わった宿泊は「<strong>支払い済み</strong>」、これからの分は「今後の取引」を押す</li>
+    <li>日付・リスティング・収入の種類で絞り込む</li>
+    <li>「<strong>CSVにエクスポート</strong>」を押す</li>
+    <li>受け取り方と、入れる項目を選ぶ</li>
+    <li>もう一度「CSVにエクスポート」を押す</li>
+  </ol>
+  <p>英語のヘルプでは「Earnings」「Paid」「Get report」「Create report」という名前です。日本語の画面で「収益」「レポート」と出ている場合も、同じ場所を指していると考えられます。</p>
+  <h3>選んでおく項目</h3>
+  <p>入れる項目は自分で選ぶ形です。迷ったら全部選びます。絞るなら、次の項目を残してください。英語の名前は、米国の自治体が宿泊税の案内に載せているものなどで、日本語の画面での名前は確かめられていません。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>項目（英語の名前）</th><th>何に使うか</th></tr>
+      <tr><td>種別（Type）</td><td>予約の行と、送金・調整の行を分ける</td></tr>
+      <tr><td>確認コード（Confirmation code）</td><td>同じ予約を二重に数えない</td></tr>
+      <tr><td>開始日・終了日（Start date・End date）</td><td>泊まった夜を期間に分ける</td></tr>
+      <tr><td>泊数（Nights）</td><td>日付の読み違いに気づく</td></tr>
+      <tr><td>リスティング（Listing）</td><td>届出住宅ごとに分ける</td></tr>
+      <tr><td>金額（Amount）</td><td>取り消しや返金の行に気づく</td></tr>
+    </table>
+  </div>
+
+  <h2 id="s3">3. 予約が抜ける・二重になるところ</h2>
+  <p>収入のCSVは、もともとお金の記録です。宿泊の一覧として使うと、次のところでずれます。</p>
+  <h3>月末の予約が抜ける</h3>
+  <p>絞り込みの日付が「泊まった日」なのか「入金の日」なのかは、ヘルプに書かれていません。入金の日で絞られると、1月31日にチェックインして2月に入金された予約は、1月までの絞り込みでは出てきません。</p>
+  <p>そこで、<strong>報告する期間の前後1か月まで広げて出し、後から泊まった日で絞ります</strong>。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>報告する期間</th><th>「支払い済み」で選ぶ日付</th><th>あわせて見る</th></tr>
+      <tr><td>12月・1月（締切 2月15日）</td><td>11月1日〜出す日</td><td rowspan="3">「今後の取引」に、期間の中でチェックインした予約が残っていないか</td></tr>
+      <tr><td>2月・3月（締切 4月15日）</td><td>1月1日〜出す日</td></tr>
+      <tr><td>4月・5月（締切 6月15日）</td><td>3月1日〜出す日</td></tr>
+    </table>
+  </div>
+  <p>1か月を超える長い宿泊があったときは、その予約のチェックインの日までさかのぼります。</p>
+  <h3>そのほかのずれ</h3>
+  <ul>
+    <li><strong>送金の行が混ざる</strong>：種別が「Payout」の行は、銀行への送金の記録です。宿泊として数えません。</li>
+    <li><strong>同じ予約が何行も出る</strong>：28泊以上の予約は、受取金が月ごとに分けて支払われます。確認コードが同じ行は、1件にまとめます。</li>
+    <li><strong>取り消した予約が残る</strong>：キャンセル料が入ると、泊まっていない予約も出ることがあります。金額が少ない行やマイナスの行は、予約の詳細で確かめます。</li>
+    <li><strong>入金の無い予約は出ないことがある</strong>：全額を返金した宿泊などです。カレンダーの予約と件数を見比べます。</li>
+    <li><strong>別の住宅が混ざる</strong>：定期報告は届出住宅ごとに出すので、リスティングで分けます。1つの住宅を複数のリスティングで載せているなら、まとめて数えます。</li>
+  </ul>
+
+  <h2 id="s4">4. CSVから報告の数字を作る（Excel・スプレッドシート）</h2>
+  <p>予約の行だけを残し、新しいシートに次の順で並べます。</p>
+  <p>A列：確認コード、B列：開始日、C列：終了日、D列：泊まった人数、E列：期間の中の泊数、F列：延べ人数</p>
+  <p>2行目に次の式を入れて、下までコピーします。12月・1月分の例です。</p>
+  <blockquote>
+    <p>E2：<code>=MAX(0,MIN(C2,DATE(2027,2,1))-MAX(B2,DATE(2026,12,1)))</code><br />
+    F2：<code>=D2*E2</code></p>
+  </blockquote>
+  <p>ほかの期間では、前の日付を「次の期間の1日」、後ろの日付を「報告する期間の1日」に替えます。2月・3月分なら DATE(2027,4,1) と DATE(2027,2,1) です。E列に日付が出てしまうときは、表示形式を「数値」にします。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>予約</th><th>開始日</th><th>終了日</th><th>人数</th><th>期間の泊数</th><th>延べ</th></tr>
+      {rows.map((r) => <tr><td>{r.code}{r.note && <><br /><span class="muted small">{r.note}</span></>}</td><td>{ymd(r.start)}</td><td>{ymd(r.end)}</td><td>{r.guests}</td><td>{r.nights}</td><td>{r.total}</td></tr>)}
+      <tr><td colspan="3"><strong>合計</strong></td><td><strong>{sum((r) => (r.nights ? r.guests : 0))}人</strong></td><td><strong>{sum((r) => r.nights)}日</strong></td><td><strong>{sum((r) => r.total)}人</strong></td></tr>
+    </table>
+  </div>
+  <p>この例の報告は、<strong>宿泊日数{sum((r) => r.nights)}日・宿泊者数{sum((r) => (r.nights ? r.guests : 0))}人・延べ宿泊者数{sum((r) => r.total)}人</strong>です。予約Dの2人は、2月・3月分の報告でも2人と数えます。</p>
+  <p>この足し算が合うのは、同じ夜に2組以上が泊まらず、同じ人が続けて別の予約を取っていない場合です。当てはまらないときの数え方は<a href={u('/guides/minpaku-teiki-houkoku/')}>定期報告のやり方</a>にあります。</p>
+  <h3>日付の「月」と「日」が逆になっていないか見る</h3>
+  <p>英語の形のCSVでは、1月9日が「01/09/2027」のように書かれていることがあります。Excelでは、ただの文字として扱われたり、9月1日と読まれたりすることがあります。</p>
+  <ul>
+    <li>1件だけ、Airbnbの画面の日付と見比べる</li>
+    <li>終了日から開始日を引いた数が、CSVの泊数と合うかを見る</li>
+    <li>「01/09/2027」（月/日/年）が文字のまま入っているなら、別の列に <code>=DATE(RIGHT(B2,4),LEFT(B2,2),MID(B2,4,2))</code> と入れると日付に直せる</li>
+  </ul>
+  <h3>式を使わずに数える</h3>
+  <p>日付・人数・国籍の順に並べた表があれば、無料の<a href={u('/tools/minpaku-teiki-keisan/')} data-track="cta_click" data-label="guide_minpaku-airbnb-csv_keisan-inline">民泊の定期報告の計算</a>に貼るだけで、期間をまたぐ予約も分けて4つの数字が出ます。登録は要りません。</p>
+
+  <h2 id="s5">5. 人数と国籍の足し方</h2>
+  <p>まず見るのは、手元の<strong>宿泊者名簿</strong>です。定期報告で数えるのは実際に泊まった人なので、予約の人数より名簿のほうが確かです。乳幼児も人数に入れます。</p>
+  <p>名簿と照らし合わせるために、Airbnbの予約ごとの人数も見ておきます。ヘルプでは、予約の詳細を印刷したものに、人数・日付・確認コードが載るとされています。</p>
+  <ol>
+    <li>「メニュー」→「ホスティング収入」→「支払い済み」で、終わった予約を開く</li>
+    <li>「確認」の横の「詳細」を押す</li>
+    <li>「予約を管理」から、印刷するかファイルに保存する</li>
+  </ol>
+  <p>これからの予約は「今日の情報」から開けます。名簿を付けていなかった方は、<a href={u('/guides/minpaku-shukuhakusha-meibo/')}>宿泊者名簿の書き方と無料のExcel</a>から始めてください。</p>
+
+  <h2 id="s6">6. ほかの方法と、選び方</h2>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>方法</th><th>向いている人</th><th>注意</th></tr>
+      <tr><td>名簿から手で書き出す</td><td>2か月で数件の人</td><td>予約のカレンダーと件数を合わせる</td></tr>
+      <tr><td>収入のCSV＋人数を足す</td><td>予約が多い人、過去の分をまとめて数える人</td><td>3節のずれを確かめる</td></tr>
+      <tr><td>個人データのファイル</td><td>過去の予約の控えを残したい人</td><td>「アカウント」の「プライバシーと共有」から請求し、用意ができるとメールが届く。Excel形式を選べる。ダウンロードできる期間が限られる</td></tr>
+      <tr><td>管理システム（PMS）</td><td>複数の予約サイトや物件を持つ人</td><td>月額がかかる（<a href={u('/guides/minpaku-fukusu-kanri-system/')}>料金の比較</a>）</td></tr>
+    </table>
+  </div>
+  <p>個人データのファイルには、ホストとして受けた過去と今の予約の概要が入ると案内されています。人数が入るかと、届くまでの日数は書かれていないので、締切の直前にはあてにしないでください。</p>
+  <p>予約の画面を読み取るブラウザーの拡張機能もあります。ゲストの氏名や連絡先まで読めるものがあるので、入れる前に提供元とデータの送り先を確かめてください。</p>
+  <p><strong>Booking.comの予約もある方</strong>は、管理画面の「予約」で期間を選び、「ダウンロード」で一覧を出せるとされています（宿の管理システムの会社の説明）。Airbnbの表と同じ列にそろえてから足します。</p>
+
+  <h2 id="s7">7. 毎回の作業を減らしたいとき</h2>
+  <p>当サイトの<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-airbnb-csv_service-inline">民泊の定期報告アシスト</a>（届出住宅1件まで無料）は、Airbnbの収入のCSVをそのまま選べます。</p>
+  <ul>
+    <li>送金の行を除き、同じ確認コードの行を1件にまとめる</li>
+    <li>人数と国籍を予約ごとに入れると、2か月ごとの4つの数字と、年180日の残りを出す</li>
+    <li>収入のCSVとして読めたときは、ブラウザーの中だけで日付と確認コードを取り出す。氏名や金額は送らない</li>
+  </ul>
+  <p>確かめたのは英語の見出しなどの見本のCSVで、日本語の画面から出した本物のCSVではまだ試していません。見出しが違って読めないときは、AI（Anthropic社のClaude）に送って読み取るかを選べます。その場合は中身がAIに送られるので、氏名や金額の列は先に消せます。システムへの入力と提出は、ご自身で行います。</p>
+
+  <h2 id="s8">8. Airbnbに問い合わせるときの文例</h2>
+  <p>予約一覧のCSVがどうしても要るときは、Airbnbのサポートに聞きます。〔　〕を自分の内容に替えてください。</p>
+  <blockquote>
+    <p>ホストです。以前は予約一覧をCSVでダウンロードできましたが、いまはボタンが見つかりません。<br />
+    ・使っている端末：〔Windowsのパソコン／Chrome〕<br />
+    ・見た画面：〔予約の一覧〕</p>
+    <p>次の2点を教えてください。<br />
+    1. 私のアカウントで、予約一覧をCSVで出す方法はありますか<br />
+    2. 無い場合、日付と宿泊人数を予約ごとにまとめて出す方法はありますか</p>
+    <p>日本の住宅宿泊事業法で、2か月ごとに宿泊日数と人数を報告するために使います。</p>
+  </blockquote>
+
+  <h2>よくある質問</h2>
+  {faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
+  <p class="muted small">この記事は自分で確かめるための整理です。報告の数え方で迷ったら、届出先の自治体に聞いてください。AirbnbとBooking.comは各社のサービスで、当サイトとは関係がありません。</p>
+
+  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li>Airbnb ヘルプセンター：<a href="https://www.airbnb.jp/help/article/3632" rel="noopener">収入レポートの出し方</a>（<a href="https://www.airbnb.com/help/article/3632" rel="noopener">英語版</a>は2026年10月時点のページで確認）・<a href="https://www.airbnb.jp/help/article/418" rel="noopener">予約の詳細の印刷</a>・<a href="https://www.airbnb.jp/help/article/285" rel="noopener">28泊以上の予約の受取金</a>・<a href="https://www.airbnb.jp/help/article/3255" rel="noopener">個人データのファイル</a></li>
+    <li>Airbnb のホストの掲示板：<a href="https://community.withairbnb.com/t5/Help-with-your-business/Please-Restore-All-Reservations-and-the-Operational-CSV-Export/m-p/2300372" rel="noopener">予約一覧とCSVの書き出しを戻してほしいという投稿</a>（英語。題だけを確認）</li>
+    <li><a href="https://www.deschutescounty.gov/sites/default/files/fileattachments/finance/page/11843/new_airbnb_instructions-_as_of_03.14.24.pdf" rel="noopener">米国デシューツ郡「Airbnbの収入レポートの出し方」（PDF、2024年3月）</a>（CSVの項目の名前。日本の手続きとは関係ありません）</li>
+    <li><a href="https://www.smartorder.ai/resources/jp/support/booking-com-deyu-yue-woekusupotosurufang-fa/" rel="noopener">SmartOrder「Booking.comで予約をエクスポートする方法」</a>（2026年3月更新）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/content/001247661.pdf" rel="noopener">観光庁「定期報告に係る留意事項」（PDF）</a>・<a href="https://www.mlit.go.jp/kankocho/minpaku/faq.html" rel="noopener">「よくあるご質問」</a>・<a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">国の施行要領（PDF）</a>（報告する数字の数え方）</li>
+  </ul>
+</GuideFrame>
