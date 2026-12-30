@@ -12,10 +12,10 @@ const CHECKED_AT = '2026年12月30日'
 const D = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86400_000
 const FROM = D('2026-12-01'), TO = D('2027-02-01')
 const rows = [
-  { code: '予約A', start: '2026-11-29', end: '2026-12-02', guests: 2, note: '11月の2夜は前の期間' },
-  { code: '予約B', start: '2026-12-20', end: '2026-12-24', guests: 4, note: '' },
-  { code: '予約C', start: '2027-01-09', end: '2027-01-11', guests: 3, note: '' },
-  { code: '予約D', start: '2027-01-30', end: '2027-02-02', guests: 2, note: '2月1日の夜は次の期間' },
+  { code: 'A', start: '2026-11-29', end: '2026-12-02', guests: 2 },
+  { code: 'B', start: '2026-12-20', end: '2026-12-24', guests: 4 },
+  { code: 'C', start: '2027-01-09', end: '2027-01-11', guests: 3 },
+  { code: 'D', start: '2027-01-30', end: '2027-02-02', guests: 2 },
 ].map((r) => {
   const nights = Math.max(0, Math.min(D(r.end), TO) - Math.max(D(r.start), FROM))
   return { ...r, nights, total: nights * r.guests }
@@ -106,12 +106,13 @@ const faqs = [
   </blockquote>
   <p>ほかの期間では、前の日付を「次の期間の1日」、後ろの日付を「報告する期間の1日」に替えます。2月・3月分なら DATE(2027,4,1) と DATE(2027,2,1) です。E列に日付が出てしまうときは、表示形式を「数値」にします。</p>
   <div class="tool-scroll">
-    <table class="guide-table">
-      <tr><th>予約</th><th>開始日</th><th>終了日</th><th>人数</th><th>期間の泊数</th><th>延べ</th></tr>
-      {rows.map((r) => <tr><td>{r.code}{r.note && <><br /><span class="muted small">{r.note}</span></>}</td><td>{ymd(r.start)}</td><td>{ymd(r.end)}</td><td>{r.guests}</td><td>{r.nights}</td><td>{r.total}</td></tr>)}
+    <table class="guide-table guide-table-num">
+      <tr><th>予約</th><th>開始日</th><th>終了日</th><th>人数</th><th>泊数</th><th>延べ</th></tr>
+      {rows.map((r) => <tr><td>{r.code}</td><td>{ymd(r.start)}</td><td>{ymd(r.end)}</td><td>{r.guests}</td><td>{r.nights}</td><td>{r.total}</td></tr>)}
       <tr><td colspan="3"><strong>合計</strong></td><td><strong>{sum((r) => (r.nights ? r.guests : 0))}人</strong></td><td><strong>{sum((r) => r.nights)}日</strong></td><td><strong>{sum((r) => r.total)}人</strong></td></tr>
     </table>
   </div>
+  <p>「泊数」は、12月・1月の夜だけを数えたものです。予約Aの11月の2夜は前の期間に、予約Dの2月1日の夜は次の期間に入ります。</p>
   <p>この例の報告は、<strong>宿泊日数{sum((r) => r.nights)}日・宿泊者数{sum((r) => (r.nights ? r.guests : 0))}人・延べ宿泊者数{sum((r) => r.total)}人</strong>です。予約Dの2人は、2月・3月分の報告でも2人と数えます。</p>
   <p>この足し算が合うのは、同じ夜に2組以上が泊まらず、同じ人が続けて別の予約を取っていない場合です。日数は正午から翌日の正午までを1日と数えるので、正午より前のチェックインや、正午を過ぎたチェックアウトがあると、1日増えることがあります。当てはまらないときの数え方は<a href={u('/guides/minpaku-teiki-houkoku/')}>定期報告のやり方</a>にあります。</p>
   <h3>日付の「月」と「日」が逆になっていないか見る</h3>
