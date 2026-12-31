@@ -38,9 +38,19 @@ export function reportKey(d: string): string {
 
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
 
+// 結果のすぐ下に出す案内を選ぶ。over＝180日を超えた年度がある、full＝ちょうど180日、low＝残り30日以下（150日以上）、ok＝まだある。
+// 先の予約（次の年度）を足しても今の年度の知らせが消えないように、いちばん厳しい年度で選ぶ。終わった年度は、超えたときだけ知らせる。
+// 読めない行があると少なく数えている分だけ「まだある」と見えるので、判定せず空にする
+export type State = 'over' | 'full' | 'low' | 'ok' | ''
+const thisYear = () => fiscalYear(new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10))
+function judge(byYear: Map<number, number>, now: number): { state: State; year: number } {
+  const [year, n] = [...byYear].filter(([y, c]) => y >= now || c > LIMIT).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0] ?? [now, 0]
+  return { state: n > LIMIT ? 'over' : n === LIMIT ? 'full' : n >= WARN[0] ? 'low' : 'ok', year }
+}
+
 // 入力から結果の HTML を作る（years＝読めない行・年度の表、reports＝報告の期間の表）。counted は日数を1日でも数えられたか（GA4 の tool_use を送るかの判断に使う）。
 // notYet は「まだ判定できません」の箱を返す関数（画面の側の window.b2NoJudge）
-export function render(text: string, notYet: (reason: string) => string): { years: string; reports: string; counted: boolean } {
+export function render(text: string, notYet: (reason: string) => string, now = thisYear()): { years: string; reports: string; counted: boolean; state: State; year: number } {
   const { nights, errors } = parse(text)
   const byYear = new Map<number, number>()
   const byReport = new Map<string, number>()
@@ -52,7 +62,7 @@ export function render(text: string, notYet: (reason: string) => string): { year
   if (errors.length) html += `<ul class="tool-errors">${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`
   // 読めない行があるまま「上限まであと何日」を出すと、少なく数えた日数で「まだ泊められる」と見えてしまう
   if (errors.length) html += notYet(`読めない行が${errors.length}行あるので、180日に収まっているかは判定しません。上の行を「2026-04-03 2」の形に直して、もう一度「数える」を押してください。${byYear.size ? '下は、読めた行だけの日数です。' : ''}`)
-  if (!byYear.size) return { years: html || '<p class="muted">宿泊の一覧を入れてください。</p>', reports: '', counted: false }
+  if (!byYear.size) return { years: html || '<p class="muted">宿泊の一覧を入れてください。</p>', reports: '', counted: false, state: '', year: now }
   html += '<h2>年度ごとの日数</h2><table><tr><th>年度（4月1日正午から）</th><th>日数</th><th>上限まで</th></tr>'
   for (const [y, n] of [...byYear].sort((a, b) => a[0] - b[0])) {
     const note = n > LIMIT ? '<strong>180日を超えています</strong>' : n === LIMIT ? '<strong>上限に達しました</strong>' : n >= WARN[1] ? '残りわずか' : n >= WARN[0] ? '150日以上です' : ''
@@ -63,5 +73,6 @@ export function render(text: string, notYet: (reason: string) => string): { year
   let reports = '<h2>定期報告の期間ごとの宿泊日数</h2><table><tr><th>期間（報告の期限）</th><th>日数</th></tr>'
   for (const [k, n] of byReport) reports += `<tr><td>${esc(k)}</td><td>${n}日${errors.length ? '以上' : ''}</td></tr>`
   reports += '</table><p class="muted small">宿泊がなかった期間も、0日として報告が必要です。宿泊者数・延べ人数・国籍別の人数は、この表には入っていません。</p>'
-  return { years: html, reports, counted: true }
+  const { state, year } = judge(byYear, now)
+  return { years: html, reports, counted: true, state: errors.length ? '' : state, year }
 }

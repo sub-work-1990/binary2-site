@@ -47,11 +47,27 @@ test('読めない行があれば残りを判定しない（少なく数えて�
 })
 test('入力した文字は HTML として出さない・空なら数えない', () => {
   assert.doesNotMatch(render('<img src=x onerror=alert(1)>', box).years, /<img/)
-  assert.deepEqual(render('  \n', box), { years: '<p class="muted">宿泊の一覧を入れてください。</p>', reports: '', counted: false })
+  assert.deepEqual(render('  \n', box, 2026), { years: '<p class="muted">宿泊の一覧を入れてください。</p>', reports: '', counted: false, state: '', year: 2026 })
 })
 test('報告の期間の表は、年度の表と別に返す（あいだに注意と案内を挟むため）', () => {
   const { years, reports } = render('2027-01-31 2', box)
   assert.doesNotMatch(years, /報告/)
   assert.deepEqual(row(reports, '2026年12・1月分（2027年2月15日まで）'.slice(0, 11)), ['1日', undefined])
   assert.match(reports, /2027年2・3月分（2027年4月15日まで）<\/td><td>1日/)
+})
+test('結果の下の案内：いちばん厳しい年度で選ぶ。終わった年度は超えたときだけ。読めない行があれば選ばない', () => {
+  const state = (t) => { const r = render(t, box, 2026); return `${r.state}${r.year}` }
+  assert.equal(state('2026-04-01 149'), 'ok2026')
+  assert.equal(state('2026-04-01 150'), 'low2026')
+  assert.equal(state('2026-04-01 179'), 'low2026')
+  assert.equal(state('2026-04-01 180'), 'full2026')
+  assert.equal(state('2026-04-01 181'), 'over2026')
+  // 次の年度の予約を足しても、今の年度の知らせは消えない
+  assert.equal(state('2026-04-01 181\n2027-04-01 3'), 'over2026')
+  assert.equal(state('2026-04-01 175\n2027-04-01 3'), 'low2026')
+  // 終わった年度
+  assert.equal(state('2025-04-01 170\n2026-04-01 10'), 'ok2026')
+  assert.equal(state('2025-04-01 170'), 'ok2026')
+  assert.equal(state('2025-04-01 181\n2026-04-01 10'), 'over2025')
+  assert.equal(render('2026-04-01 170\n4月10日 3泊', box, 2026).state, '')
 })

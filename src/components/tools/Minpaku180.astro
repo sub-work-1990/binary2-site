@@ -1,6 +1,7 @@
 ---
 // 民泊の年180日カウンターの入力と結果。ツールのページ（ToolFrame）と埋め込み（layouts/Embed）の両方で使う。計算は src/minpaku180.ts
-// slot の after：数えたあと、年度の表と報告の期間の表のあいだに出すもの（埋め込みの注意と案内。components/EmbedAfter）
+// slot の after：数えたあと、年度の表と報告の期間の表のあいだに出すもの（埋め込みの注意と案内。components/EmbedAfter）。
+// after の中で data-when="low ok" のように書いたものは、状態（minpaku180.ts の State）が当てはまるときだけ出す。data-year には、その年度の数字が入る
 ---
 <label class="tool-label" for="stays">宿泊の一覧（1行に「チェックイン日 泊数」）</label>
 <textarea id="stays" rows="8" placeholder={'2026-04-03 2\n2026/4/10 3\n2026-05-01 1'}></textarea>
@@ -16,11 +17,13 @@
   import { render } from '../../minpaku180'
   const $ = (id: string) => document.getElementById(id)
   $('calc')!.addEventListener('click', () => {
-    const { years, reports, counted } = render(($('stays') as HTMLTextAreaElement).value, (reason) => (window as any).b2NoJudge(reason, true))
+    const { years, reports, counted, state, year } = render(($('stays') as HTMLTextAreaElement).value, (reason) => (window as any).b2NoJudge(reason, true))
     $('result')!.innerHTML = years
     $('result-reports')!.innerHTML = reports
     const after = $('result-after')
     if (after) after.hidden = !counted
+    after?.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => { el.hidden = !el.dataset.when!.split(' ').includes(state) })
+    after?.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(year) })
     // 枠の中（ほかのサイトに貼ったとき）だけ、結果が見える所まで枠の中を動かす。貼った先のページは動かさない
     if (after && window.top !== window.self) window.scrollTo({ top: $('calc')!.getBoundingClientRect().top + window.scrollY - 8 })
     if (counted) (window as any).b2ToolUse?.()
