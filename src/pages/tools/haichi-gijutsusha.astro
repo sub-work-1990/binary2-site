@@ -6,8 +6,19 @@
 // - 専任特例1号：請負代金 1億円（建築一式 2億円）未満で、ほかの条件も全部満たすとき2現場まで。特例2号は監理技術者だけ
 // 支給材料・下請の建築一式・施設に迷う場合で、金額によって答えが変わるときは判定しない。
 import ToolFrame from '../../components/ToolFrame.astro'
+import { u } from '../../site'
+// 早見表の金額は下の LIMIT と同じ（直すときは両方と、src/data/tools/haichi-gijutsusha.ts の答えの文もそろえる）
 ---
 <ToolFrame slug="haichi-gijutsusha">
+  <h2 class="tool-notes-title">金額の早見表（2025年2月1日から・税込み）</h2>
+  <table class="guide-table">
+    <tr><th>何が決まるか</th><th>建築一式工事のほか（土木一式・電気・管・内装など）</th><th>建築一式工事</th></tr>
+    <tr><td><strong>専任</strong>の技術者が要る（請負代金。元請も下請も）</td><td>4,500万円以上</td><td>9,000万円以上</td></tr>
+    <tr><td><strong>監理技術者</strong>が要る（元請が下請に出す合計）</td><td>5,000万円以上</td><td>8,000万円以上</td></tr>
+    <tr><td>専任が要る人が、条件つきで<strong>2つの現場まで</strong>掛け持ちできる（特例1号。請負代金を1件ずつ見る）</td><td>1億円未満</td><td>2億円未満</td></tr>
+  </table>
+  <p class="muted small">個人の戸建て住宅の工事は、請負代金の額にかかわらず専任は求められません。金額が基準に届かなくても、許可を持つ会社が工事をする現場には、主任技術者を置きます。</p>
+  <h2 class="tool-notes-title">自社の工事で確かめる</h2>
   <div class="hg-grid" id="hg-form">
     <fieldset class="hg-box">
       <legend>1. この工事をだれから請け負ったか</legend>
@@ -44,6 +55,16 @@ import ToolFrame from '../../components/ToolFrame.astro'
   </div>
   <button type="button" class="btn btn-primary btn-sm" id="hg-calc">技術者と専任を確かめる</button>
   <div id="hg-result" class="tool-result" aria-live="polite"></div>
+  <h2 class="tool-notes-title">請負代金ごとの例（元請・建築一式工事のほか）</h2>
+  <p>国・自治体の工事や、道路・学校・事務所などの工事を元請で受けたときの見方です。</p>
+  <table class="guide-table">
+    <tr><th>請負代金</th><th>置く技術者と専任</th><th>ほかの現場との掛け持ち</th></tr>
+    <tr><td>4,500万円未満（例：3,000万円）</td><td>主任技術者。専任は要らない</td><td>専任が要らない現場どうしなら、法律は止めていない</td></tr>
+    <tr><td>4,500万円以上1億円未満（例：4,800万円）</td><td>専任が要る。下請に出す合計が5,000万円未満なら主任技術者、5,000万円以上なら監理技術者</td><td>連絡員や情報通信の機器などの条件を全部満たせば、2つの現場まで（特例1号）</td></tr>
+    <tr><td>1億円以上（例：1億2,000万円）</td><td>同上</td><td>特例1号は使えない。監理技術者なら、現場ごとに補佐を専任で置けば2つの現場まで（特例2号）</td></tr>
+  </table>
+  <p class="muted small">入札公告や仕様書がこれより厳しいことがあります。掛け持ちの条件の一覧は、上の判定に金額を入れると出ます。</p>
+  <p>専任の技術者が今の現場から離れられない間は、次の工事に応札できないことがあります。技術者が空く時期に合う公告を早めに見つけたい会社は、<a href={u('/lab/nyusatsu-alert/')} data-track="cta_click" data-label="tool_haichi-gijutsusha_table_alert">新着の入札を毎朝メールで届ける入札アラートAI</a>の先行版に申し込めます。</p>
 </ToolFrame>
 
 <style>
