@@ -1,35 +1,101 @@
 ---
 // 読みもの（購入検討者向け）：入札情報サービスの料金比較と、元が取れる応札の件数の計算。
-// 料金・契約の条件は各社の公式ページで見た事実だけ（2026-12-22 確認）。順位・おすすめは付けない。料金を変えたら CHECKED_AT と表を一緒に直す。
+// 料金・契約の条件は各社の公式ページで見た事実だけ（料金は 2026-12-31、契約・試用の条件は 2026-12-22 確認）。NJSS だけは公式に金額が無いので、運営会社の決算説明と代理店のページの数字を出どころつきで書く。順位・おすすめは付けない。料金を変えたら CHECKED_AT と表を一緒に直す。
 // 自社の入札アラートAI は同じ種類のサービス（準備中）なので、最初にそれを断る。
 import GuideFrame from '../../components/GuideFrame.astro'
 import { u } from '../../site'
 
-const CHECKED_AT = '2026年12月22日'
+const CHECKED_AT = '2026年12月31日'
+const TERMS_CHECKED_AT = '2026年12月22日'
 // 元を取るのに要る応札の件数の計算（仮定：落札できる割合 20%）
 const WIN_RATE = 0.2
 const PROFITS = [100_000, 300_000]
 const FEES = [1_000, 3_000, 10_000, 25_000, 50_000]
 const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
-const rows = FEES.map((fee) => ({ fee, year: fee * 12, bids: PROFITS.map((p) => Math.ceil((fee * 12) / (p * WIN_RATE))) }))
+const bidsFor = (year: number, profit: number) => Math.ceil(year / (profit * WIN_RATE))
+const rows = FEES.map((fee) => ({ fee, year: fee * 12, bids: PROFITS.map((p) => bidsFor(fee * 12, p)) }))
+// NJSS：1契約あたりの年の売上の平均（うるるの決算説明会 2026-11-20 の発言「年間のARPUが51万5,000円」）。公式の料金ではない。うるるの財務情報（JPX 140120260812518519.pdf）では ARPU に入札BPOを含むので、利用料だけの平均と書かない
+const NJSS_ARPU = 515_000
+// NJSS：代理店ビビッド・ジャパンのページの「プラチナプラン・年間契約」の月額換算（税抜）
+const NJSS_AGENT_MONTHLY = 99_800
+const njssRows = [
+  { label: '1契約の売上の平均（年51万5,000円）', year: NJSS_ARPU },
+  { label: '代理店の表示（月99,800円・税抜）', year: NJSS_AGENT_MONTHLY * 12 },
+].map((x) => ({ ...x, bids: PROFITS.map((p) => bidsFor(x.year, p)) }))
+const faqs = [
+  { q: 'NJSSの料金はいくらですか？', a: '公式サイトに金額は載っておらず、会社ごとの見積もりです。目安になる数字は2つあります。運営会社のうるるは2026年11月の決算説明会で、1契約あたりの年の売上の平均を51万5,000円（月にならすと約4万3,000円）と説明しています。入札業務の代行などの売上も入る数字で、利用料だけの平均とは限りません。代理店のページには、プラチナプランの年間契約で月額換算99,800円（税抜）とあります。ほかに初期導入費がかかります。' },
+  { q: 'NJSSは月払いや途中の解約ができますか？', a: '公式の料金ページでは、支払いは原則として前金の一括払い（銀行振込）で、途中の解約と返金は受け付けていないと案内しています（2026年12月31日確認）。契約の長さと更新の扱いは、見積もりのときに書面で確かめてください。' },
+  { q: 'NJSSは無料で試せますか？', a: '8日間の無料トライアルがあり、自動の課金は無いと案内しています。代理店のページには、すでに使っている会社と、前に試用した会社は申し込めないとあります。' },
+]
 ---
-<GuideFrame slug="nyusatsu-service-ryokin">
-  <p>入札情報サービスの料金は、無料から月4万円台まで開きがあり、料金を公開していないサービスもあります。迷うのは「高いか安いか」より、<strong>自社の応札の件数で元が取れるか</strong>です。</p>
-  <p>先に目安を書くと、1件落札したときの粗利が10万円、落札できる割合が5件に1件の会社なら、<strong>月3,000円は年2件、月1万円は年6件、月2.5万円は年15件</strong>、今より多く応札できれば料金の分を取り戻せます（計算は2節）。それより少なければ、まず無料の方法（3節）で足りることが多いはずです。</p>
-  <p class="muted small">お断り：この記事を書いているメルーソフトも、同じ種類のサービス「入札アラートAI」（有料版は月2,980円・税込の予定）を準備していて、記事の中と最後に案内があります。そのため順位やおすすめは付けず、各社の公式ページで確かめた事実だけを並べました（{CHECKED_AT}確認）。料金は変わるので、申し込む前に公式ページで確かめてください。</p>
+<GuideFrame slug="nyusatsu-service-ryokin" faqs={faqs}>
+  <p><strong>NJSSの料金は公開されておらず、会社ごとの見積もりです。</strong>手がかりになるのは、運営会社が決算説明会で話した1契約あたりの売上の平均で、<strong>年51万5,000円（月にならすと約4万3,000円）</strong>です。入札業務の代行などの売上も入る数字なので、利用料だけの額とは限りません。金額を公開しているほかの入札情報サービスは、1つの都道府県で使うなら月980円〜1万円ほどです。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>サービス</th><th>1都道府県で使う月額</th><th>上のプラン・全国</th></tr>
+      <tr><td>官公需情報ポータルサイト（国）</td><td>0円</td><td>−</td></tr>
+      <tr><td>入札みはり</td><td>980円（税込）</td><td>1,980円（税込）</td></tr>
+      <tr><td>bidscope</td><td>2,980円（税別）</td><td>14,800円・29,800円（税別）</td></tr>
+      <tr><td>bJAMP（1ユーザー限定会員）</td><td>5,500円（税込）</td><td>−</td></tr>
+      <tr><td>nSearch</td><td>8,000円（税抜・2つまで）</td><td>全国 24,800円（税抜）</td></tr>
+      <tr><td>データウェア・ネット</td><td>8,800円（税込）</td><td>全国 44,000円（税込）</td></tr>
+      <tr><td>入札AIアシスタント by Grune</td><td>10,780円（税込）</td><td>−</td></tr>
+      <tr><td><a href="#njss">NJSS</a></td><td colspan="2">非公開（見積もり）。1契約の売上の平均は月約4.3万円（代行などを含む・税の扱いは不明）。ほかに初期導入費</td></tr>
+    </table>
+  </div>
+  <p class="muted small">有料の月額（税込にそろえた額）が低い順で、おすすめの順ではありません。月払いの額で、年払いだと下がるサービスもあります。無料の範囲と試用は2節の表にあります。</p>
+  <p>ここまで開きがあると、迷うのは「高いか安いか」より、<strong>自社の応札の件数で元が取れるか</strong>です。</p>
+  <p>先に目安を書くと、1件落札したときの粗利が10万円、落札できる割合が5件に1件の会社なら、<strong>月3,000円は年2件、月1万円は年6件、月2.5万円は年15件</strong>、今より多く応札できれば料金の分を取り戻せます（計算は3節）。それより少なければ、まず無料の方法（4節）で足りることが多いはずです。</p>
+  <p class="muted small">お断り：この記事を書いているメルーソフトも、同じ種類のサービス「入札アラートAI」（有料版は月2,980円・税込の予定）を準備していて、記事の中と最後に案内があります。そのため順位やおすすめは付けず、各社の公式ページなどで確かめた事実だけを、出どころと一緒に並べました（料金は{CHECKED_AT}、契約と試用の条件は{TERMS_CHECKED_AT}に確認）。料金は変わるので、申し込む前に公式ページで確かめてください。</p>
 
-  <h2>1. 料金と無料の範囲（公式ページで確認）</h2>
-  <p>1つの都道府県だけで使うときの、有料プランの月額が低い順です（税込にそろえた場合。nSearch の月8,000円は税込8,800円で、データウェア・ネットと同じ額です）。おすすめの順ではありません。載せたのは公式ページや会社の発表で料金か契約の条件を確かめられたもので、このほかにも入札王・Labid などがあります。</p>
+  <h2 id="njss">1. NJSSの料金はいくらか</h2>
+  <p>NJSS（入札情報速報サービス、運営は株式会社うるる）の<a href="https://www2.njss.info/plan" rel="noopener">公式の料金ページ</a>には、金額がありません。分かるのは料金の組み立てと、契約の条件です。</p>
+  <ul>
+    <li><strong>組み立て</strong>：初期導入費 ＋ 基本パック（ユーザー1名・登録キーワード5個）＋ 追加オプション（ユーザー、キーワード）</li>
+    <li><strong>支払い</strong>：原則として前金の一括払い（銀行振込）。途中の解約と返金は受け付けていない</li>
+    <li><strong>試用</strong>：8日間。自動の課金なし</li>
+  </ul>
+  <p>金額の目安になる数字は、出どころの分かるものが2つありました。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>数字</th><th>出どころ</th><th>読み方</th></tr>
+      <tr><td>1契約の平均で年51万5,000円（月にならすと約4万3,000円）</td><td>うるるの<a href="https://finance.logmi.jp/articles/386349" rel="noopener">決算説明会（2026年11月20日）</a>。有料契約は8,210件</td><td>料金表の額ではない。うるるの<a href="https://www2.jpx.co.jp/disc/39790/140120260812518519.pdf" rel="noopener">財務情報</a>では、この平均に入札業務の代行（BPO）の売上を含めている。税や初期導入費の扱いの説明は無い</td></tr>
+      <tr><td>プラチナプランの年間契約で、月額換算99,800円（税抜）</td><td><a href="https://vivid-japan.co.jp/njss/njss_price/" rel="noopener">代理店（ビビッド・ジャパン）のページ</a></td><td>代理店の表示。追加は1ユーザー月5,000円、1キーワード月1,000円。初期費用は最初の契約だけ</td></tr>
+    </table>
+  </div>
+  <p>2つの数字は2倍以上離れています。何が入った額かがそろっていないので、<strong>見積もりで自社の額を確かめる</strong>しかありません。</p>
+  <p>この2つの額で、元を取るのに要る応札の件数を計算すると次のとおりです（落札できる割合を20%と仮に置いた場合。式は3節）。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>NJSSの額</th>{PROFITS.map((p) => <th>粗利 {p / 10_000}万円の案件</th>)}</tr>
+      {njssRows.map((r) => <tr><td>{r.label}</td>{r.bids.map((b) => <td>年{b}件の応札</td>)}</tr>)}
+    </table>
+  </div>
+  <p class="muted small">数えるのは、NJSSが無ければ見つけられなかった案件への応札だけです。初期導入費は入れていません。</p>
+  <h3>見積もりのときに聞くこと</h3>
+  <ol>
+    <li>初期導入費を入れた、1年目の総額と2年目からの総額（税込）</li>
+    <li>契約は何年か。1年契約と複数年契約で、月あたりの額がいくら変わるか</li>
+    <li>自動更新か。やめるときは、いつまでにどう伝えるか</li>
+    <li>基本パックの「ユーザー1名・キーワード5個」で足りないとき、足すといくらか</li>
+    <li>落札の結果の検索など、使いたい機能がその額に入っているか</li>
+  </ol>
+  <h3>NJSSが合う会社、ほかから試すほうがよい会社</h3>
+  <p>全国の機関をまとめて探す専任の担当がいて、年に何十件も応札する会社なら、平均の額でも見合うことがあります。1〜2県で年に数件なら、金額が公開されているサービスか無料の方法（4節）から試すほうが、外れたときの損が小さく済みます。たとえば<a href="https://nsearch.jp/" rel="noopener">nSearch</a>は同じうるるのサービスで、2都道府県まで月8,000円（税抜）です。</p>
+  <p class="muted">以下は自社の案内です。メルーソフトの<a href={u('/lab/nyusatsu-alert/')} data-track="cta_click" data-label="guide_nyusatsu-service-ryokin_njss">入札アラートAI（準備中）</a>は、探す範囲を官公需情報ポータルサイトに絞り、自社に合いそうな案件だけを毎朝メールで届ける形です。先行版は2週間無料で、自動で有料に切り替わりません（始まりは2027年1月後半からの予定）。</p>
+
+  <h2>2. 入札情報サービス7つの料金比較と無料の範囲</h2>
+  <p>1つの都道府県だけで使うときの、有料プランの月額が低い順です（税込にそろえた場合。nSearch の月8,000円は税込8,800円で、データウェア・ネットと同じ額です）。年払いは、データウェア・ネットが10か月分の額（1都道府県で88,000円・税込）、入札みはりが9,800円・19,800円（税込）、nSearchは12か月の契約で割引があります。おすすめの順ではありません。載せたのは公式ページや会社の発表で料金か契約の条件を確かめられたもので、このほかにも入札王・Labid などがあります。</p>
   <div class="tool-scroll">
     <table class="guide-table">
       <tr><th>サービス</th><th>有料の料金</th><th>無料でできること</th></tr>
       <tr><td><a href="https://nyusatsu-mihari.jp/" rel="noopener">入札みはり</a></td><td>月980円・月1,980円（税込）。毎朝の通知、締切の知らせ</td><td>キーワード1個・週1回の通知</td></tr>
-      <tr><td><a href="https://bid-scope.jp/pricing/" rel="noopener">bidscope</a></td><td>月2,980円から（税別）。毎朝の通知、落札データの閲覧</td><td>検索は週10回まで・週1回の通知。有料の機能は14日間試せる</td></tr>
+      <tr><td><a href="https://bid-scope.jp/pricing/" rel="noopener">bidscope</a></td><td>月2,980円から（税別）。毎朝の通知、落札データの閲覧</td><td>検索は週10回まで・週1回の通知。月2,980円のプランは14日間試せる</td></tr>
       <tr><td><a href="https://kyodonewsprwire.jp/release/202610238571" rel="noopener">bJAMP（1ユーザー限定会員）</a></td><td>月5,500円・年59,400円（税込）。入札と補助金の情報</td><td>14日間の試用</td></tr>
       <tr><td><a href="https://nsearch.jp/" rel="noopener">nSearch</a></td><td>2都道府県まで月8,000円、全国 月24,800円（税抜）。毎朝の通知、落札情報の検索</td><td>14日間の試用</td></tr>
       <tr><td><a href="https://www.data-ware.co.jp/price.html" rel="noopener">データウェア・ネット</a></td><td>1都道府県 月8,800円、1つ増えるごとに＋1,100円、全国 月44,000円（税込）。土日祝を除く毎日の配信</td><td>2週間の試用</td></tr>
       <tr><td><a href="https://nyusatsu.grune.co.jp/" rel="noopener">入札AIアシスタント by Grune</a></td><td>月10,780円（税込・3名まで）。毎朝の通知、AIの要約、書類や提案書の下書き</td><td>検索は1回20件・詳細は1日10件まで、自社に合う公告は上位3件まで、書類の機能は各月3回まで。毎朝の通知は無し。有料の機能は14日間試せる</td></tr>
-      <tr><td><a href="https://www2.njss.info/plan" rel="noopener">NJSS</a></td><td>金額は公開なし（会社ごとに見積もり）。ほかに初期導入費</td><td>8日間の試用</td></tr>
+      <tr><td><a href="https://www2.njss.info/plan" rel="noopener">NJSS</a></td><td>金額は公開なし（会社ごとに見積もり。<a href="#njss">目安は1節</a>）。ほかに初期導入費</td><td>8日間の試用</td></tr>
       <tr><td><a href="https://www.kkj.go.jp/" rel="noopener">官公需情報ポータルサイト</a>（中小企業庁）</td><td>有料プランなし（公的なサイト）</td><td>国・自治体などの入札情報の検索、検索結果のRSS</td></tr>
     </table>
   </div>
@@ -41,7 +107,7 @@ const rows = FEES.map((fee) => ({ fee, year: fee * 12, bids: PROFITS.map((p) => 
   </ul>
   <div class="tool-scroll">
     <table class="guide-table">
-      <tr><th>サービス</th><th>契約・試用の条件（公式ページの記載）</th></tr>
+      <tr><th>サービス</th><th>契約・試用の条件（公式ページの記載。NJSSは{CHECKED_AT}、ほかは{TERMS_CHECKED_AT}確認）</th></tr>
       <tr><td>入札みはり</td><td>自動更新。いつでも解約でき、支払い済みの期間の終わりまで使える。日割りの返金なし</td></tr>
       <tr><td>bidscope</td><td>1か月ごとの自動更新。いつでも解約でき、期間の終わりまで使える。日割りの返金なし。試用のあとは無料プランに戻り、自動の課金なし</td></tr>
       <tr><td>bJAMP（1ユーザー限定会員）</td><td>最低利用期間は1年で、1年未満の解約はできない</td></tr>
@@ -53,7 +119,7 @@ const rows = FEES.map((fee) => ({ fee, year: fee * 12, bids: PROFITS.map((p) => 
   </div>
   <p class="muted small">比較の記事には、書いたときの料金のままのものもあります。候補が決まったら、公式の料金ページと「特定商取引法に基づく表記」の両方を見ると、税・自動更新・解約の条件まで確かめられます。</p>
 
-  <h2>2. 月いくらまでなら元が取れるか</h2>
+  <h2>3. 月いくらまでなら元が取れるか</h2>
   <p>計算は1つの式です。</p>
   <p><strong>元を取るのに要る応札の件数（年）＝ 料金の年額 ÷（1件落札したときの粗利 × 落札できる割合）</strong></p>
   <p>ここで数えるのは、<strong>そのサービスが無ければ見つけられなかった案件への応札だけ</strong>です。今も自分で見つけている案件は入れません。</p>
@@ -68,37 +134,37 @@ const rows = FEES.map((fee) => ({ fee, year: fee * 12, bids: PROFITS.map((p) => 
   <h3>探す時間が減る分も足す</h3>
   <p>毎朝15分、月20日探しているなら月5時間です。メールを見るだけの5分に減れば、浮くのは月3時間20分。時給2,000円で数えると約6,700円です。ただし、浮いた時間をほかの仕事や見積もりに使えたときだけの話なので、まず上の件数で考え、時間は足しとして見るのが堅い見方です。</p>
 
-  <h2>3. 無料でどこまでできるか</h2>
+  <h2>4. 無料でどこまでできるか</h2>
   <ol>
     <li><strong>官公需情報ポータルサイトで条件を決める</strong>：検索キーワード・件名・機関名のどれかを入れ、地域・受注の内容・入札の資格の等級で絞ります。発注する側の言葉で2〜3通り試します（例：「ホームページ 保守」「ウェブサイト 運用」）。</li>
     <li><strong>検索結果をRSSで受け取る</strong>：公式の手順書では、検索したあと、ヒット件数の並びにあるRSSのボタンから登録します。条件ごとに1つずつ、条件を変えたら検索し直してから登録します。RSSのアドレスは、OutlookなどのRSSを読めるソフトに入れます。</li>
     <li><strong>よく参加する機関のメール配信に登録する</strong>：たとえば<a href="https://www.cao.go.jp/chotatsu/merumaga/boshu.html" rel="noopener">内閣府</a>や<a href="https://lfb.mof.go.jp/kinki/file/soumu/pagekinkihp008000023.html" rel="noopener">近畿財務局</a>には、調達情報のメールマガジンがあります。内閣府は新しい掲載があったとき、近畿財務局は毎月7日・17日・27日の配信なので、締切の近い案件はメールだけに頼らないようにします。</li>
     <li><strong>メール配信の無い自治体は、曜日を決めて直接見る</strong>：入札・契約のページをブックマークにまとめ、同じ時間に開きます。</li>
-    <li><strong>見つけた案件を表に残す</strong>：列は「見つけた日・機関・件名・締切・応札したか・結果・粗利・見つけた場所」。3か月ためると、2節の式に入れる自社の数字がそろいます。</li>
+    <li><strong>見つけた案件を表に残す</strong>：列は「見つけた日・機関・件名・締切・応札したか・結果・粗利・見つけた場所」。3か月ためると、3節の式に入れる自社の数字がそろいます。</li>
   </ol>
   <p class="muted small">RSSの公式の手順書は2018年ごろの古いブラウザの説明のままなので、今の画面とは違うところがあります。官公需情報ポータルサイトはすべての入札情報を網羅しているわけではないと案内されているので、よく参加する機関は直接も見てください。</p>
   <p>新着だけを毎朝メールで受け取るところまで無料でしたい方は、<a href={u('/guides/nyusatsu-shushu-jidouka/')}>入札情報の収集を自動化する方法</a>に、貼って使えるコードを載せています。</p>
   <h3>週1回の通知だけに頼らない</h3>
   <p>国の一般競争入札の公告は、原則として入札の日の10日前までです。週1回の通知だと、公告が出てから知るまでに最長で7日ほどかかり、<strong>残りが3日ほどしかない</strong>ことがあります。参加の申し込みや書類の締切は、入札の日より前に来ることもあります。自治体の公告の期間は団体ごとに違います。無料プランの週1回の通知は「どんな案件が出るかを知る」ために使い、本気で応札する条件は、RSSか毎朝の通知にしておくのが安全です。</p>
-  <p>メルーソフトでも、会社のプロフィールに合う案件をAIが選び、公告の要約をつけて毎朝1通で届ける<a href={u('/lab/nyusatsu-alert/')} data-track="cta_click" data-label="guide_nyusatsu-service-ryokin_inline">入札アラートAI（準備中のサービス）</a>の先行版（無料・2週間）の申し込みを受け付けています。</p>
+  <p>メルーソフトでも、会社のプロフィールに合う案件をAIが選び、公告の要約をつけて毎朝1通で届ける<a href={u('/lab/nyusatsu-alert/')} data-track="cta_click" data-label="guide_nyusatsu-service-ryokin_inline">入札アラートAI（準備中のサービス）</a>の先行版（無料・2週間、2027年1月後半から順に開始の予定）の申し込みを受け付けています。</p>
 
-  <h2>4. 年の応札の件数ごとの選び方</h2>
+  <h2>5. 年の応札の件数ごとの選び方</h2>
   <div class="tool-scroll">
     <table class="guide-table">
       <tr><th>今の状態</th><th>考え方</th></tr>
       <tr><td>参加資格をまだ取っていない</td><td>有料は急がなくてよい段階です。無料で案件を眺めて、自社に合う案件が月に何件出るかを数えます。先に<a href={u('/guides/nyusatsu-sagashikata/')}>資格と探し方の流れ</a>へ</td></tr>
       <tr><td>1〜2県で、年に数件の応札</td><td>RSSと機関のメールで足りるかを1か月試します。見落としが出たら、月数千円までの毎朝の通知が候補です</td></tr>
-      <tr><td>1〜2県で、毎月応札している</td><td>都道府県を絞れるプランを、2節の式で確かめます。落札の結果を見て値付けを考えたいなら、落札情報を見られるかを条件に入れます</td></tr>
+      <tr><td>1〜2県で、毎月応札している</td><td>都道府県を絞れるプランを、3節の式で確かめます。落札の結果を見て値付けを考えたいなら、落札情報を見られるかを条件に入れます</td></tr>
       <tr><td>広い地域で、専任の担当がいる</td><td>全国のプランや、複数人で使えるもの、書類づくりまで助けるものを試用で比べます。料金が非公開のものは、同じ条件で見積もりを取ります</td></tr>
     </table>
   </div>
 
-  <h2>5. 試用の2週間で確かめること</h2>
+  <h2>6. 試用の2週間で確かめること</h2>
   <ol>
     <li><strong>答え合わせをする</strong>：この3か月に自分で見つけた案件のうち5件を選び、そのサービスでも見つかるかを検索します。見つからない機関が多ければ、合っていません。</li>
     <li><strong>新しく見つかった件数を数える</strong>：自分では見つけていなかった案件で、応札したいものが2週間で何件あったか。26倍すると年の件数の目安になります（年度末など時期で変わります）。</li>
     <li><strong>関係ない案件の割合を見る</strong>：毎朝のメールの大半が関係ない案件だと、読まなくなります。条件を直しても減らないかを確かめます。</li>
-    <li><strong>2節の式に入れる</strong>：年の件数が、元を取るのに要る件数より多ければ続ける、少なければ無料に戻します。</li>
+    <li><strong>3節の式に入れる</strong>：年の件数が、元を取るのに要る件数より多ければ続ける、少なければ無料に戻します。</li>
   </ol>
 
   <h2>申し込む前のチェックリスト</h2>
@@ -110,14 +176,18 @@ const rows = FEES.map((fee) => ({ fee, year: fee * 12, bids: PROFITS.map((p) => 
     <li>通知は毎朝か、週1回か</li>
     <li>落札の結果・仕様書の閲覧など、要る機能がそのプランに入っているか</li>
   </ul>
-  <p class="muted small">「入札支援AI（Bid-support）」は2026年12月31日で終了し、登録したデータは終了後に削除されると案内しています。使っている方は、年内に検索条件と案件の記録を控えておいてください。</p>
+  <p class="muted small">比較の記事に載っていることのある「入札支援AI（Bid-support）」は、2026年12月31日で終了すると案内していたサービスです。登録したデータは終了後に削除されるとしていたので、使っていた方は、まだ開けるうちなら検索条件と案件の記録を控え、開けなければ別の方法で条件を作り直してください。</p>
+
+  <h2>よくある質問</h2>
+  {faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
 
   <h2>案件探しのほかに、資格の期限も</h2>
   <p>案件を見つけても、入札参加資格が切れていると参加できません。国・県・市の期限を1枚で管理したい方は、作り方を<a href={u('/guides/nyusatsu-shikaku-koushin/')}>入札参加資格の更新と期限の管理</a>にまとめています。作る手間を省きたい方向けの<a href={u('/templates/#nyusatsu-shikaku')} data-track="cta_click" data-label="guide_nyusatsu-service-ryokin_templates">Excelの管理表（有料）</a>もあります。</p>
 
-  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <h2>参考にした資料（料金は{CHECKED_AT}、契約と試用の条件は{TERMS_CHECKED_AT}に確認）</h2>
   <ul class="small">
     <li>各社の公式ページ：<a href="https://nyusatsu-mihari.jp/" rel="noopener">入札みはり</a>・<a href="https://bid-scope.jp/pricing/" rel="noopener">bidscope</a>・<a href="https://kyodonewsprwire.jp/release/202610238571" rel="noopener">bJAMP（会社の発表）</a>・<a href="https://nsearch.jp/" rel="noopener">nSearch</a>・<a href="https://www.data-ware.co.jp/price.html" rel="noopener">データウェア・ネット</a>・<a href="https://nyusatsu.grune.co.jp/" rel="noopener">入札AIアシスタント by Grune</a>・<a href="https://www2.njss.info/plan" rel="noopener">NJSS</a>（条件は<a href="https://nyusatsu-mihari.jp/legal/tokushoho" rel="noopener">入札みはり</a>・<a href="https://bid-scope.jp/tokushoho/" rel="noopener">bidscope</a>の特定商取引法に基づく表記、<a href="https://nyusatsu.grune.co.jp/pricing/" rel="noopener">Grune の料金ページ</a>、<a href="https://www.data-ware.co.jp/trial.html" rel="noopener">データウェアの試用の案内</a>も）・<a href="https://bid-support.genbacompass.com/blog/027_bidding-service-comparison" rel="noopener">入札支援AI（終了のお知らせ）</a></li>
+    <li>NJSSの目安：<a href="https://finance.logmi.jp/articles/386349" rel="noopener">うるるの2027年3月期 第2四半期の決算説明会の書き起こし（ログミーファイナンス）</a>・<a href="https://www2.jpx.co.jp/disc/39790/140120260812518519.pdf" rel="noopener">うるるの財務情報（PDF）</a>・<a href="https://vivid-japan.co.jp/njss/njss_price/" rel="noopener">代理店ビビッド・ジャパンの料金のページ</a></li>
     <li><a href="https://mirasapo-plus.go.jp/hint/1954/" rel="noopener">ミラサポplus（中小企業庁）官公需への参加の解説</a>（官公需情報ポータルサイトの検索の条件・網羅していないこと・公告は原則10日前）</li>
     <li><a href="https://www.kkj.go.jp/doc/ja/rss_manual_v2.pdf" rel="noopener">官公需情報ポータルサイト「RSSの登録の手順書」（PDF）</a></li>
   </ul>
