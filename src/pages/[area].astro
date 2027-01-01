@@ -59,7 +59,7 @@ const no = () => String(++n).padStart(2, '0')
       <p class="eyebrow mono">{area.eyebrow}</p>
       <h1>{line1}{line2 && <><br class="pc" />{line2}</>}</h1>
       <p class="lead">{brand(area.lead)}</p>
-      {area.duties && <p class="small"><a class="link-arrow" href="#area-duties">{area.duties.heading}へ ↓</a></p>}
+      {area.duties && <p class="small"><a class="link-arrow" href="#area-duties" data-track="cta_click" data-label={`${key}_hero_duties`}>{area.duties.heading}へ ↓</a></p>}
       <div class="hero-actions">
         {/* 看板が公開前なら、いま使えるサービス（有料プランのあるものを先に）を主のボタンにする */}
         {flagLab?.live

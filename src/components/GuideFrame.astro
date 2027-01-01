@@ -78,6 +78,7 @@ const article = {
         </p>
       )}
       {toolSlug && <EmbedNote slug={toolSlug} from={`guide_${item.slug}`} />}
+      {area?.duties && <p class="small"><a href={u(`/${area.slug}/#area-duties`)} data-track="cta_click" data-label={`guide_${item.slug}_area_duties`}>{area.duties.heading}（いつまでに・だれがするか）を見る</a></p>}
       <p class="muted small">ほかの読みもの：{others.map((g, i) => <>{i > 0 && '、'}<a href={u(`/guides/${g.slug}/`)}>{g.title}</a></>)} ／ <a href={u('/guides/')}>一覧</a></p>
     </article>
   </section>
