@@ -1,0 +1,188 @@
+---
+// 読みもの：民泊の定期報告を CSV で出すか画面で入れるかの選び方と、CSV の作り方・上げ方。
+// 数え方は minpaku-teiki-houkoku、Airbnb の CSV から表を作る手順は minpaku-airbnb-csv。ここは「出し方」だけ。
+// 根拠：観光庁の操作手順書1.7（2026-12-23 の写し）・電子宿泊者名簿の操作説明書2.0（2026-12-20 の写し）・定期報告方法のページ（2027-01-01 の写し）、千葉県・京都市・八王子市の案内。
+// システムへの実際のアップロードは試していない（届出をした人しか入れない）。「この書式で通る」とは書かない。
+// 京都市の切り替え（2027年4・5月分から）を過ぎたら 1節の文を直す。
+import GuideFrame from '../../components/GuideFrame.astro'
+import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2027年1月1日'
+// 4節の例（12・1月分）。表の数字は式と同じ数え方で出す
+const DAY = 86400_000
+const D = (s: string) => Date.parse(`${s}T00:00:00Z`)
+const rows = [
+  { start: '2026-12-20', end: '2026-12-24', guests: 4, nation: '台湾' },
+  { start: '2027-01-09', end: '2027-01-11', guests: 3, nation: '日本' },
+]
+const nightsOf = (r: (typeof rows)[number]) => Array.from({ length: (D(r.end) - D(r.start)) / DAY }, (_, i) => new Date(D(r.start) + i * DAY).toISOString().slice(0, 10))
+const days = rows.flatMap(nightsOf)
+const guests = rows.reduce((a, r) => a + r.guests, 0)
+const total = rows.reduce((a, r) => a + r.guests * nightsOf(r).length, 0)
+const ymd = (s: string) => s.split('-').map(Number).join('/')
+
+const faqs = [
+  { q: '電子宿泊者名簿はMacで使えますか？', a: '観光庁の説明では、対応しているのはWindows 10とWindows 11（どちらも64bit）で、Macの記載はありません。Macの方は、民泊制度運営システムの画面に直接入力する方法があります。CSVは必須ではありません。' },
+  { q: '宿泊が0件の期間も、CSVを作りますか？', a: '報告は必要ですが、CSVにしなくても出せます。観光庁のQAでは、画面の「事業実績報告登録」で宿泊日数・宿泊者数・延べ人数をすべて「0」と入れて保存する、と案内しています。' },
+  { q: '複数の住宅を1つのCSVにまとめられますか？', a: '操作手順書には、1行目が項目名で2行目以降がデータ、届出番号は行ごとに入れる項目とあるので、住宅ごとに行を分ける形と読めます。ただし「まとめられる」とはっきり書いた文は見つかりませんでした。初めてのときは1件だけ上げて、正しく入ったかを見てから残りを上げてください。' },
+  { q: 'CSVで上げた数字を、あとから直せますか？', a: '操作手順書では、報告期間の翌月15日までは、報告の詳細の画面の「変更」から直せます。12月・1月分なら2月15日までです。過ぎたときや「変更」が出ないときは、届出先の自治体に連絡します。ただし観光庁のQAには、一度報告した数字は事業者では直せないので自治体に連絡する、と書かれていて食い違います。上げる前に見直すのが確実です。同じ期間のCSVをもう一度上げたときに上書きされるかは、手順書に書かれていません。' },
+  { q: 'Airbnbから出したCSVを、そのまま上げられますか？', a: '上げられません。予約サイトのCSVは予約や入金の一覧で、定期報告のCSVとは項目が違います。2か月分の日数・人数・国籍別の人数に数え直してから入れます。' },
+]
+---
+<GuideFrame slug="minpaku-teiki-houkoku-csv" faqs={faqs}>
+  <p>民泊の定期報告は、<strong>住宅が1〜3件なら、CSVを作らずに画面へ直接入れる</strong>のが手堅い方法です。報告は住宅ごとに2か月に1回なので、予約が何十件あっても、入れるのは住宅1件につき1回分で済みます。</p>
+  <p>CSVが向いているのは、住宅の数が多い方と、観光庁のソフト「電子宿泊者名簿」（Windows用）に名簿を付けている方です。CSVを自分で作る場合は、<strong>観光庁の2つの説明書で書き方が違う</strong>ので、先に<a href="#s3">3節の表</a>を見てください。</p>
+  <MinpakuDeadline />
+  <p class="muted small">{CHECKED_AT}に、観光庁と自治体の公開の資料で確かめた内容です。システムに実際にCSVを上げて試したものではありません。「1〜3件なら」は当サイトの目安です。</p>
+
+  <h2 id="s1">1. 出し方の選び方【早見表】</h2>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>あなたの状況</th><th>出し方</th><th>理由</th></tr>
+      <tr><td>住宅が1〜3件</td><td>画面に直接入力（<a href="#s2">2節</a>）</td><td>CSVの書き方で迷わない。宿泊日数と宿泊者数は自動で計算される</td></tr>
+      <tr><td>Macを使っている</td><td>画面に直接入力（名簿は<a href={u('/guides/minpaku-shukuhakusha-meibo/')}>無料のExcel</a>）</td><td>電子宿泊者名簿の対応はWindows 10・11だけ</td></tr>
+      <tr><td>Windowsで、電子宿泊者名簿に名簿がある</td><td>ソフトからCSVを出して上げる（<a href="#s2">2節</a>）</td><td>決まった項目のCSVをソフトが作る</td></tr>
+      <tr><td>住宅が多く、表で数えている</td><td>CSVを自作（<a href="#s4">4節</a>）。まず1件だけ試す</td><td>1件ずつ入れる手間を減らせる</td></tr>
+      <tr><td>宿泊が0件</td><td>画面で「0」を入れる</td><td>観光庁のQAにある方法</td></tr>
+      <tr><td>システムに入れない</td><td>先に<a href={u('/guides/minpaku-system-login/')}>ログインの直し方</a>。間に合わなければ届出先へ相談</td><td>書面で受ける自治体もある（八王子市は郵送・FAX・メール）</td></tr>
+    </table>
+  </div>
+  <p><strong>京都市の方</strong>は、複数の施設を管理する事業者向けに、市が指定するExcelファイルでまとめて報告する方法も案内されています。宿泊の実績とは別に、<strong>苦情の件数の報告</strong>も要ります（0件でも。市の苦情報告フォームから）。2027年4月・5月分（6月15日締切）からは、原則としてこのフォームと民泊制度運営システムでの報告だけを受け付けるとされています。</p>
+
+  <h2 id="s2">2. 画面で入れる手順と、CSVを上げる手順</h2>
+  <h3>画面に直接入れる</h3>
+  <ol>
+    <li>民泊制度運営システムにログインし、「事業実績報告登録」の画面を開く</li>
+    <li>届出番号と報告期間を選ぶ（<strong>期間を先に決める</strong>。後で変えると、届出番号のほかの入力が消えます）</li>
+    <li>カレンダーで、泊まった日を選ぶ</li>
+    <li>国籍別の宿泊者数を入れる（日数と宿泊者数は自動で計算される）</li>
+    <li>延べ人数を入れて保存し、完了のメールが届いたかを見る</li>
+  </ol>
+  <p>入れる数字がまだ無い方は、2か月分の一覧を貼ると出る<a href={u('/tools/minpaku-teiki-keisan/')} data-track="cta_click" data-label="guide_minpaku-teiki-houkoku-csv_keisan-screen">民泊の定期報告の計算</a>（無料・登録なし）で先にそろえられます。</p>
+  <h3>Macで電子宿泊者名簿が使えないとき</h3>
+  <p>観光庁の電子宿泊者名簿は、Windows 10・11用のソフトです。Macの方は、ソフトの代わりに次の2つで足ります。</p>
+  <ul>
+    <li><strong>名簿</strong>：<a href={u('/guides/minpaku-shukuhakusha-meibo/')}>宿泊者名簿の無料のExcel</a>に付ける。定期報告の人数も自動で出ます。</li>
+    <li><strong>報告</strong>：出た数字を、上の手順で画面に入れる。CSVは要りません。</li>
+  </ul>
+  <h3>電子宿泊者名簿からCSVを出す</h3>
+  <ol>
+    <li>報告する年度と月を選び、定期報告のデータを作るボタンを押す</li>
+    <li>確認の画面で「OK」を押し、保存する場所を選ぶ</li>
+    <li>ファイル名が「<strong>届出番号_報告年度_報告月.csv</strong>」になっているかを見る</li>
+  </ol>
+  <p><strong>「届出番号.csv」という名前のファイルは上げないでください。</strong>こちらは宿泊者名簿そのものを書き出したもので、氏名・住所・旅券番号が入っています。同じソフトから出せるので、取り違えに注意してください。</p>
+  <h3>CSVを上げる</h3>
+  <ol>
+    <li>ホームの「事業実績のアップロード」を開く</li>
+    <li>「アップロード」を押して、CSVファイルを選ぶ</li>
+    <li>「登録」を押す</li>
+    <li>完了の画面の「<strong>正常件数</strong>」が、上げた件数と同じかを見る</li>
+    <li>事業実績の一覧から報告を開き、数字が正しく入っているかを見る</li>
+  </ol>
+
+  <h2 id="s3">3. CSVに入れる項目【2つの説明書の違い】</h2>
+  <p>観光庁の資料には、CSVの書き方が2通り載っています。システムの「操作手順書」と、「電子宿泊者名簿」の操作説明書です。どちらの形も受け付けるのか、片方が古いのかは書かれていません。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>項目</th><th>システムの操作手順書（1.7版・2023年3月）</th><th>電子宿泊者名簿の説明書（2.0版・2025年9月）</th></tr>
+      <tr><td>1行目</td><td>項目名を入れる</td><td>記載なし</td></tr>
+      <tr><td>届出番号</td><td>「第○○…号」の形。正式に受理された番号だけ</td><td>例「M011234567」</td></tr>
+      <tr><td>報告期間</td><td>20××年度××月～××月</td><td>例「2018_4-5」</td></tr>
+      <tr><td>宿泊日数・宿泊者数・延べ人数</td><td>数字だけ</td><td>同じ3項目</td></tr>
+      <tr><td>国籍別の人数</td><td><strong>21列。香港が無い</strong></td><td><strong>22列。台湾と中国の間に香港がある</strong></td></tr>
+      <tr><td>宿泊日</td><td>20××-××-×× を「;」でつなぐ</td><td>例「2018/04/06, 2018/04/07」</td></tr>
+      <tr><td>文字コード</td><td>記載なし</td><td>記載なし</td></tr>
+    </table>
+  </div>
+  <p><strong>いちばん気を付けたいのは香港の列です。</strong>列の数が合わないまま読み込まれると、中国から後の人数が1つずつずれるおそれがあります。宿泊者数は別の欄なので、そこだけを見ても気づきにくいところです。</p>
+  <p>観光庁の「定期報告方法」のページ（2027年1月1日時点）の国籍の一覧には、香港が入っています。一方、操作手順書には、香港の人をどの列に入れるかの説明がありません。<strong>香港から来た人がいる期間は、CSVを自作せずに画面で入れる</strong>か、届出先かコールセンターに聞いてください。</p>
+  <p>国籍の列は、次の順に並んでいます。</p>
+  <blockquote><p>日本、韓国、台湾、（香港）、中国、タイ、シンガポール、マレーシア、インドネシア、フィリピン、ベトナム、インド、英国、ドイツ、フランス、イタリア、スペイン、ロシア、米国、カナダ、オーストラリア、その他</p></blockquote>
+  <p>日本に住所がある外国人は「日本」に入れます。</p>
+
+  <h2 id="s4">4. Excelで自作する手順と式</h2>
+  <p>上げる先はシステムなので、自作するならシステムの操作手順書の書き方を土台にします。12月・1月分（2月15日締切）の例です。</p>
+  <h3>手順1：予約の表を作る</h3>
+  <p>1つの住宅につき1枚のシートを使い、A列にチェックイン、B列にチェックアウト、C列に泊まった人数、D列に国籍を入れます。1行目は見出しです。1組に複数の国籍の人がいるときは、国籍ごとに行を分けます。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>A：チェックイン</th><th>B：チェックアウト</th><th>C：人数</th><th>D：国籍</th></tr>
+      {rows.map((r) => <tr><td>{ymd(r.start)}</td><td>{ymd(r.end)}</td><td>{r.guests}</td><td>{r.nation}</td></tr>)}
+    </table>
+  </div>
+  <p>Airbnbの予約の一覧が手元に無い方は、先に<a href={u('/guides/minpaku-airbnb-csv/')}>収入のCSVから表を作る手順</a>をどうぞ。</p>
+  <h3>手順2：日付の列を作り、泊まった夜を数える</h3>
+  <p>F2に <code>2026/12/1</code> と入れ、下へ<strong>2027/1/31（F63）まで</strong>コピーします。G2とH2に次の式を入れ、63行目までコピーします。</p>
+  <blockquote>
+    <p>G2（その夜の予約の数）：<br /><code class="csv-f">=COUNTIFS(A$2:A$300,"&lt;="&F2,B$2:B$300,"&gt;"&F2)</code><br />
+    H2（その夜の人数）：<br /><code class="csv-f">=SUMIFS(C$2:C$300,A$2:A$300,"&lt;="&F2,B$2:B$300,"&gt;"&F2)</code></p>
+  </blockquote>
+  <h3>手順3：CSVに入れる値を出す</h3>
+  <p>空いているセルに、次の式を1つずつ入れます。答えは、上の表の2件の予約で出したものです。</p>
+  <ul>
+    <li><strong>宿泊日数</strong>（例の答え：{days.length}）<br /><code class="csv-f">=COUNTIF(G2:G63,"&gt;0")</code></li>
+    <li><strong>延べ人数</strong>（{total}）<br /><code class="csv-f">=SUM(H2:H63)</code></li>
+    <li><strong>国籍別の人数</strong>（台湾の例：4。国の名前を替えて、国ごとに出す）<br /><code class="csv-f">=SUMIFS(C$2:C$300,D$2:D$300,"台湾",A$2:A$300,"&lt;"&DATE(2027,2,1),B$2:B$300,"&gt;"&DATE(2026,12,1))</code></li>
+    <li><strong>宿泊者数</strong>（{guests}）<br />国籍別の人数を全部足す</li>
+    <li><strong>宿泊日</strong>（<span class="csv-f">{days.join(';')}</span>）<br /><code class="csv-f">=TEXTJOIN(";",TRUE,IF(G2:G63&gt;0,TEXT(F2:F63,"yyyy-mm-dd"),""))</code></li>
+  </ul>
+  <p>使うときの注意です。</p>
+  <ul>
+    <li>TEXTJOINは、Excel 2019以降とMicrosoft 365、Googleスプレッドシートで使えます。Excel 2019では、式を入れた後にCtrl＋Shift＋Enterで決定します。スプレッドシートでは、式の全体をARRAYFORMULA( )で囲みます。</li>
+    <li>ほかの期間で使うときは、F列の日付と、DATEの2つの日付を替えます。日数が違うので、63行目の部分も最後の日の行に合わせます。</li>
+    <li>同じ人が続けて別の予約を取ったときは、1行にまとめます。2行のままだと宿泊者数が2人になります。</li>
+    <li>正午より前のチェックインや、正午を過ぎたチェックアウトは、日数が1日増えることがあります。数え方は<a href={u('/guides/minpaku-teiki-houkoku/')}>定期報告のやり方</a>で確かめてください。</li>
+  </ul>
+  <h3>手順4：1行にまとめて、CSVで保存する</h3>
+  <p>新しいブックの1行目に項目名、2行目に値を入れます。操作手順書の表の順番は、届出番号、報告期間、宿泊日数、宿泊者数、宿泊延べ人数、国籍別の人数、宿泊日です。<strong>値だけを貼り付け</strong>、0人の国にも「0」を入れておくと、列のずれに気づきやすくなります。</p>
+  <ul>
+    <li><strong>報告期間の「年度」</strong>：12月・1月分は、1月が年をまたいでも2026年度です。2月・3月分も2026年度で、4月・5月分から2027年度になります。</li>
+    <li><strong>保存の形式</strong>：Excelの「名前を付けて保存」には「CSV UTF-8（コンマ区切り）」と「CSV（コンマ区切り）」があり、文字コードが違います。どちらがよいかは資料にありません。文字化けやエラーが出たら、もう一方で保存し直します。</li>
+    <li><strong>保存した後</strong>：CSVをExcelで開き直して保存すると、日付などの形が変わることがあります。中身はメモ帳などで確かめます。</li>
+  </ul>
+
+  <h2 id="s5">5. エラーが出た・数字がおかしいとき</h2>
+  <p>操作手順書には「エラーメッセージが出たら、内容を直してもう一度上げる」とあるだけで、エラーの一覧はありません。次の順に見ると、原因を絞りやすくなります。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>見るところ</th><th>確かめること</th></tr>
+      <tr><td>ファイル</td><td>Excelの形式（.xlsx）のまま上げていないか。名簿のCSVと取り違えていないか</td></tr>
+      <tr><td>届出番号</td><td>届出の通知と同じか。受理される前の番号ではないか</td></tr>
+      <tr><td>報告期間</td><td>年度が合っているか。2か月の組み合わせ（12月・1月など）か</td></tr>
+      <tr><td>数字</td><td>「4人」「3泊」のように単位が付いていないか</td></tr>
+      <tr><td>国籍の列</td><td>列の数。香港の列があるか無いか</td></tr>
+      <tr><td>宿泊日</td><td>区切りが半角の「;」か。日付の数が宿泊日数と同じか</td></tr>
+    </table>
+  </div>
+  <p>エラーが出なくても、<strong>報告の画面で国籍ごとの人数を1回見てください</strong>。列のずれは、ここで見つかります。</p>
+  <p>2回直しても通らないときは、画面への直接入力に切り替えるほうが早く終わります。操作手順書では、自分で直せるのは締切の日までです（観光庁のQAには、自分では直せないとあります）。<strong>遅くとも数日前</strong>に上げ、直せないときに届出先へ連絡する時間を残しておきます。</p>
+
+  <h2 id="s6">6. 数えるところだけ、道具に任せる</h2>
+  <p>手間の多くは、CSVの形よりも、予約の一覧から4つの数字を数え直すところにあります。</p>
+  <ul>
+    <li><strong>今回だけ数えたい</strong>：<a href={u('/tools/minpaku-teiki-keisan/')} data-track="cta_click" data-label="guide_minpaku-teiki-houkoku-csv_keisan-inline">民泊の定期報告の計算</a>（無料・登録なし）に一覧を貼ると、日数・人数・延べ・国籍別の人数と、泊まった日が出ます。</li>
+    <li><strong>2か月ごとに繰り返したい</strong>：当サイトの<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-teiki-houkoku-csv_service-inline">民泊の定期報告アシスト</a>（届出住宅1件まで無料）は、予約サイトの一覧から同じ数字を集計し、締切の前にメールで知らせます。</li>
+  </ul>
+  <p>どちらも、<strong>システムに上げるためのCSVは作りません</strong>。説明書の書き方が食い違っていて、通ることを確かめられないためです。画面に直接入れるための数字を出す道具として使ってください。入力と提出はご自身で行います。</p>
+  <p>報告用のCSVを出すとうたう民間の名簿サービスもあります。たとえばGuest Noteは、ProとEnterpriseのプランで出せると案内しています（CSVに見出しの行は含まない、という説明です）。選ぶときは、今のシステムに上げて通った実績があるかを聞いてください。</p>
+
+  <h2>よくある質問</h2>
+  {faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
+  <p class="muted small">この記事は自分で確かめるための整理です。CSVの書き方や数え方で迷ったら、届出先の自治体か、<a href="https://www.mlit.go.jp/kankocho/minpaku/callcenter.html" rel="noopener">民泊制度コールセンター</a>に聞いてください。</p>
+
+  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/content/001596131.pdf" rel="noopener">観光庁「民泊制度運営システム 操作手順書（住宅宿泊事業者向け）」1.7版（PDF）</a>（画面での入力、CSVの項目、アップロード、修正の期限。2026年12月23日時点のファイルで確認）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/content/001603161.pdf" rel="noopener">観光庁「電子宿泊者名簿 操作説明書」2.0版（PDF）</a>（対応するパソコン、CSVの出し方と項目。2026年12月20日時点のファイルで確認）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html" rel="noopener">観光庁「電子宿泊者名簿・定期報告方法」</a>（国籍の分け方、ソフトのダウンロード）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/content/001247862.pdf" rel="noopener">観光庁「定期報告に関するQA」（PDF）</a>（宿泊が0件のとき、報告した数字の修正）</li>
+    <li><a href="https://www.pref.chiba.lg.jp/eishi/tetsuzuki/documents/teikihoukoku.pdf" rel="noopener">千葉県「千葉県知事への定期報告について」（PDF）</a>（CSVの項目と手順）</li>
+    <li><a href="https://www.city.kyoto.lg.jp/hokenfukushi/cmsfiles/contents/0000290/290080/teikihoukoku.pdf" rel="noopener">京都市の定期報告の案内（PDF）</a>・<a href="https://www.city.hachioji.tokyo.jp/kurashi/hoken/007/018/001/p022969_d/fil/jissekihoukokunituite.pdf" rel="noopener">八王子市「住宅宿泊事業の実績報告について」（PDF）</a></li>
+    <li><a href="https://www.guest-note.jp/guides/export-and-report/" rel="noopener">Guest Note「名簿・定期報告のCSVを出力する」</a>（民間のサービスの例。当サイトとは関係がありません）</li>
+  </ul>
+</GuideFrame>
+<style>
+  .csv-f { overflow-wrap: anywhere; word-break: break-all; }
+</style>
