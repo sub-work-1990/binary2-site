@@ -4,6 +4,7 @@
 // 並ぶものは slug の頭（prefixes）で自動で決まる。法令の中身はここに書き足さず、各ページの説明文から引く
 import Base from '../layouts/Base.astro'
 import ContactForm from '../components/ContactForm.astro'
+import MinpakuDeadline from '../components/MinpakuDeadline.astro'
 import EmbedNote from '../components/EmbedNote.astro'
 import { SITE, u } from '../site'
 import { SYSTEM_TOPIC } from '../contact'
@@ -23,6 +24,8 @@ const inArea = (slug: string) => areaOf(slug)?.slug === area.slug
 const flag = area.flagship
 const flagLab = flag ? LAB.find((i) => i.slug === flag.lab && !i.closed) : undefined
 const services = LAB.filter((i) => !i.closed && inArea(i.slug) && i.slug !== flagLab?.slug).sort((a, b) => Number(!!b.live) - Number(!!a.live))
+// いま使えるサービス。有料プランを始めているものを先に
+const usable = services.find((i) => i.live?.paid === 'open') ?? services.find((i) => i.live)
 const tools = TOOLS.filter((t) => !t.closed && inArea(t.slug))
 // 漫画は話の番号の小さい順（基本の話から読めるように）
 const manga = MANGA.filter((m) => inArea(m.slug)).sort((a, b) => a.no - b.no)
@@ -56,17 +59,50 @@ const no = () => String(++n).padStart(2, '0')
       <p class="eyebrow mono">{area.eyebrow}</p>
       <h1>{line1}{line2 && <><br class="pc" />{line2}</>}</h1>
       <p class="lead">{brand(area.lead)}</p>
+      {area.duties && <p class="small"><a class="link-arrow" href="#area-duties">{area.duties.heading}へ ↓</a></p>}
       <div class="hero-actions">
-        {flagLab
-          ? flagLab.live
-            ? <a href={`${flagLab.live.url}/login`} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_flagship_app`}>{flagLab.name}を無料で使う</a>
-            : <a href={u(`/lab/${flagLab.slug}/#signup`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_flagship`}>{flagLab.name}に事前登録</a>
-          : tools[0] && <a href={u(`/tools/${tools[0].slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_tool`}>無料ツールを使う</a>}
-        {!flagLab?.live && services[0]?.live && <a href={u(`/lab/${services[0].slug}/`)} class="btn btn-ghost" data-track="cta_click" data-label={`${key}_hero_lab_${services[0].slug}`}>{services[0].name}（無料プランあり）</a>}
+        {/* 看板が公開前なら、いま使えるサービス（有料プランのあるものを先に）を主のボタンにする */}
+        {flagLab?.live
+          ? <a href={`${flagLab.live.url}/login`} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_flagship_app`}>{flagLab.name}を無料で使う</a>
+          : usable
+            ? <a href={u(`/lab/${usable.slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_lab_${usable.slug}`}>{usable.name}（無料プランあり）</a>
+            : !flagLab && tools[0] && <a href={u(`/tools/${tools[0].slug}/`)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_hero_tool`}>無料ツールを使う</a>}
+        {flagLab && !flagLab.live && <a href={u(`/lab/${flagLab.slug}/#signup`)} class:list={['btn', usable ? 'btn-ghost' : 'btn-primary']} data-track="cta_click" data-label={`${key}_hero_flagship`}>{flagLab.name}に事前登録</a>}
         <a href="#area-contact" class:list={['btn', flagLab || tools[0] ? 'btn-ghost' : 'btn-primary']} data-track="cta_click" data-label={`${key}_hero_contact`}>仕組みを相談する</a>
       </div>
     </div>
   </section>
+
+  {area.duties && (
+    <section id="area-duties" class="section section-alt">
+      <div class="container narrow area-duties">
+        <p class="eyebrow mono">{no()} — Checklist</p>
+        <h2>{area.duties.heading}</h2>
+        <p>{area.duties.lead}</p>
+        {area.slug === 'minpaku' && <MinpakuDeadline />}
+        <p class="small">{area.duties.note}<a href={u(area.duties.noteLink.href)} data-track="cta_click" data-label={`${key}_duties_note`}>{area.duties.noteLink.label}</a></p>
+        <div class="tool-scroll">
+          <table class="guide-table">
+            <tr>{area.duties.columns.map((c) => <th>{c}</th>)}</tr>
+            {area.duties.rows.map((r) => (
+              <tr>
+                <td>{r.when}</td>
+                <td><strong>{r.what}</strong><br />{r.body}<br />{r.links.map((l, i) => <>{i > 0 && '・'}<a href={u(l.href)} data-track="cta_click" data-label={`${key}_duties_${l.href.split('/')[2]}`}>{l.label}</a></>)}</td>
+                <td>{r.who}</td>
+              </tr>
+            ))}
+          </table>
+        </div>
+        <p>{area.duties.next.text}</p>
+        <p><a href={u(area.duties.next.href)} class="btn btn-primary" data-track="cta_click" data-label={`${key}_duties_next`}>{area.duties.next.label}</a></p>
+        <p class="muted small">{area.duties.scope}{area.duties.scopeLink && <a href={u(area.duties.scopeLink.href)} data-track="cta_click" data-label={`${key}_duties_scope`}>{area.duties.scopeLink.label}</a>}</p>
+        <details class="small">
+          <summary>根拠にした資料（{area.duties.checkedAt}）</summary>
+          <ul>{area.duties.basis.map((b) => <li><a href={b.url} rel="noopener">{b.label}</a></li>)}</ul>
+        </details>
+      </div>
+    </section>
+  )}
 
   {flag && flagLab && (
     <section id="area-vision" class="section">

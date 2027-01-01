@@ -3,8 +3,10 @@
 // （1業界・買える物・相談窓口）を、いまのドメインの中で作るためのもの。
 // - どの窓口に並ぶかは slug の頭で決める（prefixes。例：minpaku で始まる LP・ツール・漫画は民泊の窓口に並ぶ）。
 //   新しく作る LP・ツール・漫画は、業界の頭をそろえて slug を付ける
-// - 法令の中身は窓口に書き足さず、根拠つきで確かめてある各ページ（漫画の説明文・ツール・LP）から引く
+// - 法令の中身は窓口に書き足さず、根拠つきで確かめてある各ページ（漫画の説明文・ツール・LP）から引く。
+//   例外は duties（やることの早見表）だけ。根拠の一次情報と確認日を必ず付け、詳しい説明は各ページへ送る
 // - 相談フォームの source は area_<slug>（GA4 の contact_submit で数える）
+type AreaLink = { href: string; label: string }
 export interface Area {
   slug: string // 窓口ページの URL（/<slug>/）
   name: string // 業界の呼び名（パンくず・フッター・各ページからの案内に出す。例：民泊の方へ）
@@ -19,6 +21,20 @@ export interface Area {
   examples: string[] // 作れる仕組みの例
   experts: string // 代行・法律の判断の相談先（FAQ に入る）
   faqs: { q: string; a: string }[] // 業界ごとの FAQ（相談の費用・金額・代行の3つはページが足す）
+  // やることの早見表（検索から来た人の答え。最初の節に出す）
+  duties?: {
+    heading: string // h2
+    lead: string // 表の前の答え（1〜2文）
+    note: string // 表の前に出す、どちらの列を見るかの説明
+    noteLink: AreaLink
+    columns: [string, string, string]
+    rows: { when: string; what: string; body: string; who: string; links: AreaLink[] }[]
+    next: { text: string; href: string; label: string } // 表のすぐ下の案内（公開中のサービス）
+    scope: string // この表に入れていないこと・確かめ先
+    scopeLink?: AreaLink
+    basis: { label: string; url: string }[]
+    checkedAt: string // 根拠を読んだ日（写しで読んだものはその旨も）
+  }
   // 看板のプロダクト（窓口の中心に置く大きな構想）。小さな道具の寄せ集めに見せず、何を目指しているかを先に見せる
   flagship?: {
     lab: string // 看板の準備中ページの slug（/lab/<slug>/。画像・名前・説明はそこから引く）
