@@ -109,20 +109,19 @@ const faqs = [
   <h3>手順2：日付の列を作り、泊まった夜を数える</h3>
   <p>F2に <code>2026/12/1</code> と入れ、下へ<strong>2027/1/31（F63）まで</strong>コピーします。G2とH2に次の式を入れ、63行目までコピーします。</p>
   <blockquote>
-    <p>G2（その夜の予約の数）：<br /><code>=COUNTIFS(A$2:A$300,"&lt;="&F2,B$2:B$300,"&gt;"&F2)</code><br />
-    H2（その夜の人数）：<br /><code>=SUMIFS(C$2:C$300,A$2:A$300,"&lt;="&F2,B$2:B$300,"&gt;"&F2)</code></p>
+    <p>G2（その夜の予約の数）：<br /><code class="csv-f">=COUNTIFS(A$2:A$300,"&lt;="&F2,B$2:B$300,"&gt;"&F2)</code><br />
+    H2（その夜の人数）：<br /><code class="csv-f">=SUMIFS(C$2:C$300,A$2:A$300,"&lt;="&F2,B$2:B$300,"&gt;"&F2)</code></p>
   </blockquote>
   <h3>手順3：CSVに入れる値を出す</h3>
-  <div class="tool-scroll">
-    <table class="guide-table">
-      <tr><th>入れる値</th><th>式</th><th>例の答え</th></tr>
-      <tr><td>宿泊日数</td><td><code>=COUNTIF(G2:G63,"&gt;0")</code></td><td>{days.length}</td></tr>
-      <tr><td>延べ人数</td><td><code>=SUM(H2:H63)</code></td><td>{total}</td></tr>
-      <tr><td>国籍別の人数（台湾の例）</td><td><code>=SUMIFS(C$2:C$300,D$2:D$300,"台湾",A$2:A$300,"&lt;"&DATE(2027,2,1),B$2:B$300,"&gt;"&DATE(2026,12,1))</code></td><td>4</td></tr>
-      <tr><td>宿泊者数</td><td>国籍別の人数を全部足す</td><td>{guests}</td></tr>
-      <tr><td>宿泊日</td><td><code>=TEXTJOIN(";",TRUE,IF(G2:G63&gt;0,TEXT(F2:F63,"yyyy-mm-dd"),""))</code></td><td>{days.join(';')}</td></tr>
-    </table>
-  </div>
+  <p>空いているセルに、次の式を1つずつ入れます。答えは、上の表の2件の予約で出したものです。</p>
+  <ul>
+    <li><strong>宿泊日数</strong>（例の答え：{days.length}）<br /><code class="csv-f">=COUNTIF(G2:G63,"&gt;0")</code></li>
+    <li><strong>延べ人数</strong>（{total}）<br /><code class="csv-f">=SUM(H2:H63)</code></li>
+    <li><strong>国籍別の人数</strong>（台湾の例：4。国の名前を替えて、国ごとに出す）<br /><code class="csv-f">=SUMIFS(C$2:C$300,D$2:D$300,"台湾",A$2:A$300,"&lt;"&DATE(2027,2,1),B$2:B$300,"&gt;"&DATE(2026,12,1))</code></li>
+    <li><strong>宿泊者数</strong>（{guests}）<br />国籍別の人数を全部足す</li>
+    <li><strong>宿泊日</strong>（<span class="csv-f">{days.join(';')}</span>）<br /><code class="csv-f">=TEXTJOIN(";",TRUE,IF(G2:G63&gt;0,TEXT(F2:F63,"yyyy-mm-dd"),""))</code></li>
+  </ul>
+  <p>使うときの注意です。</p>
   <ul>
     <li>TEXTJOINは、Excel 2019以降とMicrosoft 365、Googleスプレッドシートで使えます。Excel 2019では、式を入れた後にCtrl＋Shift＋Enterで決定します。スプレッドシートでは、式の全体をARRAYFORMULA( )で囲みます。</li>
     <li>ほかの期間で使うときは、F列の日付と、DATEの2つの日付を替えます。日数が違うので、63行目の部分も最後の日の行に合わせます。</li>
@@ -177,3 +176,6 @@ const faqs = [
     <li><a href="https://www.guest-note.jp/guides/export-and-report/" rel="noopener">Guest Note「名簿・定期報告のCSVを出力する」</a>（民間のサービスの例。当サイトとは関係がありません）</li>
   </ul>
 </GuideFrame>
+<style>
+  .csv-f { overflow-wrap: anywhere; word-break: break-all; }
+</style>
