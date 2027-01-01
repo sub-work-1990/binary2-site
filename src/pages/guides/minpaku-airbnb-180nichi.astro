@@ -1,0 +1,203 @@
+---
+// 読みもの：Airbnb の180泊の表示（カウンター・自動の制限）が何を数えているかと、ほかの予約サイトの分を足して本当の残りを出す手順。
+// 180日の数え方そのものは minpaku-180nichi-kazoekata、残りを賃貸で貸す話は minpaku-180nichi-monthly。ここは「サイトごとの表示と、住宅の合計の差」。
+// 根拠：Airbnb の日本語ヘルプ（2667・990・99・447）、観光庁（仲介業者の業務・2020年11月16日の事務連絡・FAQ）、厚労省の旅館業法の案内（2027-01-01 に読んだ。一部は保存された写し）。
+// Airbnb のカウンターがほかのサイトの予約を足しているかは、ヘルプに書かれていない（「どのプラットフォームで…関係なく」の一文は法律の上限の説明とも読める）。「足していない」と言い切らない。
+// ホストの管理画面そのものは見ていない。Excel の式は LibreOffice で計算して確かめた（重なり・取消・年度またぎ）。
+import GuideFrame from '../../components/GuideFrame.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2027年1月1日'
+const day = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86400_000
+// 2節の例（1つの届出番号で、部屋ごとに別の掲載。1月1日の朝に数えた）
+const rows = [
+  { name: 'Airbnb「家まるごと」', nights: 96 },
+  { name: 'Airbnb「1階の部屋」', nights: 22 },
+  { name: 'Booking.com「2階の部屋」', nights: 38 },
+  { name: '電話などの直接の予約', nights: 5 },
+]
+const SUM = rows.reduce((a, r) => a + r.nights, 0)
+const OVERLAP = 7
+const USED = SUM - OVERLAP
+const LEFT = 180 - USED
+const WRONG = 180 - rows[0]!.nights
+// 3節：年度末までの夜と、金・土の夜
+const FROM = day('2027-01-01'), TO = day('2027-04-01')
+const NIGHTS = TO - FROM
+const BOOKED = 12
+const WEEKEND = Array.from({ length: NIGHTS }, (_, i) => new Date((FROM + i) * 86400_000).getUTCDay()).filter((w) => w === 5 || w === 6).length
+const CLOSE = NIGHTS - BOOKED - LEFT
+// 5節：ホストからの取り消しの手数料の例
+const PRICE = 60_000
+const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
+
+const faqs = [
+  { q: 'Airbnbの残り日数は、どこで見られますか？', a: 'Airbnbのヘルプでは、ホストのダッシュボードに、4月1日から翌年3月31日までの宿泊日数の合計が出るとされています。残りは、180からその数を引いて出します。ただし数えるのは掲載（リスティング）ごとなので、ほかの掲載やほかの予約サイトの分は自分で足してください。' },
+  { q: 'AirbnbとBooking.comで、180日ずつ泊められますか？', a: '泊められません。180日は届出住宅ごとの上限なので、どのサイトの予約でも、直接の予約でも、1つの住宅で合わせて180日までです。' },
+  { q: '予約サイトを分ければ、合計は分からないのではないですか？', a: '予約サイトを運営する仲介業者は、民泊の届出番号と、人を泊めた具体的な日を、観光庁のシステムに報告することになっています。同じ届出番号の日付が集まる仕組みなので、分からないと考えないでください。' },
+  { q: '取り消された予約は、180日に入りますか？', a: '泊まる日より前に取り消された予約は、泊めていないので入りません。当日の取り消しや、来なかった予約は、届出先の自治体が認めたときに外せる扱いです。' },
+  { q: '180日を使い切ったら、4月の予約も受けられませんか？', a: 'Airbnbのヘルプでは、上限に達した後でも、チェックインが次の4月1日以降の予約は受けられるとされています。3月中にチェックインして4月にまたがる予約は、3月31日までの夜が今の年度に入ります。' },
+]
+---
+<GuideFrame slug="minpaku-airbnb-180nichi" faqs={faqs}>
+  <p>Airbnbの画面の日数だけを見て「あと何日泊められる」と決めるのは危険です。<strong>Airbnbは掲載（リスティング）ごとに数え、同じ届出番号の掲載どうしも足しません。</strong>一方、法律の180日は届出住宅ごとの上限です。</p>
+  <p>本当の残りは、次の式で出します。</p>
+  <blockquote>
+    <p><strong>残り ＝ 180 −（全部のサイトと直接の予約を合わせた、人を泊める夜の数）</strong><br />同じ夜に2組いても、1日と数えます。これから泊まる予約も入れます。</p>
+  </blockquote>
+  <p>予約の一覧が手元にあるなら、無料の<a href={u('/tools/minpaku-180/')} data-track="cta_click" data-label="guide_minpaku-airbnb-180nichi_counter-top">民泊の年180日カウンター</a>に全部のサイトの分を貼ると、残りが出ます。</p>
+  <p>期間は4月1日の正午から翌年の4月1日の正午までです。条例で泊められる日がもっと短い地域では、その日数が先です（<a href="#s4">4節</a>）。</p>
+  <p class="muted small">{CHECKED_AT}に、観光庁とAirbnbの公開の資料で確かめた内容です。ホストの管理画面は開いて確かめていません。</p>
+
+  <h2 id="s1">1. Airbnbの表示と、法律の日数がずれるところ</h2>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>場面</th><th>Airbnbの数え方</th><th>自分ですること</th></tr>
+      <tr><td>1つの届出番号で、部屋ごとに掲載している</td><td>掲載ごとに数える。合計は出ない</td><td>全部の掲載を足す。同じ夜は1日にまとめる</td></tr>
+      <tr><td>Booking.comなどにも載せている</td><td>足しているとは書かれていない</td><td>ほかのサイトの夜を足す</td></tr>
+      <tr><td>ゲストが予定より早く帰った</td><td>チェックアウト日より前に予約を変えないと、元の泊数のまま</td><td>帰ることが分かった時点で、予約の日付を変える</td></tr>
+      <tr><td>30泊以上の長い予約</td><td>長さに関係なく、全部の夜を数える</td><td><a href={u('/guides/minpaku-180nichi-monthly/')}>賃貸で貸す場合の条件</a>は別に確かめる</td></tr>
+      <tr><td>条例で180日より短い</td><td>上限を条例に合わせる設定は無い</td><td>泊められない日を自分で閉じる</td></tr>
+    </table>
+  </div>
+  <p>Airbnbのヘルプには、次のように書かれています。</p>
+  <blockquote><p>Airbnbプラットフォームではシステムの都合上、届出番号別に集計できないため、リスティング別に宿泊日数をカウントします。</p></blockquote>
+  <p>同じページに「予約がどのプラットフォームで行われたかに関係なく」適用される、という一文もあります。上限がどのサイトの予約にもかかる、という説明と読めますが、画面の数にほかのサイトの予約まで入るとは書かれていません。<strong>入っていないものとして、自分で足す</strong>のが安全です。</p>
+  <h3>150泊のお知らせと、自動で止まる仕組み</h3>
+  <p>Airbnbは、150泊に達するとお知らせを送り、180泊を超える予約を受けられないようにします。確定した予約が180泊を超えた掲載は非公開になり、次の4月1日に自動で公開に戻ります。どれも掲載ごとの数で動きます。予約をいくつものサイトに分けている住宅では、<strong>合計が180日を超えても、お知らせも自動の停止も働かない</strong>ことがあります。</p>
+
+  <h2 id="s2">2. 合計の出し方（例つき）</h2>
+  <p>1つの届出番号の家を、家まるごとと部屋ごとの両方で載せている例です。1月1日の朝に、3月31日の夜までの予約を全部書き出しました。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>予約の入口</th><th>4月1日からの夜の数</th></tr>
+      {rows.map((r) => <tr><td>{r.name}</td><td>{r.nights}夜</td></tr>)}
+      <tr><td>足した数</td><td>{SUM}夜</td></tr>
+      <tr><td>1階と2階に、別の組が泊まる同じ夜</td><td>−{OVERLAP}夜</td></tr>
+      <tr><td><strong>この住宅の日数</strong></td><td><strong>{USED}日</strong></td></tr>
+      <tr><td><strong>残り</strong></td><td><strong>{LEFT}日</strong></td></tr>
+    </table>
+  </div>
+  <p>Airbnbの「家まるごと」だけを見ると{rows[0]!.nights}泊で、残り{WRONG}日に見えます。本当の残りは{LEFT}日です。150泊のお知らせも、まだ届いていません。</p>
+  <h3>Excelかスプレッドシートで数える</h3>
+  <p>同じ夜を2回数えないように、1年分の夜を1行ずつ並べて「泊める夜か」を見ます。</p>
+  <ol>
+    <li>シート「予約」に、A列：サイト、B列：チェックイン、C列：チェックアウト、D列：状態（<code>確定</code>か<code>取消</code>）を、全部のサイトの分を続けて入れる</li>
+    <li>シート「日」のA2に <code>2026/4/1</code>、A3に <code>=A2+1</code> と入れ、A3を366行目（2027/3/31）までコピーする</li>
+    <li>シート「日」のB2に次の式を入れ、366行目までコピーする</li>
+    <li>残りは <code>=180-SUM(B2:B366)</code> で出る</li>
+  </ol>
+  <pre class="guide-mail">{`=IF(COUNTIFS(
+ 予約!$B$2:$B$1000,"<="&A2,
+ 予約!$C$2:$C$1000,">"&A2,
+ 予約!$D$2:$D$1000,"確定")>0,1,0)`}</pre>
+  <p>年度をまたぐ予約も、4月1日から3月31日までの夜だけが数に入ります。来年度（2027年4月〜）は、A2を <code>2027/4/1</code> に替えます。2028年は2月29日があるので、367行目までコピーし、残りの式も <code>=180-SUM(B2:B367)</code> にします。</p>
+  <p>日付をまたがない短い利用は、この式では数えられません。人を泊めたとして1日と数えるので、チェックアウトを翌日にして入れます。正午より前に入る、正午を過ぎて出る予約は、1日増えるかを届出先に確かめてください。</p>
+  <p><strong>表を作らずに数えるなら</strong>、無料の<a href={u('/tools/minpaku-180/')} data-track="cta_click" data-label="guide_minpaku-airbnb-180nichi_counter-inline">民泊の年180日カウンター</a>に、全部のサイトの予約を「チェックイン日 泊数」の形で続けて貼ります（例：<code>2026-12-03 2</code>）。同じ夜は1日にまとめ、年度ごとの残りを出します。登録は要りません。</p>
+  <p>チェックインとチェックアウトの日付しか手元にないときは、シート「予約」のE2に次の式を入れて下までコピーすると、そのまま貼れる形になります。貼るのはE列だけです。</p>
+  <pre class="guide-mail">{`=IF(D2="確定",
+ TEXT(B2,"yyyy-mm-dd")&" "&(C2-B2),"")`}</pre>
+  <p>予約の日付を書き出すところで止まったら、<a href={u('/guides/minpaku-airbnb-csv/')}>Airbnbの収入のCSVから日付を取る手順</a>を見てください。</p>
+
+  <h2 id="s3">3. 残りが少なくなったら、閉じる夜を決める</h2>
+  <p>残り{LEFT}日の例で、1月1日から3月31日までを考えます。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th></th><th>夜の数</th></tr>
+      <tr><td>1月1日〜3月31日の夜</td><td>{NIGHTS}夜</td></tr>
+      <tr><td>もう予約が入っている夜（2節の数に入っている分）</td><td>−{BOOKED}夜</td></tr>
+      <tr><td>これから売ってよい夜（残り）</td><td>−{LEFT}夜</td></tr>
+      <tr><td><strong>閉じる夜</strong></td><td><strong>{CLOSE}夜</strong></td></tr>
+    </table>
+  </div>
+  <p>1〜3月の金曜と土曜の夜は、合わせて{WEEKEND}夜です。残りが少ない年は、平日を先に閉じて、予約が入りやすい夜に残りを使う方法があります。</p>
+  <h3>カレンダーは、サイトごとに閉じる</h3>
+  <p>AirbnbはiCalという形式で、ほかのサイトとカレンダーをつなげます。ただし、閉じる作業はこれだけに頼れません。</p>
+  <ul>
+    <li><strong>手で閉じた日は、伝わらないことがある</strong>：Airbnbのヘルプでは、ほかのサイトでホストが手で閉じた日は、Airbnbで閉じる場合と閉じない場合があるとされています。</li>
+    <li><strong>すぐには反映されない</strong>：Airbnbがほかのサイトの予定を読みに行くのは3時間ごとです。その間に予約が重なることがあります。</li>
+    <li><strong>取り消しで、また売り出されることがある</strong>：宿の管理システムの会社の説明では、Booking.comで閉じた日でも、前の予約が取り消されると再び売りに出ることがあります。</li>
+  </ul>
+  <p>Airbnbでは「カレンダー」で日付を選び、「ブロック」を押します。掲載が複数あれば、掲載ごとに行います。最後に、全部のサイトで、閉じたはずの日が予約できないかを客の画面で見ておくと確実です。</p>
+  <h3>余裕を何日か残す</h3>
+  <p>早く帰る予定の変更し忘れや、来なかった予約の扱いで、数日は動きます。残り0日まで売り切らず、数日残しておくと慌てません。</p>
+
+  <h2 id="s4">4. 条例がある地域は、180日より先に止まる</h2>
+  <p>たとえば東京都豊島区では、2027年1月15日の正午から3月15日の正午まで、区内の全域で民泊の営業が制限されます（区のページの2026年12月28日の更新で確認）。Airbnbの上限は条例に合わせて変えられないので、残りの日数があっても、自分で閉じる必要があります。区のページには、4月11日の正午〜7月1日の正午と、9月1日の正午〜12月15日の正午も制限の期間として載っています。違反には5万円以下の過料があります。</p>
+  <p>条例は変わることがあります。年度末の予約を受ける前に、届出先の自治体の民泊のページを見てください。</p>
+
+  <h2 id="s5">5. 180日を超えそう・もう超えたとき</h2>
+  <h3>これからの予約で超えるとき</h3>
+  <ol>
+    <li><strong>先に、全部のサイトで新しい予約を止める</strong></li>
+    <li>数え直す。同じ夜の重なり、取り消した予約、別の住宅の予約が混ざっていないかを見る</li>
+    <li>それでも超えるなら、ゲストに事情を話し、日数を短くするか取り消す。Airbnbでは、短くするにはゲストの同意が要る</li>
+  </ol>
+  <p>Airbnbで確定した予約をホストから取り消すと、原則として手数料がかかります。早いほど小さくて済みます。30日前ちょうどのような境目の日は、取り消す画面に出る額で確かめてください。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>取り消す時期</th><th>手数料</th><th>予約料金{yen(PRICE)}の例</th></tr>
+      <tr><td>チェックインの30日前まで</td><td>10%</td><td>{yen(PRICE * 0.1)}（※）</td></tr>
+      <tr><td>30日前から48時間前まで</td><td>25%</td><td>{yen(PRICE * 0.25)}</td></tr>
+      <tr><td>48時間前を過ぎた後</td><td>泊まっていない分の50%</td><td>{yen(PRICE * 0.5)}</td></tr>
+    </table>
+  </div>
+  <p class="muted small">※最低額は50米ドルで、計算した額が届かなければ50米ドルになります。28泊以上の予約は計算が違います。日付のブロックなど、ほかの措置がつくこともあります。</p>
+  <p>ゲストに送る文の例です。〔　〕を替えてください。</p>
+  <pre class="guide-mail">{`ご予約ありがとうございます。〔3月20日〕からのご宿泊の件です。
+この住宅は、日本の法律で1年に泊められる日数が決まっています。
+こちらの数え違いで、〔3月22日〕より後はお泊めできないことが分かりました。申し訳ありません。
+〔3月20日から2泊〕に変更するか、取り消すかをお選びいただけますか。
+
+Thank you for your booking from [March 20].
+Japanese law limits how many nights a year this home can host guests.
+Due to our counting error, we cannot host you after [March 22]. We are very sorry.
+Would you prefer to shorten your stay to [2 nights from March 20], or to cancel?`}</pre>
+  <h3>もう超えて泊めていたとき</h3>
+  <p>観光庁は予約サイトの運営者あての文書で、旅館業の許可が無いまま180日を超えて泊めると、旅館業法の許可の決まり（第3条第1項）に反すると説明しています。無許可の営業には、6か月以下の拘禁刑か100万円以下の罰金などの罰則があります。</p>
+  <p>新しい宿泊を止め、数えた表を用意して、届出先の自治体に早めに連絡してください。どう扱われるかは自治体が決めます。定期報告の数字を180日に合わせて書き換えないでください。</p>
+
+  <h2 id="s6">6. 国は、サイトをまたいだ日数をどう見ているか</h2>
+  <p>観光庁の説明では、予約サイトを運営する仲介業者は、人を泊めた日ごとに、次の2つを国のシステムに報告します。</p>
+  <ul>
+    <li>届出住宅の届出番号</li>
+    <li>人を泊めた具体的な日</li>
+  </ul>
+  <p>目的は、180日を超えていないかと、ホストの定期報告が正しいかを確かめることです。Airbnbも、予約された泊数を毎日観光庁に報告し、自治体にも共有されると案内しています。</p>
+  <p>つまり、偶数月に出す定期報告の日数は、予約サイトからの報告と比べられる数字です。2節の表を残しておけば、違いを聞かれたときに説明できます（<a href={u('/guides/minpaku-teiki-houkoku/')}>定期報告のやり方</a>）。</p>
+
+  <h2 id="s7">7. 数え直しを減らす方法</h2>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>方法</th><th>向いている人</th><th>気を付けること</th></tr>
+      <tr><td>Excelの表・無料の計算ツール</td><td>予約が月に数件</td><td>予約が入るたびに足す。ほかの無料の道具は<a href={u('/guides/minpaku-fukusu-kanri-system/')}>複数物件の管理の記事</a>にも載せています</td></tr>
+      <tr><td><a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-airbnb-180nichi_service-inline">民泊の定期報告アシスト</a>（当サイト。1件まで無料）</td><td>いくつかのサイトに載せていて、定期報告の数字も自分で作る</td><td>予約の一覧は自分で貼る。カレンダーは閉じない</td></tr>
+      <tr><td>管理システム（PMS）</td><td>物件が多い・販売を自動で止めたい</td><td>月額がかかる。180日の機能が付くプランか、全部のサイトの合計で止まるかを契約の前に聞く（同じ記事に料金の比較があります）</td></tr>
+    </table>
+  </div>
+  <p>定期報告アシストは、予約サイトごとの一覧を貼ると、同じ夜を1日にまとめて年度の日数を出し、150日・170日・180日に達したときにメールでお知らせします。予約サイトから自動で取り込む機能はなく、AIの読み取りは無料プランで月3回までです。</p>
+
+  <h2>予約を受ける前のチェックリスト</h2>
+  <ul>
+    <li>同じ届出番号の掲載を、全部書き出したか</li>
+    <li>ほかの予約サイトと、直接の予約を足したか</li>
+    <li>同じ夜の重なりを1日にまとめたか</li>
+    <li>3月31日の夜までの、これからの予約を入れたか</li>
+    <li>条例で泊められない期間に入っていないか</li>
+    <li>閉じる夜を、全部のサイトで閉じたか</li>
+  </ul>
+
+  <h2>よくある質問</h2>
+  {faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
+  <p class="muted small">この記事は自分で確かめるための整理です。数え方や、超えたときの扱いで迷ったら、届出先の自治体に聞いてください。AirbnbとBooking.comは各社のサービスで、当サイトとは関係がありません。</p>
+
+  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li>Airbnb ヘルプセンター：<a href="https://www.airbnb.jp/help/article/2667" rel="noopener">年間上限180泊のルールに関するよくある質問</a>・<a href="https://www.airbnb.jp/help/article/990" rel="noopener">ホストによる取り消し</a>・<a href="https://www.airbnb.jp/help/article/99" rel="noopener">ほかのサイトとのカレンダーの連携</a>・<a href="https://www.airbnb.jp/help/article/447" rel="noopener">日付のブロック</a>（2026年10月時点のページで確認）</li>
+    <li>観光庁：<a href="https://www.mlit.go.jp/kankocho/minpaku/business/mediation/affairs.html" rel="noopener">住宅宿泊仲介業者の業務</a>（泊めた日ごとの報告）・<a href="https://www.mlit.go.jp/kankocho/minpaku/business/mediation/content/001388610.pdf" rel="noopener">営業日数超過民泊物件の仲介の防止に向けた措置について（2020年11月16日、PDF）</a>・<a href="https://www.mlit.go.jp/kankocho/minpaku/faq.html" rel="noopener">よくあるご質問</a>（届出住宅ごとの180日）</li>
+    <li><a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">国の施行要領（PDF）</a>（日数の数え方、来なかった予約の扱い）</li>
+    <li><a href="https://www.mhlw.go.jp/content/001670563.pdf" rel="noopener">厚生労働省 旅館業法の遵守のお知らせ（PDF）</a>（無許可営業の罰則）</li>
+    <li><a href="https://www.city.toshima.lg.jp/214/kurashi/ese/kankyoese/minpaku.html" rel="noopener">豊島区の民泊のページ</a>（2026年12月28日更新）</li>
+    <li><a href="https://www.smartorder.ai/resources/jp/blog/booking-com-auto-replenishment-cancellation-closed-rooms-jp/" rel="noopener">SmartOrder「Booking.comのキャンセル後の在庫自動補充」</a>（2026年11月更新）</li>
+  </ul>
+</GuideFrame>
