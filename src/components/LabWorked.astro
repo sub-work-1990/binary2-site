@@ -1,0 +1,30 @@
+---
+// サービスの紹介ページの先頭のすぐ下に出す計算の例（元の一覧 → 出る数字 → どこに入れるか）。中身は src/data/lab/<slug>.ts の worked
+import type { LabItem } from '../lab'
+import LabFree from './LabFree.astro'
+interface Props { item: LabItem }
+const { item } = Astro.props
+const w = item.worked!
+---
+<section id="worked" class="section section-alt">
+  <div class="container narrow">
+    <p class="eyebrow mono">Example</p>
+    <h2>{w.title}</h2>
+    <p class="muted">{w.lead}</p>
+    {w.tables.map((t) => <>
+      <h3 class="lab-worked-h">{t.title}</h3>
+      <table class="guide-table lab-worked">
+        <thead><tr>{t.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>{t.rows.map((r) => <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>))}</tr>)}</tbody>
+      </table>
+    </>)}
+    <p class="muted small">{w.note}</p>
+    {item.live && <div class="hero-actions"><a href={`${item.live.url}/login`} class="btn btn-primary" data-track="cta_click" data-label={`lab_${item.slug}_app_worked`}>{w.cta}</a></div>}
+  </div>
+</section>
+<LabFree item={item} free={w.free} />
+
+<style>
+  .lab-worked-h { margin: 24px 0 8px; font-size: 1rem; }
+  .lab-worked tbody th { background: none; }
+</style>

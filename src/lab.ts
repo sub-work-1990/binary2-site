@@ -8,6 +8,9 @@
 //   （中身の薄いページを量産すると、サイト全体の検索の評価が下がるため）。作ってある service の LP は検索に出す
 // 判定のルールは ops の README「実験枠」を参照。期限が来たページは closed: true にして登録を止める
 export interface LabFaq { q: string; a: string; link?: { href: string; label: string } }
+// このサービスを使わなくても足りる場面の案内（LabFree.astro）
+export interface LabFree { title: string; rows: { want: string; use: string; link?: { href: string; label: string } }[] }
+
 export interface LabItem {
   slug: string // URL（/lab/<slug>/）と GA4 の label に使う
   name: string
@@ -44,7 +47,16 @@ export interface LabItem {
     rows: { ja: string; easy?: string; tr: { lang: string; label: string; text: string }[] }[]
     note: string
     cta: string
-    free: { title: string; rows: { want: string; use: string; link?: { href: string; label: string } }[] }
+    free: LabFree
+  }
+  // 先頭のすぐ下に出す計算の例（LabWorked.astro）。表は1列目が行の見出し。数字はサービスの計算と同じになることを確かめて書く
+  worked?: {
+    title: string
+    lead: string
+    tables: { title: string; head: string[]; rows: string[][] }[]
+    note: string
+    cta: string
+    free: LabFree
   }
   // よくある質問（ページの下と FAQPage の構造化データに出す）。「いつから」「料金」「だれ向け」は自動で足すので、
   // ここにはその業務の質問だけを書く（根拠の basis に書いてある事実の範囲で。法律の判断を言い切らない）
