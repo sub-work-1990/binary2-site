@@ -5,6 +5,7 @@ import PreSignup from '../../components/PreSignup.astro'
 import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
 import CoCreateNote from '../../components/CoCreateNote.astro'
 import LabExamples from '../../components/LabExamples.astro'
+import LabWorked from '../../components/LabWorked.astro'
 import EmbedNote from '../../components/EmbedNote.astro'
 import { LAB, labFaqs, labBadge, type LabItem } from '../../lab'
 import { areaOf } from '../../areas'
@@ -46,7 +47,7 @@ const service = {
   '@type': 'Service',
   name: item.name,
   description: item.tagline,
-  serviceType: item.examples ? item.tagline : (item.seoTitle ?? item.tagline),
+  serviceType: item.examples || item.worked ? item.tagline : (item.seoTitle ?? item.tagline),
   audience: { '@type': 'Audience', audienceType: item.audience },
   areaServed: { '@type': 'Country', name: 'JP' },
   provider: { '@id': ORG_ID },
@@ -78,6 +79,7 @@ const service = {
   </section>
 
   {item.examples && <LabExamples item={item} />}
+  {item.worked && <LabWorked item={item} />}
 
   {item.points && (
     <section id="points" class="section section-alt">
