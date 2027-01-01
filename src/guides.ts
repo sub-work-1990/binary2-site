@@ -277,7 +277,7 @@ export const GUIDES: GuideItem[] = [
   },
   {
     slug: 'minpaku-airbnb-180nichi',
-    title: 'Airbnbの180日の残り日数は？Booking.comなど複数サイトの合算のしかた【Excelの式つき】',
+    title: 'Airbnbの180日の残り日数は？民泊の複数サイトの合算のしかた【Excelの式】',
     description: 'Airbnbの180泊の表示は掲載ごとの数で、同じ届出番号の掲載どうしも合算しません。Booking.comや直接の予約を足して、民泊の年180日の本当の残りを出す手順を、計算例とExcelの式でまとめました。閉じる夜の決め方、超えそうなときの取り消しの手数料、国への日数の報告の仕組みも載せています。',
     publishedAt: '2027-01-01',
     ctaTitle: '全部の予約サイトを合わせて数える',
