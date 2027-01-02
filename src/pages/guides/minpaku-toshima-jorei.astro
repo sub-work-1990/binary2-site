@@ -1,0 +1,225 @@
+---
+// 読みもの：東京都豊島区の条例（年120日）で、いつ泊められて、いつ閉じるか。区切りをまたぐ予約・もう受けた予約・閉じている間に続くこと・続けるかの計算。
+// 制度の解説は行政書士・運営代行の記事が多い。上位に無かった「いまある予約をどうするか」「閉じている間にすること」「2か月ごとの報告に入る夜の数」を主にする。
+// 根拠（2027-01-02 に読んだ。区の資料は保存された写し）：区の民泊のページ（2026-12-28 更新）、条例 9条・10条・13条・附則、改正の概要、第4回検討会の資料、意見募集の結果（45・66・106・117・124番）、国の施行要領（2-1(2)②・2-2(6)・2-2(9)）、Airbnb の日本語ヘルプ 4290。
+// 10条の特例は「12月16日より前に届出を受理した住宅」が対象。届出者が替わったときに特例が残るかは、読んだ資料に書かれていない。どちらとも書かない。
+// 定期報告アシストで豊島区を選ぶと出るのは管理画面だけ（メールでは知らせない）。年180日カウンターは豊島区の期間に対応していないので、案内しない。
+import GuideFrame from '../../components/GuideFrame.astro'
+import { u } from '../../site'
+
+const CHECKED_AT = '2027年1月2日'
+const DAY = 86400_000
+const t = (s: string) => Date.parse(`${s}T00:00:00Z`)
+const nights = (from: string, to: string) => (t(to) - t(from)) / DAY
+// 泊められる期間（はじめの日の正午から、終わりの日の正午まで）
+const OPEN = [
+  { name: '春', from: '2027-03-15', to: '2027-04-11', label: '3月15日〜4月11日', last: '4月10日' },
+  { name: '夏', from: '2027-07-01', to: '2027-09-01', label: '7月1日〜9月1日', last: '8月31日' },
+  { name: '冬', from: '2027-12-15', to: '2028-01-15', label: '12月15日〜翌年1月15日', last: '1月14日' },
+]
+const CLOSED = [
+  { label: '1月15日〜3月15日', from: '2027-01-15', to: '2027-03-15' },
+  { label: '4月11日〜7月1日', from: '2027-04-11', to: '2027-07-01' },
+  { label: '9月1日〜12月15日', from: '2027-09-01', to: '2027-12-15' },
+]
+const isOpen = (ms: number) => OPEN.some((o) => ms >= t(o.from) && ms < t(o.to)) || (ms >= t('2028-03-15') && ms < t('2028-04-01'))
+const openNights = (from: string, to: string) => { let n = 0; for (let d = t(from); d < t(to); d += DAY) if (isOpen(d)) n++; return n }
+const YEAR = OPEN.reduce((a, o) => a + nights(o.from, o.to), 0)
+// 金・土の夜（2027年3月15日からの1年＝春・夏・冬の3つの期間）
+const WEEKEND = OPEN.reduce((a, o) => { let n = 0; for (let d = t(o.from); d < t(o.to); d += DAY) { const w = new Date(d).getUTCDay(); if (w === 5 || w === 6) n++ } return a + n }, 0)
+// 2026年度の残り（1月2日の夜から）
+const JAN = nights('2027-01-02', '2027-01-15'), MAR = nights('2027-03-15', '2027-04-01')
+const DEC_JAN = nights('2026-12-01', '2027-01-15')
+// 2か月ごとの報告に入る、泊められる夜（2027年2月から先の期間）
+const REPORTS = [
+  { term: '2月・3月分', due: '2027年4月15日', n: nights('2027-03-15', '2027-04-01') },
+  { term: '4月・5月分', due: '2027年6月15日', n: openNights('2027-04-01', '2027-06-01') },
+  { term: '6月・7月分', due: '2027年8月15日', n: openNights('2027-06-01', '2027-08-01') },
+  { term: '8月・9月分', due: '2027年10月15日', n: openNights('2027-08-01', '2027-10-01') },
+  { term: '10月・11月分', due: '2027年12月15日', n: openNights('2027-10-01', '2027-12-01') },
+  { term: '12月・1月分', due: '2028年2月15日', n: openNights('2027-12-01', '2028-02-01') },
+]
+if (YEAR !== 120 || REPORTS.reduce((a, r) => a + r.n, 0) !== 120) throw new Error('豊島区の泊められる夜が120になりません')
+// 6節の例（仮の金額・円）
+const FIXED = 120_000, OCC = 0.8, VAR = 5_000
+const sold = YEAR * OCC
+const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
+const need = (FIXED * 12) / sold
+const need180 = (FIXED * 12) / (180 * OCC)
+
+const faqs = [
+  { q: '前から届け出ている民泊も、年120日になりますか？', a: 'なります。2026年12月15日までに届出が受理された住宅も、2026年12月16日からは、区内のどこでも決められた期間しか泊められません。前からの住宅で外れるのは「住居系などの区域では一年中泊められない」という決まりのほうです。' },
+  { q: '120日は、好きな日に使えますか？', a: '使えません。泊められる時期が、3月15日〜4月11日、7月1日〜9月1日、12月15日〜翌年1月15日（どれも正午から正午まで）に決まっていて、その夜を足すと120になります。' },
+  { q: '家主が住んでいる家の一部を貸す場合も、かかりますか？', a: 'かかると考えて予約を止めてください。期間を決めた条例の9条に、家主が住んでいる住宅を外す文はありません。意見募集では、家主が住む住宅を区域の制限から外してほしいという要望にも、区は素案のとおり定めると答えています。迷う点は、区の生活衛生課に確かめてください。' },
+  { q: '条例に対する裁判が起きていると聞きました。待っていてよいですか？', a: '運営会社が取り消しを求めて提訴したと、東京新聞が2026年12月に報じています。ただ、区のページは12月28日の更新でも、泊められない期間と過料を案内しています。提訴されたというだけで、自分の住宅の決まりが変わったとは考えないでください。' },
+  { q: '泊めていない期間も、定期報告は要りますか？', a: '要ります。国の施行要領は、休業中などで日数が0日でも定期報告が必要だとしています。10月・11月分は全部の夜が泊められない期間に入るので、0日の報告になります。' },
+]
+---
+<GuideFrame slug="minpaku-toshima-jorei" faqs={faqs}>
+  <p>東京都豊島区の民泊（住宅宿泊事業）は、<strong>2026年12月16日から、前から届け出ている既存の住宅も、次の期間しか泊められません</strong>。合わせて年{YEAR}日です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>泊められる期間（正午から正午）</th><th>最後に泊められる夜</th><th>夜の数</th></tr>
+      {OPEN.map((o) => <tr><td>{o.name}：{o.label}</td><td>{o.last}の夜</td><td>{nights(o.from, o.to)}</td></tr>)}
+      <tr><td><strong>合計</strong></td><td></td><td><strong>{YEAR}</strong></td></tr>
+    </table>
+  </div>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>泊められない期間（正午から正午）</th><th>夜の数</th></tr>
+      {CLOSED.map((c) => <tr><td>{c.label}</td><td>{nights(c.from, c.to)}</td></tr>)}
+    </table>
+  </div>
+  <p>泊められない期間に営業すると、5万円以下の過料のほか、区の勧告や業務改善命令の対象になります。2028年はうるう年で、1月15日からの期間が60夜になります。泊められる夜は変わりません。</p>
+  <p>この記事では、<a href="#s2">区切りをまたぐ予約の直し方</a>、<a href="#s3">もう受けた予約の対応と文例</a>、<a href="#s4">閉じている間に続くこと</a>をまとめます。</p>
+  <p class="muted small">{CHECKED_AT}に、豊島区とAirbnbの公開の資料で確かめた内容です。旅館業の許可で営業している施設は、別の決まりです。</p>
+
+  <h2 id="s1">1. 自分の住宅にかかる決まりを見分ける</h2>
+  <p>分かれ目は、届出が<strong>受理された日</strong>と、住宅のある区域です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>届出の受理</th><th>住居専用地域・住居地域・準工業地域・文教地区</th><th>それ以外の区域</th></tr>
+      <tr><td>2026年12月15日まで</td><td>上の期間だけ（年{YEAR}日）</td><td>上の期間だけ（年{YEAR}日）</td></tr>
+      <tr><td>2026年12月16日から</td><td><strong>一年中泊められない</strong></td><td>上の期間だけ（年{YEAR}日）</td></tr>
+    </table>
+  </div>
+  <p>区の資料では、一年中泊められない区域は区内の約70%です。敷地の一部だけがその区域に入る場合も、敷地の全部が入っているとみなされます。</p>
+  <h3>買う・引き継ぐ・法人に替える前に、区へ聞く</h3>
+  <p>国の施行要領では、<strong>事業者が替わるときは、変更の届出では済まず、廃業の届出と、新しい事業者の届出が要ります</strong>。同じ年度に前の事業者が泊めた日数も、引き継いで数えます。条例の特例は「2026年12月16日より前に届出を受理した住宅」が対象です。事業者が替わって新しく届け出たときに、この特例が残るかどうかは、読んだ資料には書かれていませんでした。</p>
+  <p>住居系の区域の住宅なら、年{YEAR}日か0日かの違いになります。契約や廃業届の<strong>前に</strong>、住所と今の届出番号を伝えて区に確かめてください。</p>
+
+  <h2 id="s2">2. 区切りをまたぐ予約の直し方</h2>
+  <p>区切りは日付ではなく<strong>正午</strong>です。1月15日の午前に出るゲストは、14日の夜までの宿泊です。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>予約の例</th><th>泊められない夜</th><th>泊められる形</th></tr>
+      <tr><td>1月13日から4泊（17日に出る）</td><td>15日・16日の夜</td><td>13日から2泊。15日の正午までに出る</td></tr>
+      <tr><td>3月14日から3泊（17日に出る）</td><td>14日の夜</td><td>15日の正午より後に入り、2泊</td></tr>
+      <tr><td>4月9日から3泊（12日に出る）</td><td>11日の夜</td><td>9日から2泊。11日の正午までに出る</td></tr>
+      <tr><td>8月31日から2泊（9月2日に出る）</td><td>9月1日の夜</td><td>1泊。9月1日の正午までに出る</td></tr>
+      <tr><td>12月14日から2泊（16日に出る）</td><td>14日の夜</td><td>15日の正午より後に入り、1泊</td></tr>
+    </table>
+  </div>
+  <p>ふだん正午より遅いチェックアウトや、正午より前のチェックインを認めているなら、区切りの日だけは時刻を変えておきます。</p>
+  <h3>カレンダーは、いま1年分閉じる</h3>
+  <ol>
+    <li>使っている予約サイト全部で、次の夜を閉じる：<strong>1月15日〜3月14日、4月11日〜6月30日、9月1日〜12月14日</strong></li>
+    <li>「何か月先まで予約を受ける」という設定を使っているなら、外すか、先の年の分まで閉じる。Airbnbは、時間がたつと新しい日付が自動で開き、泊められない期間がまた予約できる状態になることがあると案内しています</li>
+    <li>客の画面で、閉じたはずの夜が予約できないかを確かめる</li>
+  </ol>
+  <p>サイトどうしのカレンダーの連携に任せきりにできない理由は、<a href={u('/guides/minpaku-airbnb-180nichi/#s3')}>閉じる夜の決め方</a>に書いています。</p>
+
+  <h2 id="s3">3. 泊められない夜に、もう予約が入っているとき</h2>
+  <p>まず、かかる予約を全部書き出します。<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-toshima-jorei_service-conflicts">民泊の定期報告アシスト</a>（当サイト。届出住宅1件まで無料）に予約の一覧を貼り、管理画面で「豊島区の住宅」を選ぶと、泊められない夜にかかる予約が並びます。</p>
+  <h3>先に、予約を受けた日を見る（Airbnb）</h3>
+  <p>Airbnbは、豊島区の住宅の予約を、受けた日で分けています（日本時間）。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>予約を受けた日</th><th>Airbnbの案内</th><th>すること</th></tr>
+      <tr><td>2026年10月22日まで</td><td>「特別なキャンセル対応」をする予定</td><td>自分で取り消す前に、Airbnbに扱いを聞く</td></tr>
+      <tr><td>2026年10月23日から</td><td>ホストが自分で取り消す。ふつうのホストの取り消しと同じ扱い</td><td>早いほど手数料が小さい。<a href={u('/guides/minpaku-airbnb-180nichi/#s5')}>時期ごとの手数料の表</a>で確かめて、すぐ連絡する</td></tr>
+    </table>
+  </div>
+  <p>特別な対応の中身は、ヘルプには書かれていませんでした。Booking.comなど、ほかのサイトの豊島区向けの案内は見つけられなかったので、各社の窓口に聞いてください。</p>
+  <h3>ゲストに選んでもらう</h3>
+  <ul>
+    <li><strong>日数を短くする</strong>：泊められる夜だけ残す（2節の表）</li>
+    <li><strong>日付を動かす</strong>：次に泊められる期間へ</li>
+    <li><strong>取り消す</strong>：ホストの側から取り消す。ゲストに取り消しの操作を頼むと、ゲストが取り消し料を負担することがあるので、頼まない</li>
+  </ul>
+  <p>送る文の例です。〔　〕を替えてください。</p>
+  <pre class="guide-mail">{`ご予約ありがとうございます。〔1月13日〕からのご宿泊の件です。
+東京都豊島区の条例で、〔1月15日の正午から3月15日の正午まで〕は、
+この住宅にお泊めすることができません。ご迷惑をおかけして申し訳ありません。
+次のどちらがよいか、〔1月5日〕までにお知らせください。
+1. 〔1月13日から2泊〕に短くする（〔15日の午前10時〕までに出ていただきます）
+2. 予約を取り消す
+
+Thank you for your booking from [January 13].
+Under a Toshima City ordinance, this home cannot host guests
+from noon on [January 15] to noon on [March 15]. We are very sorry.
+Please let us know by [January 5] which you prefer:
+1. Shorten your stay to [2 nights from January 13]
+   (check-out by [10 a.m. on January 15])
+2. Cancel the booking`}</pre>
+  <p>泊まる場所が無くなるゲストです。日付が近いほど、早く知らせることがいちばんの助けになります。</p>
+
+  <h2 id="s4">4. 閉じている間も続くこと</h2>
+  <p>泊めていなくても、届出は生きています。やめたときだけ、廃業の届出（やめた日から30日以内）をします。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>すること</th><th>閉じている間</th></tr>
+      <tr><td>定期報告（偶数月の15日まで）</td><td>0日でも出す</td></tr>
+      <tr><td>近所からの苦情・問い合わせ</td><td>国の施行要領は、泊まる人がいない間も対応するよう求めている。電話がつながる番号のままにする</td></tr>
+      <tr><td>連絡先・役員・委託先などの変更</td><td>変更の届出が要る。期限は内容で違う（<a href={u('/guides/minpaku-henko-todoke/')}>変更届の早見表</a>）</td></tr>
+    </table>
+  </div>
+  <h3>2か月ごとの報告に入る、泊められる夜の数</h3>
+  <p>出した数字がこの数より多ければ、泊められない夜が混ざっているか、数え違いです。</p>
+  <div class="tool-scroll">
+    <table class="guide-table">
+      <tr><th>報告する期間</th><th>締切</th><th>泊められる夜</th></tr>
+      <tr><td>12月・1月分</td><td>2027年2月15日</td><td>{DEC_JAN}まで（12月15日までは前の決まり。1月は14日の夜まで）</td></tr>
+      {REPORTS.map((r) => <tr><td>{r.term}</td><td>{r.due}</td><td>{r.n === 0 ? <strong>0（必ず0日の報告）</strong> : `${r.n}まで`}</td></tr>)}
+    </table>
+  </div>
+  <p>区の資料では、2026年10月15日の締切で、約1,787施設のうち239施設（13.4%）が報告を出していませんでした。区は出していない事業者に改善命令などを出しています。泊めない期間こそ忘れやすいので、<strong>12月15日の「0日の報告」</strong>は今のうちに予定に入れておきます。過ぎてしまったときは<a href={u('/guides/minpaku-teiki-houkoku-wasure/')}>報告を忘れたときにやること</a>を見てください。</p>
+  <p>報告に入れる4つの数字は、無料の<a href={u('/tools/minpaku-teiki-keisan/')} data-track="cta_click" data-label="guide_minpaku-toshima-jorei_tool-inline">定期報告の計算</a>に宿泊の一覧を貼ると出ます。</p>
+
+  <h2 id="s5">5. 180日の上限とは、どちらが先か</h2>
+  <ul>
+    <li><strong>2027年3月31日まで</strong>：両方を見ます。4月1日から数えて180日を使い切っていれば、泊められる期間でも止まります。残っていても、1月2日からの夜は、1月14日までの{JAN}夜と、3月15日からの{MAR}夜の合わせて{JAN + MAR}夜までです。</li>
+    <li><strong>2027年4月1日から</strong>：泊められる夜が全部で{YEAR}なので、条例を守っていれば180日には届きません。見張るのは日数ではなく、<strong>日付</strong>になります。</li>
+  </ul>
+  <p>予約サイトの「180日まで残り◯日」は、条例の期間を引いた数ではありません。</p>
+  <p>3節の<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-toshima-jorei_service-inline">定期報告アシスト</a>は、次に泊められなくなる日も管理画面に出します。条例の期間はメールではお知らせしないので、区切りの前に画面で確かめてください。</p>
+
+  <h2 id="s6">6. 年{YEAR}日で続けるかを計算する</h2>
+  <p>泊められる夜は180から{YEAR}へ、3分の1減ります。一方、家賃や通信費は閉じている間もかかります。次は計算の形を見せるための<strong>仮の金額</strong>で、相場ではありません。</p>
+  <div class="tool-scroll">
+    <table class="guide-table guide-table-num">
+      <tr><th>項目</th><th>年180日</th><th>年{YEAR}日</th></tr>
+      <tr><td>毎月かかる費用（家賃・通信など）</td><td>{yen(FIXED)}</td><td>{yen(FIXED)}</td></tr>
+      <tr><td>1年分</td><td>{yen(FIXED * 12)}</td><td>{yen(FIXED * 12)}</td></tr>
+      <tr><td>埋まる夜（{OCC * 100}%と仮定）</td><td>{180 * OCC}夜</td><td>{sold}夜</td></tr>
+      <tr><td>1夜で回収する固定費</td><td>{yen(need180)}</td><td>{yen(need)}</td></tr>
+      <tr><td>1夜ごとの費用（清掃・手数料など）</td><td>{yen(VAR)}</td><td>{yen(VAR)}</td></tr>
+      <tr><td><strong>赤字にならない1夜の料金</strong></td><td><strong>{yen(need180 + VAR)}</strong></td><td><strong>{yen(need + VAR)}</strong></td></tr>
+    </table>
+  </div>
+  <p>2027年3月15日からの1年で見ると、{YEAR}夜のうち金曜と土曜の夜は{WEEKEND}夜です。週末だけで採算を見ている方は、この数で計算し直してください。</p>
+  <p>区の意見募集の結果には、補償は考えていないという区の回答があります。</p>
+
+  <h2 id="s7">7. 閉じている期間の使い道</h2>
+  <h3>1か月以上の賃貸で貸す</h3>
+  <p>泊められない期間は、{CLOSED.map((c) => nights(c.from, c.to)).join('夜・')}夜と、どれも1か月より長く続きます。区は意見募集の回答で、マンスリーは賃貸借契約に基づく賃貸業で、住宅宿泊事業には当たらないと説明しています（一般的な説明で、個別の貸し方を認めたものではありません）。</p>
+  <p>ただし、契約の名前だけでは決まりません。1か月より短い契約や、滞在中の清掃・寝具の交換を貸主側が続ける貸し方は、旅館業と見られることがあります。Airbnbで30泊の予約を受けるのも、賃貸とは別です。契約と募集のしかたは<a href={u('/guides/minpaku-180nichi-monthly/')}>マンスリー賃貸と併用する条件</a>にまとめました。</p>
+  <h3>旅館業の許可に切り替える</h3>
+  <p>許可を取れば、この条例の期間の制限はかかりません。ただ、豊島区は旅館業の条例も改めていて、2026年9月17日と12月16日に分けて施行されました。建物の設備や人の配置の条件が変わっているので、工事や契約の前に保健所へ相談してください。</p>
+  <h3>やめる</h3>
+  <p>廃業の届出は、それまでの定期報告が全部済んでいないと出せません。やめた後に豊島区でもう一度始めるときは新しい届出になり、1節の表の「2026年12月16日から」の行になります。</p>
+
+  <h2>区切りの前のチェックリスト</h2>
+  <ul>
+    <li>届出が受理された日と、住宅のある区域を確かめた</li>
+    <li>全部の予約サイトで、泊められない夜を1年分閉じた</li>
+    <li>先の日付が自動で開く設定を見直した</li>
+    <li>区切りの日のチェックアウトを、正午までにした</li>
+    <li>泊められない夜の予約を書き出し、ゲストと予約サイトに連絡した</li>
+    <li>0日の定期報告の締切を、予定に入れた</li>
+  </ul>
+
+  <h2>よくある質問</h2>
+  {faqs.map((f) => <><h3>{f.q}</h3><p>{f.a}</p></>)}
+  <p class="muted small">この記事は自分で確かめるための整理で、個別の判断ではありません。条例や区の扱いは変わることがあります。迷ったら、豊島区の生活衛生課（豊島区保健所）や、行政書士・弁護士などの専門家に聞いてください。Airbnbは別の会社のサービスで、当サイトとは関係がありません。</p>
+
+  <h2>参考にした資料（{CHECKED_AT}確認）</h2>
+  <ul class="small">
+    <li>豊島区：<a href="https://www.city.toshima.lg.jp/214/kurashi/ese/kankyoese/minpaku.html" rel="noopener">住宅宿泊事業（民泊）のページ</a>（2026年12月28日更新。期間・区域・過料・廃業届）・<a href="https://www.city.toshima.lg.jp/documents/53829/jyourei20251215.pdf" rel="noopener">条例（PDF）</a>（9条・10条・13条・附則）・<a href="https://www.city.toshima.lg.jp/documents/53829/gaiyou1.pdf" rel="noopener">改正の概要（PDF）</a></li>
+    <li>豊島区：<a href="https://www.city.toshima.lg.jp/documents/53829/r81201siryou.pdf" rel="noopener">第4回検討会の資料（2026年12月1日、PDF）</a>（前からの住宅の扱い・報告の未提出の数）・<a href="https://www.city.toshima.lg.jp/documents/54011/pabkomkekka.pdf" rel="noopener">意見募集の結果（PDF）</a>（45・66・106・117・124番）</li>
+    <li>豊島区：<a href="https://www.city.toshima.lg.jp/documents/21284/furiekisyobun20260129.pdf" rel="noopener">不利益処分などの取扱要綱（PDF）</a>（違反したときの措置）</li>
+    <li>国土交通省・厚生労働省「<a href="https://www.mlit.go.jp/kankocho/minpaku/content/001622384.pdf" rel="noopener">住宅宿泊事業法施行要領（ガイドライン）</a>」（2-1(2)② 事業者の変更、2-2(6) 苦情、2-2(9) 定期報告。2026年12月30日の版で確認）</li>
+    <li>Airbnb ヘルプセンター：<a href="https://www.airbnb.jp/help/article/4290" rel="noopener">条例の改正と予約の扱い</a></li>
+    <li><a href="https://www.tokyo-np.co.jp/article/536616" rel="noopener">東京新聞の記事</a>（提訴の報道。見出しで確認）</li>
+  </ul>
+</GuideFrame>

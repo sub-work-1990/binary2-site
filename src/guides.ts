@@ -16,6 +16,7 @@ export interface GuideItem {
   publishedAt: string // YYYY-MM-DD
   updatedAt?: string // 事実や中身を直した日（YYYY-MM-DD）。誤字・リンクだけの直しでは変えない。記事の日付・構造化データ・sitemap の lastmod に出る
   tool?: GuideLink // 題材のミニツール
+  hideTools?: string[] // 「あわせて読む」に自動で出さないツールの slug（記事の人が対象外になるツールなど）
   toolHash?: string // ツールを開いたときの選び方（例 '#period=overdue'）。href に付けると、同じツールの記事を探す比べ方が合わなくなるので分ける
   ctaTitle?: string // 記事の最後の案内の見出し（無ければ「自分の場合で確かめる」）。案内先が記事の題材と別の用事のときに変える
   service?: GuideLink // 案内先の有料サービスの紹介ページかテンプレ（あると /partner の案内の代わりになる）
@@ -283,6 +284,16 @@ export const GUIDES: GuideItem[] = [
     ctaTitle: '全部の予約サイトを合わせて数える',
     tool: { label: '民泊の年180日カウンター', href: '/tools/minpaku-180/' },
     service: { label: '民泊の定期報告アシスト（1件まで無料）', href: '/lab/minpaku-report/', lead: '予約サイトが2つ以上あり、数え直しを減らしたい方へ。それぞれの予約一覧を貼ると、同じ夜を1日にまとめて年度の日数を出し、150日・170日・180日に達したらメールでお知らせします。2か月ごとの定期報告の数字も一緒に出ます（入力と提出はご自身で行います）。' },
+  },
+  {
+    slug: 'minpaku-toshima-jorei',
+    title: '豊島区の民泊条例、既存の住宅も年120日｜いつからいつまで泊められる？予約の直し方',
+    description: '豊島区の民泊は2026年12月16日から、既存の届出住宅も3月15日〜4月11日・7月1日〜9月1日・12月15日〜1月15日（正午から正午）しか泊められません。区切りをまたぐ予約の直し方、ゲストへの文例（日本語・英語）、閉じている間の0日の定期報告、年120日で続けるかの計算をまとめました。',
+    publishedAt: '2027-01-02',
+    ctaTitle: '泊められない夜にかかる予約を確かめる',
+    hideTools: ['minpaku-180'],
+    tool: { label: '定期報告の4つの数字だけを出す計算ツール', href: '/tools/minpaku-teiki-keisan/' },
+    service: { label: '民泊の定期報告アシスト（1件まで無料）', href: '/lab/minpaku-report/', lead: '豊島区の住宅をお持ちの方へ。予約の一覧を貼って「豊島区の住宅」を選ぶと、次に泊められなくなる日と、その期間にかかる予約が管理画面に出ます。2か月ごとの定期報告の数字も集計し、0日の期間も締切の前にメールでお知らせします（入力と提出はご自身で行います）。' },
   },
 ]
 
