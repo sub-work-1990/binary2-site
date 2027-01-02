@@ -31,7 +31,7 @@ const direct = (m: { related: { href: string } }) => (item.tool && m.related.hre
 const relMangas = MANGA.filter((m) => hrefs.includes(m.related.href) || (m.service && hrefs.includes(m.service.href)))
   .sort((a, b) => direct(a) - direct(b))
   .slice(0, 3)
-const relTools = TOOLS.filter((t) => !t.closed && `/tools/${t.slug}/` !== item.tool?.href && t.related && hrefs.includes(t.related.href)).slice(0, 3)
+const relTools = TOOLS.filter((t) => !t.closed && !item.hideTools?.includes(t.slug) && `/tools/${t.slug}/` !== item.tool?.href && t.related && hrefs.includes(t.related.href)).slice(0, 3)
 // 記事の案内先のツールが、ほかのサイトに貼れるもの（/embed/）なら案内を出す
 const toolSlug = item.tool?.href.match(/^\/tools\/([^/]+)\/$/)?.[1]
 const mangaLabel = (t: string) => (t.startsWith('「') ? `漫画 ${t}` : `漫画「${t}」`)
