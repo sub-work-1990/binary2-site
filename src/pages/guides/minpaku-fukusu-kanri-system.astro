@@ -1,12 +1,14 @@
 ---
 // 読みもの（購入検討者向け）：民泊を2〜3件持つ人が「表・集計ツール・宿泊管理システム（PMS）」のどれで足りるか。3件のときの月額の計算つき。
-// 料金は各社の公式ページで見た事実だけ（2026-12-23 確認）。順位・おすすめは付けない。料金を変えたら CHECKED_AT と下の数字を一緒に直す（円の列と計算は自動で変わる）。
+// 料金は各社の公式ページで見た事実だけ（2027-01-01〜02 の版で読み直し）。順位・おすすめは付けない。料金を変えたら PRICE_AT と下の数字を一緒に直す（円の列と計算は自動で変わる）。
+// 検索では複数物件の管理の語で出ている（2026-12 の Search Console）ので、件数別の月額の早見表を最初に置く。
 // 自社の民泊の定期報告アシストは「集計ツール」の1つなので、最初にそれを断る。予約サイトの同期はできないことを隠さない。
 import GuideFrame from '../../components/GuideFrame.astro'
 import MinpakuDeadline from '../../components/MinpakuDeadline.astro'
 import { u } from '../../site'
 
-const CHECKED_AT = '2026年12月23日'
+const CHECKED_AT = '2026年12月23日' // 法令・観光庁・大阪市の資料
+const PRICE_AT = '2027年1月1〜2日' // 各社の料金
 const EUR = 173 // 2026-12-22 の相場（ドル円 約161.5円・ユーロドル 約1.07ドル）から
 const USD = 161
 const HOURLY = 2_000 // 自分の時給の仮の値
@@ -17,9 +19,28 @@ const about = (n: number) => `約${(Math.round(n / 100) * 100).toLocaleString('j
 const eur = (n: number) => `€${n.toFixed(2)}`
 const KIMCHEE = 1_980
 const AIRHOST = 2_000
-const beds24 = 14.9 + 3 * N + 0.65 * N * SITES
-const smoobu = 35 + 12 * (N - 1)
-const hostex = 7 * N
+// 件数 n のときの月額（外貨はその通貨のまま）
+const beds24Of = (n: number) => 14.9 + 3 * n + 0.65 * n * SITES
+const smoobuOf = (n: number) => 35 + 12 * (n - 1)
+const hostexOf = (n: number) => (n <= 2 ? 4.9 * n : 7 * n) // 1〜2物件はベーシック（$4.80〜4.90 の高いほう）、3物件からはプロの高いほうの単価（どちらも年払い）
+const airhostOf = (n: number) => AIRHOST * Math.max(n, 3) // 10室まで。1〜3室は3室分
+const minhubOf = (n: number) => 200 * Math.ceil(n / 4) // 4施設ごとに200円
+const beds24 = beds24Of(N)
+const smoobu = smoobuOf(N)
+const hostex = hostexOf(N)
+// 件数別の早見表
+const COUNTS = [2, 3, 5, 10]
+const pmsOf = (n: number) => [hostexOf(n) * USD, beds24Of(n) * EUR, KIMCHEE * n, airhostOf(n), smoobuOf(n) * EUR]
+const range = (n: number) => `${about(Math.min(...pmsOf(n))).replace('円', '')}〜${about(Math.max(...pmsOf(n))).replace('約', '')}`
+const num = (n: number) => yen(n).replace('円', '') // 表は単位を見出しに出し、スマホ幅に収める
+const num100 = (n: number) => num(Math.round(n / 100) * 100)
+const pmsRows = [
+  { name: 'Hostex（年払い）', cell: (n: number) => num100(hostexOf(n) * USD) },
+  { name: 'Beds24', cell: (n: number) => num100(beds24Of(n) * EUR) },
+  { name: 'kimchee', cell: (n: number) => num(KIMCHEE * n) },
+  { name: 'AirHost ONE（Lite）', cell: (n: number) => num(airhostOf(n)) },
+  { name: 'Smoobu', cell: (n: number) => num100(smoobuOf(n) * EUR) },
+]
 const REPORT = 1_980
 // 元が取れる時間：1か月の料金 ÷ 時給
 const breakEven = [
@@ -31,16 +52,34 @@ const hours = (fee: number) => (fee / HOURLY).toFixed(1).replace(/\.0$/, '')
 ---
 <GuideFrame slug="minpaku-fukusu-kanri-system">
   <MinpakuDeadline />
-  <p>民泊（住宅宿泊事業）の複数物件をまとめて管理するシステムの料金を調べました。3件を予約サイト2つとつなぐ場合、宿泊管理システム（PMS）の料金は、公式の料金表から計算すると<strong>月{about(hostex * USD)}〜{about(smoobu * EUR)}</strong>でした（安いほうは年払いの単価）。一方、困っているのが「2か月ごとの報告の数字」と「年180日」だけなら、表計算ソフトや、無料〜月2,000円ほどの集計ツールで足りることもあります。</p>
-  <p>分かれ目は件数よりも、<strong>何に困っているか</strong>です。</p>
+  <p>民泊（住宅宿泊事業）の複数物件を予約サイト2つとつなぐ管理システム（PMS）の料金は、公式の料金表から計算すると<strong>2件で月{range(2)}、3件で月{range(3)}、5件で月{range(5)}</strong>でした（安いほうは年払いの単価。月払いだと上がります）。困っているのが「2か月ごとの報告の数字」と「年180日」だけなら、<strong>表計算ソフトや、無料〜月2,000円ほどの道具</strong>で足りることもあります。</p>
+  <h2 id="hayami">件数別の早見表：2件・3件・5件・10件の月額（円）</h2>
+  <div class="tool-scroll">
+    <table class="guide-table guide-table-num">
+      <tr><th>道具</th>{COUNTS.map((n) => <th>{n}件</th>)}</tr>
+      <tr><th colspan={COUNTS.length + 1}>予約サイトの空室をそろえる（PMS）</th></tr>
+      {pmsRows.map((r) => <tr><td>{r.name}</td>{COUNTS.map((n) => <td>{r.cell(n)}</td>)}</tr>)}
+      <tr><th colspan={COUNTS.length + 1}>名簿や報告の数字だけ（空室はそろえない）</th></tr>
+      <tr><td>GO MINPAKU</td>{COUNTS.map(() => <td>0</td>)}</tr>
+      <tr><td>MinHub（予約の取り込みはBeds24だけ）</td>{COUNTS.map((n) => <td>{num(minhubOf(n))}</td>)}</tr>
+      <tr><td>民泊の定期報告アシスト（この記事を書いているメルーソフトの道具）</td>{COUNTS.map((n) => <td>{n <= 3 ? num(REPORT) : '対象外'}</td>)}</tr>
+    </table>
+  </div>
+  <p class="muted small">1件＝1室の貸切、予約サイトは2つとして計算（{PRICE_AT}に公式ページで確認）。1ユーロ{EUR}円・1ドル{USD}円（2026年12月22日ごろの相場）で換算し、Hostex・Beds24・Smoobuは100円単位に丸めました。税込と税抜が混ざっています。GO MINPAKUは「無料」とだけあり、件数の上限の記載はありません。並びは3件の額が低い順で、おすすめの順ではありません。Hostexは、単価の幅のうち高いほうで計算した額です。観光庁の「電子宿泊者名簿」（Windows用）と、初期費用・追加の機能・税の扱いは<a href="#ryokin">3節の表</a>にあります。</p>
+  <ul>
+    <li><strong>2〜3件で、手間なのは報告の数字だけ</strong>：<a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-fukusu-kanri-system_hayami_report">民泊の定期報告アシスト</a>は、予約サイトの一覧を貼ると届出住宅ごとに報告の数字と年180日を集計します（1件だけなら無料で試せます）。</li>
+    <li><strong>4件以上の方・管理業者の方、カレンダーをつないで180日の残りを続けて見たい方</strong>：年180日の残りを物件ごとに見る<a href={u('/lab/minpaku-daicho/')} data-track="cta_click" data-label="guide_minpaku-fukusu-kanri-system_hayami_daicho">みんぱく台帳</a>を準備しています（まだ使えません。公開のお知らせを受け取れます）。</li>
+    <li><strong>宿泊中に不在になる住宅があるとき・居室が合わせて5を超えるとき</strong>：2〜3件でも、離れた住宅に宿泊者がいる間に不在になるなら、原則として管理業者への委託が必要です。自分で管理する居室の合計が5を超えるときも、少なくとも超える分は委託が要ります。道具を選ぶ前に<a href="#itaku">1節</a>を確かめてください。</li>
+  </ul>
+  <h2>どれを選ぶか：分かれ目は、件数よりも何に困っているか</h2>
   <ul>
     <li><strong>予約サイトが2つ以上あり、二重予約や空室の手直しに困っている</strong>：予約サイトをつなぐPMS（サイトコントローラー）が先です。集計ツールは代わりになりません。</li>
     <li><strong>予約サイトは1つだけ、または同期はもう済んでいて、報告の数字を出すのが手間</strong>：表か、集計ツールで足りる見込みです。</li>
     <li><strong>管理業者に任せている</strong>：システムを契約する前に、業者が何をしているかを確かめます（1節）。</li>
   </ul>
-  <p class="muted small">お断り：この記事を書いているメルーソフトは、下の「集計ツール」の1つ「民泊の定期報告アシスト」を運営し、準備中の「みんぱく台帳」も開発していて、記事の中と最後に案内があります。そのため順位やおすすめは付けず、各社の公式ページで確かめた事実を並べました（{CHECKED_AT}確認）。申し込む前に、公式ページで今の料金を確かめてください。旅館業の許可や特区民泊の施設は、報告や日数の決まりが違うため、この記事では扱いません。</p>
+  <p class="muted small">お断り：この記事を書いているメルーソフトは、下の「集計ツール」の1つ「民泊の定期報告アシスト」を運営し、準備中の「みんぱく台帳」も開発していて、記事の中と最後に案内があります。そのため順位やおすすめは付けず、各社の公式ページで確かめた事実を並べました（料金は{PRICE_AT}確認）。申し込む前に、公式ページで今の料金を確かめてください。旅館業の許可や特区民泊の施設は、報告や日数の決まりが違うため、この記事では扱いません。</p>
 
-  <h2>1. システムを選ぶ前に：2件目からは「だれが管理するか」が変わりやすい</h2>
+  <h2 id="itaku">1. システムを選ぶ前に：2件目からは「だれが管理するか」が変わりやすい</h2>
   <p>自宅の一部で始めた人が離れた場所に2件目を持つと、宿泊者がいる間、2件目では「不在」になりやすくなります。観光庁の案内では、次のどちらかに当たると、住宅宿泊管理業者への委託が必要です。</p>
   <ul>
     <li>居室の数が5を超える（自分で管理する届出住宅を合わせて数えます）</li>
@@ -48,8 +87,8 @@ const hours = (fee: number) => (fee / HOURLY).toFixed(1).replace(/\.0$/, '')
   </ul>
   <p>例外は、自宅が届出住宅と同じ建物・同じ敷地か隣にあり、<strong>本人がその自宅にいて</strong>、自分で管理する居室が<strong>ほかの届出住宅も合わせて5以下</strong>のときです（騒音などに気づけないことが明らかな場合は除く）。自宅が隣でも、仕事や旅行で自宅を長く空ける間は、この例外は使えません。家族が家にいても、届け出た本人がいなければ不在です。居室は「物件の数」ではなく部屋の数で数えるので、隣どうしの2件でも合計で5を超えることがあります。自分が住宅宿泊管理業者として登録していて、自ら管理する場合も委託は要りません。</p>
   <p>自分の場合にどちらになりそうかは、<a href={u('/tools/minpaku-kanri-itaku/')} data-track="cta_click" data-label="guide_minpaku-fukusu-kanri-system_itaku-inline">管理業者への委託が必要かのチェック</a>（無料）で確かめられます。最後は届出先の自治体に確かめてください。</p>
-  <p><strong>これから2件目を足す人は、道具より先に条例を確かめます。</strong>自治体は条例で、民泊のできる区域や期間を絞ることができます。観光庁などの2026年7月の技術的助言は、新しく届け出る住宅の営業を区域によって認めない「ゼロ日規制」にも触れています。1件目と同じ条件で始められるとは限りません。</p>
-  <p>委託しているなら、予約サイトの同期・宿泊者名簿・報告の数字づくりを、業者がすでに自社のシステムでしていることがあります。次の3つを聞いてから道具を選ぶと、二重に払わずに済みます。なお、委託が必要な住宅では、名簿の備え付けや苦情への対応などの管理業務は<strong>全部をまとめて</strong>委託する決まりで、一部だけ抜き出して自分の担当にすることはできません（管理業者の責任のもとで事業者が一部を行う形はあり、その場合は契約書で役割を決めておきます）。委託にかかる費用は<a href={u('/guides/minpaku-unei-daiko-hiyou/')} data-track="cta_click" data-label="guide_minpaku-fukusu-kanri-system_guide_unei-daiko">民泊の運営代行の費用の比較</a>にまとめています。</p>
+  <p><strong>これから2件目を足す人は、道具より先に条例を確かめます。</strong>自治体は条例で、民泊のできる区域や期間を絞ることができます。観光庁などの2026年7月の技術的助言は、新しく届け出る住宅の営業を区域によって認めない「ゼロ日規制」にも触れています。すでに届け出た住宅にも、強い必要があるときなどに、猶予期間を置いて制限を設けることが考えられるとしています。1件目と同じ条件で始められるとは限りません。</p>
+  <p>委託しているなら、予約サイトの同期・宿泊者名簿・報告の数字づくりを、業者がすでに自社のシステムでしていることがあります。次の3つを聞いてから道具を選ぶと、二重に払わずに済みます。なお、委託が必要な住宅では、名簿の備え付けや苦情への対応などの管理業務は<strong>全部をまとめて</strong>委託する決まりで、一部だけ抜き出して自分の担当にすることはできません（国の施行要領 2-2(7)①）。委託にかかる費用は<a href={u('/guides/minpaku-unei-daiko-hiyou/')} data-track="cta_click" data-label="guide_minpaku-fukusu-kanri-system_guide_unei-daiko">民泊の運営代行の費用の比較</a>にまとめています。</p>
   <ul>
     <li>予約サイトの空室は、だれがどのシステムで合わせているか</li>
     <li>定期報告に使う数字（宿泊日数・宿泊者数・延べ宿泊者数・国籍別の内訳）は、いつ、どんな形で届くか</li>
@@ -82,14 +121,14 @@ const hours = (fee: number) => (fee / HOURLY).toFixed(1).replace(/\.0$/, '')
   </div>
   <p>PMSや予約サイトの「稼働日数」は、部屋ごとの数字のことがあります。1つの番号で複数の部屋を届け出ている人は、<strong>部屋の泊数を足すだけだと、重なった夜の分を多く数えてしまいます</strong>。道具を選ぶときは、届出番号ごとにまとめられるかを確かめてください。</p>
 
-  <h2>3. 3件持つときの月額（公式の料金表から計算）</h2>
+  <h2 id="ryokin">3. 3件持つときの月額（公式の料金表から計算）</h2>
   <p>「1件＝1室の貸切を3件、予約サイトは2つ」で計算しました。円の額が低い順で、おすすめの順ではありません。公式のページで、3件の額を計算できる料金を確かめられたものだけを載せています。</p>
   <h3>予約サイトをつなぐ道具（PMS・サイトコントローラー）</h3>
   <div class="tool-scroll">
     <table class="guide-table">
       <tr><th>道具</th><th>3件の月額</th><th>料金の決まり方</th><th>日本の定期報告・180日</th></tr>
       <tr><td><a href="https://hostex.io/pricing" rel="noopener">Hostex</a></td><td>年払いで最大${hostex.toFixed(2)}（{about(hostex * USD)}）</td><td>年払いのとき、プロは1物件 $3.80〜7.00（件数が増えるほど下がる）。3件の単価は表に出ないので、高いほうで計算。安いベーシックは1〜2物件向け。15日間無料</td><td>日本語の案内ページに記載が見当たらない</td></tr>
-      <tr><td><a href="https://www.beds24.com/pricing.html" rel="noopener">Beds24</a></td><td>{eur(beds24)}（{about(beds24 * EUR)}）</td><td>アカウント €14.90＋1室 €3.00＋つなぐ予約サイト1つにつき1室 €0.65。日本の<a href="https://co-reception.com/pricing/" rel="noopener">販売サイト</a>は円払いで、1施設1部屋 4,580円（税込）から。3件の額は計算機か見積もりで確かめる</td><td>料金ページに記載が見当たらない。MinHub（下の表）とつなげる</td></tr>
+      <tr><td><a href="https://www.beds24.com/pricing.html" rel="noopener">Beds24</a></td><td>{eur(beds24)}（{about(beds24 * EUR)}）</td><td>アカウント €14.90＋1室 €3.00＋つなぐ予約サイト1つにつき1室 €0.65。支払いが €50 未満だと少額の手数料が付く。日本の<a href="https://co-reception.com/pricing/" rel="noopener">販売サイト</a>は円払いで、1施設1部屋 4,580円（税込）から（1棟で2室までなら、条件つきで同じ額）。3件の額は計算機か見積もりで確かめる</td><td>料金ページに記載が見当たらない。MinHub（下の表）とつなげる</td></tr>
       <tr><td><a href="https://kimchee.io/ja/japan-guest-register" rel="noopener">kimchee</a></td><td>{yen(KIMCHEE * N)}</td><td>民泊・一棟貸しは1ユニット 1,980円。最初の予約サイトをつないだ日から1か月無料、初期費用0円</td><td>提出用のCSVを書き出せる。180日の記載は見当たらない</td></tr>
       <tr><td><a href="https://airhost.jp/pricing" rel="noopener">AirHost ONE</a>（Lite）</td><td>{yen(AIRHOST * N)}＋最初に11,000円から</td><td>1室 2,000円。<strong>1〜3室は3室分の料金</strong>なので、1件でも3件でも同じ額。消費税は請求に含まれず、リバースチャージ方式</td><td>料金ページに記載が見当たらない</td></tr>
       <tr><td><a href="https://support.smoobu.com/hc/en-us/articles/360003170680-How-much-does-Smoobu-cost-Plans-and-pricing-explained" rel="noopener">Smoobu</a></td><td>{eur(smoobu)}（{about(smoobu * EUR)}）</td><td>標準のプラン（Professional Pre-Paid）の月払いで、1件目 €35、2件目から €12ずつ（税抜）。年払いは10%引き。14日間無料</td><td>料金ページに記載が見当たらない</td></tr>
@@ -103,7 +142,7 @@ const hours = (fee: number) => (fee / HOURLY).toFixed(1).replace(/\.0$/, '')
       <tr><th>道具</th><th>3件の月額</th><th>できること・できないこと</th></tr>
       <tr><td><a href="https://www.mlit.go.jp/kankocho/minpaku/business/system/regular_report.html" rel="noopener">電子宿泊者名簿</a>（観光庁のソフト）</td><td>観光庁のサイトからダウンロード（料金の記載なし）</td><td>届出番号ごとに名簿を作り、報告用のCSVを出せる。年度の残りの日数（180日まで）も画面で見られる。名簿は予約ごとに入れる。Windowsのパソコン用</td></tr>
       <tr><td><a href="https://www.gominpaku.com/" rel="noopener">GO MINPAKU</a></td><td>無料（件数の上限の記載なし）</td><td>宿泊者名簿・本人確認・報告用のCSV・180日の自動計算。管理システムとの連携の記載あり</td></tr>
-      <tr><td><a href="https://minpaku-hub.jp/" rel="noopener">MinHub</a></td><td>200円（4施設まで。最初の30日間は無料）</td><td>宿泊者名簿と報告の期限の管理。180日を数える機能の記載は見当たらない。予約の取り込みはBeds24だけなので、使うならBeds24の料金も要る</td></tr>
+      <tr><td><a href="https://minpaku-hub.jp/" rel="noopener">MinHub</a></td><td>200円（税込。4施設ごとに200円。最初の30日間は無料）</td><td>宿泊者名簿と、報告の提出用CSV。180日を数える機能の記載は見当たらない。予約の取り込みはBeds24だけなので、使うならBeds24の料金も要る</td></tr>
       <tr><td><a href={u('/lab/minpaku-report/')} data-track="cta_click" data-label="guide_minpaku-fukusu-kanri-system_inline">民泊の定期報告アシスト</a>（メルーソフト）</td><td>{yen(REPORT)}（税込、3件まで。1件だけなら無料）</td><td>予約サイトの一覧を貼ると、届出住宅ごとに報告の4項目と180日を集計し、締切をメールで知らせる。AIでの一覧の読み取りは、無料で月3回・有料で月30回まで。<strong>予約サイトの同期・名簿・提出用のCSVは作れない</strong>。国籍は自分で選ぶ。4件以上は使えない</td></tr>
     </table>
   </div>
@@ -176,7 +215,7 @@ const hours = (fee: number) => (fee / HOURLY).toFixed(1).replace(/\.0$/, '')
 
   <h2>参考にした資料（{CHECKED_AT}確認）</h2>
   <ul class="small">
-    <li>料金：各社の公式ページ（表の中のリンク先）</li>
+    <li>料金：各社の公式ページ（3節の表の中のリンク先。{PRICE_AT}確認）</li>
     <li><a href="https://www.mlit.go.jp/kankocho/minpaku/business/host/entrust.html" rel="noopener">観光庁 民泊制度ポータルサイト「住宅宿泊管理業務の委託」</a>（委託が必要な場合・不在の目安・例外）</li>
     <li><a href="https://www.city.osaka.lg.jp/keizaisenryaku/cmsfiles/contents/0000504/504602/tebiki.pdf" rel="noopener">大阪市「大阪市長への定期報告の手引き（住宅宿泊事業）」（令和8年4月・PDF）</a>（届出住宅ごとの報告・複数の部屋の数え方）</li>
     <li><a href="https://www.mlit.go.jp/kankocho/minpaku/faq.html" rel="noopener">観光庁 民泊制度ポータルサイト「よくあるご質問」</a>（180日は届出住宅ごと・月をまたぐ宿泊）</li>
