@@ -51,3 +51,20 @@ export function limits(r: Date, cycle: boolean, origin: Date | null) {
 
 /** 同じ種類の役務を続けて頼み、月単位の締切で払うときに認められうる最後の日（締切の末日に提供を受けたとみなす例外） */
 export const serviceCycleLimit = (closeDate: Date) => later(add(closeDate, LIMIT_DAYS - 1), twoMonths(closeDate))
+
+/**
+ * 締め日と支払日の組み合わせを、受領日を1日ずつずらして4年分（うるう年を含む）見る（早見表用）。
+ * worst は受領日から支払日までがいちばん長い日、over は月単位の締切の上限（2か月以内）を超える受領日があるか
+ */
+export function cycleWorst(close: number, months: number, payday: number, fromYear = 2027) {
+  const end = Date.UTC(fromYear + 4, 0, 1)
+  let worst = { days: 0, received: new Date(0), pay: new Date(0) }
+  let over = false
+  for (let r = new Date(Date.UTC(fromYear, 0, 1)); r.getTime() < end; r = add(r, 1)) {
+    const { pay } = cyclePay(r, close, months, payday)
+    const days = nth(r, pay)
+    if (days > worst.days) worst = { days, received: r, pay }
+    if (pay.getTime() > limits(r, true, null).limit.getTime()) over = true
+  }
+  return { ...worst, over }
+}

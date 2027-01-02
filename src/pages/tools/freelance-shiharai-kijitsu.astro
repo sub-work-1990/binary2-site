@@ -2,8 +2,34 @@
 // フリーランス法の支払期日チェック。受領日と予定の支払日（または締め日・支払日）から、
 // 第4条の上限（受領日を1日目として60日目・締切制度は2か月以内の運用・再委託は元の支払期日から30日目との遅いほう）に収まるかを見る。計算は src/shiharaiKijitsu.ts
 import ToolFrame from '../../components/ToolFrame.astro'
+import { u } from '../../site'
+import { add, cycleWorst, parse, LIMIT_DAYS, LAST } from '../../shiharaiKijitsu'
+
+// 早見表は計算と同じ関数で、ビルドのときに作る（手で数字を書かない）
+const md = (d: Date) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`
+const day = (n: number) => (n === LAST ? '末' : `${n}日`)
+const cycles = ([[LAST, 1, 20], [LAST, 1, 25], [LAST, 1, LAST], [LAST, 2, 10], [LAST, 2, LAST], [25, 1, 25], [25, 1, LAST], [20, 1, 20], [20, 1, LAST], [15, 1, 15], [15, 1, LAST]] as const)
+  .map(([c, m, p]) => ({ label: `${c === LAST ? '月末' : day(c)}締め・${m === 1 ? '翌月' : '翌々月'}${day(p)}払い`, ...cycleWorst(c, m, p) }))
+// 締め日のない取引：受領日ごとの60日目（2027年）
+const months = Array.from({ length: 12 }, (_, i) => {
+  const last = new Date(Date.UTC(2027, i + 1, 0)).getUTCDate()
+  return { m: i + 1, last, limits: [1, 15, last].map((d) => add(parse(`2027-${String(i + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`)!, LIMIT_DAYS - 1)) }
+})
 ---
 <ToolFrame slug="freelance-shiharai-kijitsu">
+  <h2 class="tool-notes-title">締め日・支払日の早見表</h2>
+  <p>物や成果物を受け取る取引で、締め日の翌日に受け取るなど、支払いまでがいちばん長くなる場合を数えたものです。受け取った日と支払日が決まっている方は、<a class="fs-link" href="#fs-form">計算へ進む</a>と、自分の期限が出ます。</p>
+  <table class="guide-table">
+    <tr><th>締め・支払い</th><th>最長で何日目か</th><th>2か月以内か</th></tr>
+    {cycles.map((c) => (
+      <tr><td><strong>{c.label}</strong></td><td>{c.days}日目<br /><span class="muted small">{md(c.received)}受領→{md(c.pay)}払い</span></td><td>{c.over ? '× 超える日がある' : c.days > LIMIT_DAYS ? '○ 収まる（60日は過ぎる月がある）' : '○ 60日にも収まる'}</td></tr>
+    ))}
+  </table>
+  <p><strong>覚え方：締め日の翌月の、締め日と同じ日までに払えば、いつ受け取っても2か月以内です。</strong>15日締めなら翌月15日まで、月末締めなら翌月末までです。<br />×の支払い方は、支払日を早めます（20日締め・翌月末払いなら、翌月20日払いにするか、月末締めにそろえます）。次の発注からは、発注のメールや発注書の支払期日も直してください。</p>
+  <p class="muted small">○でも「できる限り短い期間内」に決める決まりなので、今までより支払いを遅らせる理由にはなりません。公正取引委員会の Q&A の例は月末締め・翌月末払いで、ほかの締め日は同じ数え方を当てはめたものです。同じ種類の役務を続けて頼み、月単位の締切で払うことと報酬の算定方式を前もって合意して発注の書面などに書いているときは、締切の末日から数えられるので、×でも認められることがあります（月末締め・翌々月末払いは、それでも超える月があります）。再委託の特例は入れていません。</p>
+  <p>支払期日のほかに発注のときに伝える項目と、そのまま使える文例は、<a class="fs-link" href={u('/guides/toriteki-freelance-hatchu/')} data-track="cta_click" data-label="tool_freelance-shiharai-kijitsu_guide-inline">発注メールの例つきの記事</a>にあります。自分で書いた発注文の書き漏れをまとめて見たい方には、<a class="fs-link" href={u('/lab/hatchu-check/')} data-track="cta_click" data-label="tool_freelance-shiharai-kijitsu_service-inline">発注書チェック</a>を準備しています（公開のお知らせを受け取れます）。</p>
+
+  <h2 class="tool-notes-title" id="fs-form">自分の取引の期限を計算する</h2>
   <div class="fs-grid">
     <label class="tool-label" for="fs-kind">何を頼んだか</label>
     <select id="fs-kind">
@@ -43,9 +69,18 @@ import ToolFrame from '../../components/ToolFrame.astro'
   </div>
   <button type="button" class="btn btn-primary btn-sm" id="fs-calc">確かめる</button>
   <div id="fs-result" class="tool-result" aria-live="polite"></div>
+
+  <h2 class="tool-notes-title">締め日のない取引：受け取った日と60日目（2027年）</h2>
+  <p>1回だけの仕事など、締め日を決めずに払うときの最後の日です。</p>
+  <table class="guide-table">
+    <tr><th>受け取った月</th><th>1日に受領</th><th>15日に受領</th><th>末日に受領</th></tr>
+    {months.map((x) => <tr><td>{x.m}月</td>{x.limits.map((l) => <td>{l.getUTCFullYear() > 2027 && '翌年'}{md(l)}</td>)}</tr>)}
+  </table>
+  <p class="muted small">受け取った日を1日目に数えています。土日・祝日は考えていません。これは上限の日で、支払期日はこの中でできる限り早い日に決めます。</p>
 </ToolFrame>
 
 <style>
+  .fs-link { color: var(--accent); text-decoration: underline; }
   .fs-grid { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
   .fs-box { border: 1px solid #d6e4f0; border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.5rem; }
   .fs-box legend { font-weight: 600; padding: 0 0.25rem; }
